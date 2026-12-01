@@ -9,6 +9,8 @@ interface Props {
   currentWeek: number;
   deload: Seed['program']['deload'];
   reviewDate: LocalDate;
+  /** Completion ratio for weeks that have started, by week number. */
+  completion?: Map<number, number>;
 }
 
 /** Weeks grouped into rows by the month they start in. */
@@ -25,14 +27,16 @@ function byMonth(weeks: YearWeek[]) {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function YearMap({ weeks, currentWeek, deload, reviewDate }: Props) {
+export function YearMap({ weeks, currentWeek, deload, reviewDate, completion }: Props) {
   const [selected, setSelected] = useState(currentWeek);
   const sel = weeks.find((w) => w.number === selected) ?? weeks[0]!;
   const rows = byMonth(weeks);
   const deloads = weeks.filter((w) => w.isDeload).length;
 
+  const done = (w: YearWeek) => (w.number <= currentWeek ? completion?.get(w.number) : undefined);
   const describe = (w: YearWeek): string[] => [
     w.number === currentWeek ? 'This week.' : '',
+    done(w) !== undefined ? `${Math.round(done(w)! * 100)}% done.` : '',
     w.isDeload ? `Deload: half the sets, loads at about ${pct(deload.load_multiplier)}.` : '',
     w.sprintBlock
       ? `Sprints: ${w.sprintBlock.reps} × ${w.sprintBlock.distance_m} m at ${w.sprintBlock.effort_pct.replace('-', '–')}${/\d$/.test(w.sprintBlock.effort_pct) ? '%' : ''}${w.isDeload ? ', reps halved' : ''}.`
@@ -69,6 +73,7 @@ export function YearMap({ weeks, currentWeek, deload, reviewDate }: Props) {
                 <span className="ym-num tnum">{w.number}</span>
                 {w.isDeload && <span className="ym-tag">Deload</span>}
                 {w.isReviewWeek && <span className="ym-tag">Review</span>}
+                {done(w) !== undefined && <span className="ym-done" style={{ width: `${Math.round(done(w)! * 100)}%` }} aria-hidden />}
               </button>
             ))}
           </div>
@@ -79,6 +84,7 @@ export function YearMap({ weeks, currentWeek, deload, reviewDate }: Props) {
         <li><i className="sw sw-current" aria-hidden />This week</li>
         <li><i className="sw sw-deload" aria-hidden />Deload</li>
         <li><i className="sw sw-review" aria-hidden />Year review</li>
+        {completion && <li><i className="sw sw-done" aria-hidden />Share done</li>}
       </ul>
 
       <div className="ym-detail" aria-live="polite">

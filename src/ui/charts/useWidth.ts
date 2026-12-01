@@ -22,5 +22,12 @@ export function niceTicks(max: number): number[] {
   return [0, top / 2, top];
 }
 
+/** Three ticks around the data on even numbers, at least 4 units apart (for trends that never touch zero). */
+export function tightTicks(min: number, max: number): number[] {
+  const lo = Math.floor((min - 1) / 2) * 2;
+  const hi = Math.max(lo + 4, Math.ceil((max + 1) / 2) * 2);
+  return [lo, (lo + hi) / 2, hi];
+}
+
 export const compactNum = (n: number) =>
   n >= 10_000 ? new Intl.NumberFormat('en-CA', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : new Intl.NumberFormat('en-CA').format(Math.round(n));

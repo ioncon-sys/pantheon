@@ -4,7 +4,7 @@ import { createCalendar } from '../src/date/program';
 import { exerciseSeries, weeklyCompletion, weeklyTonnage } from '../src/game/progress';
 import { loggedSets } from '../src/game/stats';
 import { seed } from '../src/seed/load';
-import { niceTicks } from '../src/ui/charts/useWidth';
+import { niceTicks, tightTicks } from '../src/ui/charts/useWidth';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 
 const cal = createCalendar(seed);
@@ -37,5 +37,7 @@ describe('progress data', () => {
     expect(niceTicks(1)).toEqual([0, 0.5, 1]);
     expect(niceTicks(171)).toEqual([0, 100, 200]);
     expect(niceTicks(0)).toEqual([0, 1]);
+    expect(tightTicks(160.9, 164.8)).toEqual([158, 162, 166]);
+    expect(tightTicks(165, 165)).toEqual([164, 166, 168]);
   });
 });

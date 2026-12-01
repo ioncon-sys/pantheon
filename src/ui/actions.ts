@@ -65,3 +65,8 @@ export const substitute = (items: readonly ItemPlan[], today: LocalDate, s: { ac
   haptic([8, 40, 8]);
   return recordAll(db, items.map((i) => ({ kind: 'substitute' as const, week: i.week, key: i.key, on: today, ...s })));
 };
+
+export const checkIn = (week: number, on: LocalDate, lb: number) => {
+  haptic();
+  return record(db, { kind: 'checkin', week, on, bodyweight_lb: lb });
+};

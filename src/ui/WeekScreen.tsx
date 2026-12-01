@@ -12,6 +12,8 @@ import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/ta
 import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
 import { HabitStrip } from './HabitStrip';
+import { CheckIn } from './CheckIn';
+import { checkInSeries } from '../game/checkins';
 import { ReviewSheet } from './ReviewSheet';
 import { reviewWeek, type WeekReview } from '../week/review';
 import type { LoggedSet } from '../game/stats';
@@ -32,6 +34,7 @@ interface Props {
   events: PantheonEvent[] | undefined;
   game: GameState;
   sets: LoggedSet[];
+  weighIn: boolean;
   lastWeek: number;
   onOpenAscent: () => void;
 }
@@ -45,6 +48,7 @@ const SECTION_TITLE: Record<SectionId, string> = {
 };
 
 const shortName = (name: string) => name.split(' + ')[0]!;
+const WEIGH_DAY = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 7 } as const;
 
 export interface ItemExtras {
   info: VariantInfo;
@@ -52,7 +56,7 @@ export interface ItemExtras {
   history: LoggedSession[];
 }
 
-export function WeekScreen({ seed, calendar, today, standing, events, game, sets, lastWeek, onOpenAscent }: Props) {
+export function WeekScreen({ seed, calendar, today, standing, events, game, sets, weighIn, lastWeek, onOpenAscent }: Props) {
   const currentWeek = Math.min(lastWeek, calendar.weekNumberOf(today) ?? 1);
   const [weekNo, setWeekNo] = useState(currentWeek);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
@@ -61,6 +65,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [logging, setLogging] = useState<LoggerItem>();
   const [review, setReview] = useState<WeekReview>();
   const [dismissed, setDismissed] = usePref<number>('reviewDismissed', 0);
+  const [weighSkipped, setWeighSkipped] = usePref<string>('weighInSkipped', '');
 
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
@@ -158,6 +163,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             <button type="button" className="btn" onClick={() => setDismissed(currentWeek - 1)}>Dismiss</button>
           </div>
         </div>
+      )}
+
+      {weekNo === currentWeek && weighIn && WEIGH_DAY[seed.program.notifications.weigh_in_prompt.day] === isoWeekday(today) && !state.checkins.has(today) && weighSkipped !== today && (
+        <CheckIn points={checkInSeries(state)} today={today} week={currentWeek} variant="card" onDismiss={() => setWeighSkipped(today)} />
       )}
 
       {weekNo === currentWeek && <HabitStrip seed={seed} state={state} today={today} week={currentWeek} />}

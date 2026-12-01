@@ -22,6 +22,8 @@ const pages = [
 if (process.env.FIXTURE) {
   pages.push(
     ['Weekly review', '/?date=2027-02-15', async (p) => p.getByRole('button', { name: /review/ }).first().click()],
+    ['Year review (unlocked)', '/?date=2027-12-02#year', null],
+    ['Sunday weigh-in', '/?date=2027-02-21', null],
     ['Progress charts', '/?date=2027-02-15#ascent', async (p) => { const s = p.locator('figure.chart svg').first(); await s.focus(); await p.keyboard.press('ArrowRight'); }],
   );
 }

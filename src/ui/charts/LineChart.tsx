@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { compactNum, niceTicks, useWidth } from './useWidth';
+import { compactNum, niceTicks, tightTicks, useWidth } from './useWidth';
 
 export interface Series {
   name: string;
@@ -14,6 +14,8 @@ interface Props {
   labels: string[];
   series: Series[];
   unit: string;
+  /** Start the axis at zero (default). A trend like body weight reads better on a tight range. */
+  zeroBase?: boolean;
 }
 
 const H = 150;
@@ -22,16 +24,17 @@ const AXIS_Y = 40;
 const PAD_R = 10;
 
 /** One axis, one to two series (never dual-axis). Crosshair snaps to the nearest session; legend for two series. */
-export function LineChart({ title, labels, series, unit }: Props) {
+export function LineChart({ title, labels, series, unit, zeroBase = true }: Props) {
   const [box, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number>();
   const n = labels.length;
   const plotW = Math.max(40, width - AXIS_Y - PAD_R);
   const all = series.flatMap((s) => s.values);
-  const ticks = niceTicks(Math.max(0, ...all));
+  const ticks = zeroBase ? niceTicks(Math.max(0, ...all)) : tightTicks(Math.min(...all), Math.max(...all));
+  const lo = ticks[0]!;
   const top = ticks.at(-1)!;
   const x = (i: number) => AXIS_Y + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
-  const y = (v: number) => H - (v / top) * H;
+  const y = (v: number) => H - ((v - lo) / (top - lo || 1)) * H;
 
   const pick = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();

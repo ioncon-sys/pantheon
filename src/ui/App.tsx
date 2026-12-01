@@ -8,6 +8,11 @@ import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { foldEvents } from '../week/events';
 import { AscentScreen } from './AscentScreen';
+import { YearReview } from './YearReview';
+import { CheckIn } from './CheckIn';
+import { summarizeYear } from '../game/yearReview';
+import { weeklyCompletion } from '../game/progress';
+import { checkInSeries } from '../game/checkins';
 import { ProgressSection } from './ProgressSection';
 import { Celebration } from './Celebration';
 import { useAllEvents, usePref, useToday } from './hooks';
@@ -62,6 +67,7 @@ export function App() {
   const [restOn, setRestOn] = usePref('restTimer', seed.program.rest_timer_default);
   const [hapticsOn, setHapticsOn] = usePref('haptics', seed.program.haptics_default);
   const [flashes, setFlashes] = usePref('flashes', true);
+  const [weighIn, setWeighIn] = usePref('weighInPrompt', seed.program.notifications.weigh_in_prompt.in_app_card);
   const events = useAllEvents();
 
   const state = useMemo(() => foldEvents(events ?? []), [events]);
@@ -127,6 +133,7 @@ export function App() {
             standing={standing}
             game={game}
             sets={sets}
+            weighIn={weighIn}
             lastWeek={year.length}
             onOpenAscent={() => go('ascent')}
           />
@@ -136,20 +143,37 @@ export function App() {
             standing={standing}
             life={lifetime(sets, game)}
             badges={allBadges(sets, game)}
-            progress={<ProgressSection seed={seed} calendar={calendar} state={state} sets={sets} today={today} />}
+            progress={
+              <>
+                <ProgressSection seed={seed} calendar={calendar} state={state} sets={sets} today={today} />
+                <CheckIn points={checkInSeries(state)} today={today} week={weekNo} variant="section" />
+              </>
+            }
           />
         )}
         {tab === 'year' && (
           <>
             <header className="wk-head">
               <h1 className="head-title tight">The year</h1>
-              <p className="head-meta tnum">{calendar.daysUntilReview(today)} days to your year review</p>
             </header>
-            <YearMap weeks={year} currentWeek={weekNo} deload={seed.program.deload} reviewDate={calendar.review} />
+            <YearReview
+              seed={seed}
+              summary={summarizeYear(seed, calendar, state, game, sets, today)}
+              unlocked={calendar.isYearReviewUnlocked(today)}
+              daysLeft={calendar.daysUntilReview(today)}
+              today={today}
+            />
+            <YearMap
+              weeks={year}
+              currentWeek={weekNo}
+              deload={seed.program.deload}
+              reviewDate={calendar.review}
+              completion={new Map(weeklyCompletion(seed, calendar, state, today, Math.min(weekNo, year.length)).map((c) => [c.week, c.value]))}
+            />
           </>
         )}
         {tab === 'settings' && (
-          <SettingsScreen seed={seed} today={today} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes }} />
+          <SettingsScreen seed={seed} today={today} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
         )}
       </main>
 
