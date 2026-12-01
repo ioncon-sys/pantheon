@@ -1,0 +1,58 @@
+/* Obsidian and Gold. SPEC section 11. Contrast pairs are checked in tests/contrast.test.ts. */
+:root {
+  color-scheme: dark;
+
+  /* Palette */
+  --bg: #0c0d10;
+  --surface: #15171c;
+  --surface-2: #1d2027;
+  --line: #2a2e37;
+  --text: #f3efe6;
+  --text-muted: #9aa0ab;
+  --gold: #d9a441;
+  --teal: #2fbfae;
+  --ember: #e8643c;
+  --bolt-core: #ffe9a8;
+  --bolt-glow: #d9a441;
+  /* God rank only. The only blue in the app. */
+  --bolt-god-core: #bff0ff;
+  --bolt-god-glow: #3da9ff;
+  --bolt-god-outer: #1b6bff;
+
+  /* Type */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: 2.25rem;
+  --step-4: 3.5rem;
+  --tracking-caps: 0.12em;
+
+  /* Space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --tap: 44px;
+  --hairline: 1px solid var(--line);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
+}
