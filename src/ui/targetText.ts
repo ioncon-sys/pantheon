@@ -27,7 +27,7 @@ export function targetLine(t: Target, info: VariantInfo): string {
 export function loggedLine(sets: SetLog[], info: VariantInfo, sprint: boolean): string {
   if (sprint) {
     const s = sets[0];
-    return s ? `${s.reps ?? 0} × ${s.distance_m ?? '?'} m${s.seconds ? `, ${s.seconds} s rest` : ''}` : '';
+    return s ? `${s.reps ?? 0} × ${s.distance_m ?? '?'} m${s.time_sec ? ` in ${s.time_sec} s` : ''}${s.seconds ? `, ${s.seconds} s rest` : ''}` : '';
   }
   if (info.mode === 'timed') return `${sets.map((s) => s.seconds ?? 0).join(', ')} s`;
   if (info.mode === 'carry') return `${n(sets[0]?.load ?? 0)} lb · ${sets.map((s) => s.distance_m ?? 0).join(', ')} m`;

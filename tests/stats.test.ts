@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { badges } from '../src/game/badges';
-import { lifetime, loggedSets } from '../src/game/stats';
+import { lifetime, loggedSets, sprintTimes } from '../src/game/stats';
 import { computeGame } from '../src/game/xp';
 import { seed } from '../src/seed/load';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
@@ -39,5 +39,16 @@ describe('lifetime stats and badges', () => {
     const big = fold(Array.from({ length: 12 }, (_, i): NewEvent => ({ kind: 'sets', week: i + 1, key: `w${i + 1}:la_1`, on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 1000, reps: 10 }] })));
     const b = badges(loggedSets(seed, big), computeGame(seed, cal, big, d('2027-03-01')));
     expect(b.filter((x) => x.id.startsWith('tonnage') && x.earnedOn).map((x) => x.id)).toEqual(['tonnage-10000', 'tonnage-50000', 'tonnage-100000']);
+  });
+});
+
+describe('sprint time', () => {
+  it('the sub-30-second badge comes from the logged block time', () => {
+    const st = fold([
+      { kind: 'sets', week: 1, key: 'w1:sc_1', on: d('2026-12-05'), variant: 'sc_1@home', sets: [{ reps: 6, distance_m: 40, time_sec: 38.5 }] },
+      { kind: 'sets', week: 2, key: 'w2:sc_1', on: d('2026-12-12'), variant: 'sc_1@home', sets: [{ reps: 6, distance_m: 40, time_sec: 29.5 }] },
+    ]);
+    const b = badges(loggedSets(seed, st), computeGame(seed, cal, st, d('2026-12-13')), sprintTimes(st));
+    expect(b.find((x) => x.id === 'sprint-sub-30')?.earnedOn).toBe('2026-12-12');
   });
 });

@@ -138,6 +138,7 @@ export function SetLogger({ item, today, onClose }: Props) {
           <div className="logger-sprint">
             <label className="field"><span>Reps run</span><Stepper label="reps run" value={rows[0]?.reps} onChange={(v) => update(0, { reps: v })} min={0} max={20} /></label>
             <label className="field"><span>Distance, m</span><Stepper label="distance" value={rows[0]?.distance_m} onChange={(v) => update(0, { distance_m: v })} step={10} min={10} max={200} /></label>
+            <label className="field"><span>Block time, s</span><Stepper label="total running time in seconds" value={rows[0]?.time_sec} onChange={(v) => update(0, { time_sec: v })} step={0.5} min={1} max={600} placeholder="–" /></label>
             <label className="field"><span>Rest, s</span><Stepper label="rest seconds" value={rows[0]?.seconds} onChange={(v) => update(0, { seconds: v })} step={15} min={0} max={600} /></label>
           </div>
         ) : (

@@ -12,6 +12,8 @@ export interface SetLog {
   rir?: number;
   seconds?: number;
   distance_m?: number;
+  /** Sprints: total running time for the block, in seconds. */
+  time_sec?: number;
 }
 
 /** Progression ladder techniques for fixed loads (seed discrete_load_rules). */

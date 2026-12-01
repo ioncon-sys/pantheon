@@ -21,7 +21,7 @@ const STREAKS = [4, 8, 12, 26, 52];
 const fmt = new Intl.NumberFormat('en-CA');
 
 /** Every badge, earned or not, in display order. Only measurable badges are listed. */
-export function badges(sets: LoggedSet[], game: GameState): Badge[] {
+export function badges(sets: LoggedSet[], game: GameState, sprints: { on: LocalDate; sec: number }[] = []): Badge[] {
   const out: Badge[] = [];
 
   let running = 0;
@@ -44,6 +44,9 @@ export function badges(sets: LoggedSet[], game: GameState): Badge[] {
 
   const sessions = game.events.filter((e) => e.type === 'session');
   out.push({ id: 'sessions-100', title: '100 sessions', detail: 'A hundred sessions finished.', earnedOn: sessions[99]?.on });
+
+  const fast = sprints.find((s) => s.sec < 30);
+  out.push({ id: 'sprint-sub-30', title: 'Sub-30-second sprint block', detail: 'All your sprint reps in under 30 seconds of running.', earnedOn: fast?.on });
 
   const pullUp = sets.find((s) => /pull-up/i.test(s.exercise) && s.reps >= 10);
   out.push({ id: 'pullups-10', title: '10 pull-ups', detail: 'Ten in one set.', earnedOn: pullUp?.on });

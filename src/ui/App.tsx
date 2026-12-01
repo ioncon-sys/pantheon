@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { celebrationFor, godForLevel, standingFor, type Celebration as Kind } from '../config/game';
 import { createCalendar } from '../date/program';
 import { badges as allBadges } from '../game/badges';
-import { lifetime, loggedSets } from '../game/stats';
+import { lifetime, loggedSets, sprintTimes } from '../game/stats';
 import { computeGame } from '../game/xp';
 import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
@@ -145,7 +145,7 @@ export function App() {
           <AscentScreen
             standing={standing}
             life={lifetime(sets, game)}
-            badges={allBadges(sets, game)}
+            badges={allBadges(sets, game, sprintTimes(state))}
             progress={
               <>
                 <ProgressSection seed={seed} calendar={calendar} state={state} sets={sets} today={today} />

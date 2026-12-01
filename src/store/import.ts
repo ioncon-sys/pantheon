@@ -5,7 +5,7 @@ import type { PantheonDb } from './db';
 
 const date = z.string().refine(isLocalDate, 'bad date');
 const base = { id: z.string().min(1), at: z.number(), week: z.number().int().positive() };
-const setLog = z.object({ load: z.number().optional(), reps: z.number().optional(), rir: z.number().optional(), seconds: z.number().optional(), distance_m: z.number().optional() }).strict();
+const setLog = z.object({ load: z.number().optional(), reps: z.number().optional(), rir: z.number().optional(), seconds: z.number().optional(), distance_m: z.number().optional(), time_sec: z.number().positive().optional() }).strict();
 
 /** Every event kind, validated strictly. Unknown kinds or fields are rejected, never guessed. */
 const event = z.discriminatedUnion('kind', [

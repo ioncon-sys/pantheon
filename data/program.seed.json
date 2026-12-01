@@ -318,7 +318,12 @@
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "Incline DB press on an adjustable bench. No adjustable bench yet: feet-elevated push-up near failure",
+            "home": {
+              "exercise": "Feet-elevated push-up (until there is an adjustable bench at home)",
+              "reps_min": 8,
+              "reps_max": 20,
+              "rest_sec": 90
+            },
             "office": "Smith incline press (about 30 degrees)"
           }
         },
@@ -501,7 +506,12 @@
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "Prone DB leg curl on bench, or eccentric slider curl",
+            "home": {
+              "exercise": "Prone DB leg curl on the bench",
+              "reps_min": 10,
+              "reps_max": 12,
+              "rest_sec": 60
+            },
             "office": "Seated or lying leg curl machine"
           }
         },
@@ -635,7 +645,12 @@
           "progression": "double_progression",
           "ramp_sets": 3,
           "variants": {
-            "home": "Incline DB press on an adjustable bench. If none: seated DB overhead press, back against a wall",
+            "home": {
+              "exercise": "Seated DB overhead press, back against a wall (until there is an adjustable bench at home)",
+              "reps_min": 8,
+              "reps_max": 12,
+              "rest_sec": 90
+            },
             "office": "Smith incline press (about 30 degrees)"
           }
         },
@@ -961,7 +976,12 @@
           ],
           "progression": "double_progression",
           "variants": {
-            "home": "Prone DB leg curl or eccentric slider curl",
+            "home": {
+              "exercise": "Prone DB leg curl on the bench",
+              "reps_min": 10,
+              "reps_max": 12,
+              "rest_sec": 90
+            },
             "office": "Seated leg curl machine, torso leaned forward"
           }
         },
