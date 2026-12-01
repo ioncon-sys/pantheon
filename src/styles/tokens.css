@@ -24,6 +24,8 @@
   /* Type: one family. Width does the work a second typeface usually does. */
   --font: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --wdth-tight: 78%;
+  /* Inscriptions: god names only. */
+  --font-inscription: 'Cinzel Variable', 'Trajan Pro', Georgia, serif;
   --text-xs: 0.75rem;   /* 12 */
   --text-s: 0.8125rem;  /* 13 */
   --text-m: 0.9375rem;  /* 15 */

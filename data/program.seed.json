@@ -1,7 +1,7 @@
 {
-  "_readme": "Seed data for the Fit List app. This is the single source of truth for the program content. Do not change exercises, sets, reps or order without asking Casey. Items marked 'tbc' are open questions listed in SPEC.md section 14.",
+  "_readme": "Seed data for the Pantheon app. This is the single source of truth for the program content. Do not change exercises, sets, reps or order without asking Casey. Items marked 'tbc' are open questions listed in SPEC.md section 14.",
   "program": {
-    "name": "Fit List Year 1",
+    "name": "Pantheon Year 1",
     "version": 1,
     "start_date": "2026-12-01",
     "review_date": "2027-12-01",
@@ -71,14 +71,14 @@
         "skippable": true
       },
       "god_rank": {
-        "rank": "God",
+        "rank": "Zeus",
         "level": 35,
         "effect": "lightning",
         "color": "electric_blue",
         "scale": "largest and brightest",
         "duration_ms": 3000,
         "skippable": true,
-        "applies_to": "the moment of reaching God and every later level-up at God rank"
+        "applies_to": "the moment of reaching Zeus and every later level-up as Zeus"
       },
       "accessibility": "Respect prefers-reduced-motion. Never flash more than 3 times per second. Provide a setting to turn flashing off."
     },

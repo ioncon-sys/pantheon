@@ -2,6 +2,9 @@ import { isLocalDate, type LocalDate } from '../date/civil';
 import { fullDate } from '../date/format';
 import { createCalendar } from '../date/program';
 import { localDateAt } from '../date/zone';
+import { standingFor } from '../config/game';
+import { Ascent } from './Ascent';
+import { Standing } from './Standing';
 import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { SessionList } from './SessionList';
@@ -19,8 +22,15 @@ function resolveToday(): LocalDate {
   return pinned && isLocalDate(pinned) ? pinned : localDateAt(new Date(), calendar.timeZone);
 }
 
+/** XP comes from the log in M3. `?xp=` previews any standing until then. */
+function resolveXp(): number {
+  const xp = Number(new URLSearchParams(location.search).get('xp'));
+  return Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : 0;
+}
+
 export function App() {
   const today = resolveToday();
+  const standing = standingFor(resolveXp());
   const weekNo = calendar.weekNumberOf(today) ?? 1;
   const week = calendar.week(weekNo);
   const nextDeload = year.find((w) => w.number >= weekNo && w.isDeload);
@@ -38,10 +48,12 @@ export function App() {
           <span aria-hidden> / </span>
           {calendar.daysUntilReview(today)} days to year review
         </p>
+        <Standing s={standing} />
       </header>
 
       <WeekStrip week={week} today={today} sessions={sessions} />
       <SessionList sessions={sessions} today={today} weekStart={week.start} weekEnd={week.end} schedule={seed.weekly_schedule} />
+      <Ascent s={standing} />
       <YearMap weeks={year} currentWeek={weekNo} deload={seed.program.deload} reviewDate={calendar.review} />
     </main>
   );

@@ -1,4 +1,4 @@
-# Fit List: Product Spec (v0.1 draft)
+# Pantheon: Product Spec (v0.1 draft)
 
 Owner: Casey. Program start: **Tuesday 1 December 2026**. Year-one review: **Wednesday 1 December 2027**.
 Status: draft. Open decisions are in section 14. Where a decision is open, build to the stated default.
@@ -7,9 +7,9 @@ Program content (exercises, sets, reps, order, schedule) lives in `data/program.
 
 ---
 
-## 1. What Fit List is
+## 1. What Pantheon is
 
-Fit List is a list-based fitness app. It is a weekly checklist for a fixed strength and sprint program, in the spirit of a chores checklist. Every week the same exercises are prescribed. Each one can be checked off on its own, on any day of that week. At the end of the week Casey should have done everything, whether or not he did it on the scheduled day.
+Pantheon is a list-based fitness app themed on the Greek gods. It is a weekly checklist for a fixed strength and sprint program, in the spirit of a chores checklist. Every week the same exercises are prescribed. Each one can be checked off on its own, on any day of that week. At the end of the week Casey should have done everything, whether or not he did it on the scheduled day.
 
 It also logs weights and reps, applies progressive overload automatically, and turns the year into a game with XP, levels and milestones.
 
@@ -235,7 +235,7 @@ Track **body weight only**: no waist measurement and no photos. Starting point i
 
 ## 10. Gamification
 
-Tone: aspirational and classical (Greek). Motivating, not childish.
+Tone: aspirational and classical (Greek mythology). Motivating, not childish. The look is dark marble, bronze and gold under storm light, as in Casey's reference images.
 
 ### XP (all values tunable in a single config file)
 | Event | XP |
@@ -253,12 +253,13 @@ Un-checking an item removes its XP. Late completion earns the same XP as on-time
 ### Levels and ranks
 - XP needed to reach level n: `round(500 * (n - 1) ^ 1.6)`. Level 1 is 0 XP.
 - Calibrate with a simulation: a year of near-perfect adherence should end around level 33 to 35, so the top rank is a real stretch goal. Adjust the exponent or XP values to hit that.
-- Ranks: Mortal (1-4), Initiate (5-9), Hoplite (10-14), Spartan (15-19), Hero (20-24), Olympian (25-29), Demigod (30-34), God (35+).
+- **Ranks are gods (decided).** Casey ascends through the pantheon: Hermes, The Swift (1-4) · Apollo, The Radiant (5-9) · Ares, The Warlike (10-14) · Hephaestus, The Forger (15-19) · Dionysus, The Unbound (20-24) · Poseidon, The Earth-Shaker (25-29) · Hades, The Unseen (30-34) · Zeus, King of the Gods (35+). Each god has a line emblem (winged sandal, sun, helmet, anvil, grapes, trident, bident, thunderbolt). Reaching a new god is an "ascension" (the rank-up celebration); reaching Zeus is the summit. Ranks live in `src/config/game.ts`.
+- God names are set in Cinzel, an inscriptional capital face, and nowhere else. The current god's emblem is gold; Zeus's is electric blue, the only blue in the app.
 - **Lightning celebrations (decided).**
   - **Every level-up:** lightning bolts strike across the screen in gold-white, about 1.2 seconds, skippable.
   - **Every rank-up** (new rank name): larger bolts, a bigger flash and a rank-title reveal, about 2 seconds.
-  - **Becoming God (level 35):** the biggest and brightest effect in the app. Huge **electric blue** lightning, a full-screen flash, a deep haptic pattern, a God title card, about 3 seconds, skippable. Later level-ups at God rank also use blue lightning.
-  - Blue lightning is **reserved for God rank only** so it always feels special. It is the only blue in the app.
+  - **Becoming Zeus (level 35):** the biggest and brightest effect in the app. Huge **electric blue** lightning, a full-screen flash, a deep haptic pattern, a God title card, about 3 seconds, skippable. Later level-ups as Zeus also use blue lightning.
+  - Blue lightning is **reserved for Zeus only** so it always feels special. It is the only blue in the app.
   - Build the effect with SVG or canvas: branching bolts with a bright core and soft outer glow, jittered per strike and layered with a brief screen flash and bloom. It must look electric and premium, not like a cartoon sticker.
   - Accessibility: respect `prefers-reduced-motion` (replace bolts with a soft static glow and a title card), never flash more than 3 times per second, and add a Settings switch to turn flashing off.
 
@@ -392,4 +393,4 @@ Accept when: exporting and re-importing reproduces the same history.
 | 13 | Rest timer and haptics default | **DECIDED:** both on, each can be toggled |
 
 10. Switching Upper B from Office to Home shows the home variants (for example incline DB press on an adjustable bench) and uses the home load list (10 to 50 lb per hand). Progression state for each variant stays separate.
-11. Reaching level 35 plays the God celebration with electric blue lightning; reaching level 10 plays the standard rank-up lightning in gold; reaching level 6 plays the level-up lightning.
+11. Reaching level 35 (Zeus) plays the summit celebration with electric blue lightning; reaching level 10 (Ares) plays the ascension lightning in gold; reaching level 6 plays the level-up lightning.
