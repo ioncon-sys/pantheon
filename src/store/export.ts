@@ -20,7 +20,7 @@ export function toJson(events: readonly PantheonEvent[], seed: Seed, now = new D
   return JSON.stringify(file, null, 2);
 }
 
-const COLUMNS = ['id', 'at', 'week', 'kind', 'key', 'on', 'reason', 'sessionId', 'location', 'variant', 'sets', 'technique', 'effort', 'notes', 'load', 'reps'] as const;
+const COLUMNS = ['id', 'at', 'week', 'kind', 'key', 'on', 'reason', 'sessionId', 'location', 'variant', 'sets', 'technique', 'effort', 'notes', 'load', 'reps', 'habitId', 'done'] as const;
 
 const cell = (v: unknown): string => {
   if (v === undefined || v === null) return '';

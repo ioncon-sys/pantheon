@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { localDate as d } from '../src/date/civil';
+import { createCalendar } from '../src/date/program';
+import { badges } from '../src/game/badges';
+import { lifetime, loggedSets } from '../src/game/stats';
+import { computeGame } from '../src/game/xp';
+import { seed } from '../src/seed/load';
+import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
+
+const cal = createCalendar(seed);
+let n = 0;
+const fold = (events: NewEvent[]) => foldEvents(events.map((e) => ({ ...e, id: `s${++n}`, at: ++n }) as PantheonEvent));
+
+describe('lifetime stats and badges', () => {
+  const events: NewEvent[] = [
+    { kind: 'sets', week: 1, key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 135, reps: 8 }, { load: 135, reps: 8 }] },
+    { kind: 'sets', week: 1, key: 'w1:ua_2b', on: d('2026-12-04'), variant: 'ua_2b@home', sets: [{ load: 30, reps: 10 }] },
+    { kind: 'sets', week: 1, key: 'w1:ua_1b', on: d('2026-12-04'), variant: 'ua_1b@home', sets: [{ reps: 10 }] },
+    { kind: 'sets', week: 2, key: 'w2:la_1', on: d('2026-12-10'), variant: 'la_1@office', sets: [{ load: 140, reps: 6 }] },
+  ];
+  const state = fold(events);
+  const sets = loggedSets(seed, state);
+  const game = computeGame(seed, cal, state, d('2026-12-10'));
+
+  it('tonnage is load x reps, both sides counted, bodyweight adds nothing', () => {
+    // 135x8x2 + 30x10x2 (per side) + 0 + 140x6
+    expect(lifetime(sets, game)).toMatchObject({ tonnage: 2160 + 600 + 840, reps: 42, sets: 5, prs: 1 });
+  });
+
+  it('badges carry the date they were earned', () => {
+    const b = badges(sets, game);
+    expect(b.find((x) => x.id === 'pullups-10')?.earnedOn).toBe('2026-12-04');
+    expect(b.find((x) => x.id === 'pr-la_1')?.earnedOn).toBe('2026-12-10');
+    expect(b.find((x) => x.id === 'tonnage-10000')?.earnedOn).toBeUndefined();
+    expect(b.find((x) => x.id === 'first-week')?.earnedOn).toBeUndefined();
+  });
+
+  it('a perfect calibration-style tonnage run crosses milestones in order', () => {
+    const big = fold(Array.from({ length: 12 }, (_, i): NewEvent => ({ kind: 'sets', week: i + 1, key: `w${i + 1}:la_1`, on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 1000, reps: 10 }] })));
+    const b = badges(loggedSets(seed, big), computeGame(seed, cal, big, d('2027-03-01')));
+    expect(b.filter((x) => x.id.startsWith('tonnage') && x.earnedOn).map((x) => x.id)).toEqual(['tonnage-10000', 'tonnage-50000', 'tonnage-100000']);
+  });
+});

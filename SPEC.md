@@ -251,7 +251,7 @@ Tone: aspirational and classical (Greek mythology). Motivating, not childish. Th
 Un-checking an item removes its XP. Late completion earns the same XP as on-time (the week is the unit).
 
 ### Levels and ranks
-- XP needed to reach level n: `round(500 * (n - 1) ^ 1.6)`. Level 1 is 0 XP.
+- XP needed to reach level n: `round(500 * (n - 1) ^ 1.8)`. Level 1 is 0 XP. (Started at 1.6; the calibration in `tests/calibration.test.ts` showed a perfect year reaching level 52, so the exponent was raised to 1.8, which lands a perfect year on level 34.)
 - Calibrate with a simulation: a year of near-perfect adherence should end around level 33 to 35, so the top rank is a real stretch goal. Adjust the exponent or XP values to hit that.
 - **Ranks are gods (decided).** Casey ascends through the pantheon: Hermes, The Swift (1-4) · Apollo, The Radiant (5-9) · Ares, The Warlike (10-14) · Hephaestus, The Forger (15-19) · Dionysus, The Unbound (20-24) · Poseidon, The Earth-Shaker (25-29) · Hades, The Unseen (30-34) · Zeus, King of the Gods (35+). Each god has a line emblem (winged sandal, sun, helmet, anvil, grapes, trident, bident, thunderbolt). Reaching a new god is an "ascension" (the rank-up celebration); reaching Zeus is the summit. Ranks live in `src/config/game.ts`.
 - God names are set in Cinzel, an inscriptional capital face, and nowhere else. The current god's emblem is gold; Zeus's is electric blue, the only blue in the app.

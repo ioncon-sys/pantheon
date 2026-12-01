@@ -26,7 +26,9 @@ export type PantheonEvent =
   /** A logged session for one item. Also marks it done. `variant` is "itemId@location". */
   | (Base & { kind: 'sets'; key: string; on: LocalDate; variant: string; sets: SetLog[]; technique?: Technique; effort?: number; notes?: string })
   /** Casey's own target for a variant. It sticks until the next logged session. */
-  | (Base & { kind: 'target'; variant: string; on: LocalDate; load?: number; reps?: number });
+  | (Base & { kind: 'target'; variant: string; on: LocalDate; load?: number; reps?: number })
+  /** A daily habit ticked or unticked for a date. */
+  | (Base & { kind: 'habit'; on: LocalDate; habitId: string; done: boolean });
 
 export type NewEvent = PantheonEvent extends infer E ? (E extends PantheonEvent ? Omit<E, 'id' | 'at'> : never) : never;
 
@@ -61,7 +63,11 @@ export interface WeekState {
   locations: Map<string, Location>;
   /** Latest manual target per variant. */
   overrides: Map<string, TargetOverride>;
+  /** Habits done, keyed by habitKey(date, habitId). */
+  habits: Map<string, { on: LocalDate; habitId: string; week: number; at: number }>;
 }
+
+export const habitKey = (on: LocalDate, habitId: string) => `${on}:${habitId}`;
 
 export const locationKey = (week: number, sessionId: string) => `w${week}:${sessionId}`;
 
@@ -72,6 +78,7 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
   const items = new Map<string, ItemRecord>();
   const locations = new Map<string, Location>();
   const overrides = new Map<string, TargetOverride>();
+  const habits: WeekState['habits'] = new Map();
   for (const e of [...events].sort(byTime)) {
     switch (e.kind) {
       case 'done':
@@ -97,12 +104,16 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
       case 'reset':
         items.delete(e.key);
         break;
+      case 'habit':
+        if (e.done) habits.set(habitKey(e.on, e.habitId), { on: e.on, habitId: e.habitId, week: e.week, at: e.at });
+        else habits.delete(habitKey(e.on, e.habitId));
+        break;
       case 'location':
         locations.set(locationKey(e.week, e.sessionId), e.location);
         break;
     }
   }
-  return { items, locations, overrides };
+  return { items, locations, overrides, habits };
 }
 
 export const PENDING: ItemRecord = { status: 'pending' };

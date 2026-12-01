@@ -1,0 +1,60 @@
+import type { LocalDate } from '../date/civil';
+import type { LoggedSet } from './stats';
+import type { GameState } from './xp';
+
+export interface Badge {
+  id: string;
+  title: string;
+  detail: string;
+  earnedOn?: LocalDate;
+}
+
+/** Round-number tonnage milestones, with a rough real-world equivalent (SPEC 10). */
+const TONNAGE: [number, string][] = [
+  [10_000, 'about two pickup trucks'],
+  [50_000, 'about ten pickup trucks'],
+  [100_000, 'about an empty Boeing 737'],
+  [500_000, 'more than a blue whale'],
+  [1_000_000, 'about a fully loaded Boeing 747'],
+];
+const STREAKS = [4, 8, 12, 26, 52];
+const fmt = new Intl.NumberFormat('en-CA');
+
+/** Every badge, earned or not, in display order. Only measurable badges are listed. */
+export function badges(sets: LoggedSet[], game: GameState): Badge[] {
+  const out: Badge[] = [];
+
+  let running = 0;
+  const crossed = new Map<number, LocalDate>();
+  for (const s of sets) {
+    running += s.tonnage;
+    for (const [t] of TONNAGE) if (running >= t && !crossed.has(t)) crossed.set(t, s.on);
+  }
+  for (const [t, like] of TONNAGE) out.push({ id: `tonnage-${t}`, title: `${fmt.format(t)} lb lifted`, detail: `That's ${like}.`, earnedOn: crossed.get(t) });
+
+  const weekEnd = (week: number) => game.events.filter((e) => e.week === week && e.type === 'week')[0]?.on;
+  const firstFull = game.weeks.find((w) => w.outcome === 'complete' || w.outcome === 'paused');
+  out.push({ id: 'first-week', title: 'First full week', detail: 'Every item done, swapped or excused.', earnedOn: firstFull ? weekEnd(firstFull.week) : undefined });
+
+  for (const n of STREAKS) {
+    // A streak of n is reached in the week whose result takes it to n.
+    const w = game.weeks.find((x) => x.outcome === 'complete' && x.streakBefore + 1 === n);
+    out.push({ id: `streak-${n}`, title: `${n}-week streak`, detail: `${n} complete weeks in a row.`, earnedOn: w ? weekEnd(w.week) : undefined });
+  }
+
+  const sessions = game.events.filter((e) => e.type === 'session');
+  out.push({ id: 'sessions-100', title: '100 sessions', detail: 'A hundred sessions finished.', earnedOn: sessions[99]?.on });
+
+  const pullUp = sets.find((s) => /pull-up/i.test(s.exercise) && s.reps >= 10);
+  out.push({ id: 'pullups-10', title: '10 pull-ups', detail: 'Ten in one set.', earnedOn: pullUp?.on });
+
+  const firstPr = new Map<string, LocalDate>();
+  for (const p of [...game.prs].sort((a, b) => a.on.localeCompare(b.on))) {
+    const item = p.variant.split('@')[0]!;
+    if (!firstPr.has(item)) firstPr.set(item, p.on);
+  }
+  const names = new Map(sets.map((s) => [s.itemId, s.exercise.split(/[,(]/)[0]!.trim()]));
+  for (const [item, on] of firstPr) out.push({ id: `pr-${item}`, title: `First PR: ${names.get(item) ?? item}`, detail: 'Beat your own best.', earnedOn: on });
+
+  return out;
+}

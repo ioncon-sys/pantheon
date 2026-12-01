@@ -19,7 +19,11 @@ export const STREAK_MULTIPLIERS = [
   { weeks: 3, multiplier: 1.1 },
 ] as const;
 
-export const LEVEL_CURVE = { base: 500, exponent: 1.6 } as const;
+/**
+ * XP to reach level n is round(base * (n - 1) ^ exponent). SPEC 10 starts at 1.6; the calibration
+ * (npm run calibrate) plays a perfect year through the real engine and needs 1.8 to land on level 34.
+ */
+export const LEVEL_CURVE = { base: 500, exponent: 1.8 } as const;
 
 /** Total XP needed to reach level n. Level 1 is 0 XP. */
 export function xpForLevel(n: number): number {

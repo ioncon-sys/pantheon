@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { celebrationFor, godForLevel, levelForXp, PANTHEON, standingFor, xpForLevel } from '../src/config/game';
+import { LEVEL_CURVE, celebrationFor, godForLevel, levelForXp, PANTHEON, standingFor, xpForLevel } from '../src/config/game';
 
 describe('levels', () => {
-  it('follows round(500 * (n - 1) ^ 1.6)', () => {
+  it('follows round(500 * (n - 1) ^ exponent)', () => {
     expect(xpForLevel(1)).toBe(0);
     expect(xpForLevel(2)).toBe(500);
-    expect(xpForLevel(5)).toBe(Math.round(500 * 4 ** 1.6));
-    expect(xpForLevel(35)).toBe(Math.round(500 * 34 ** 1.6));
+    expect(xpForLevel(5)).toBe(Math.round(500 * 4 ** LEVEL_CURVE.exponent));
+    expect(xpForLevel(35)).toBe(Math.round(500 * 34 ** LEVEL_CURVE.exponent));
   });
 
   it('inverts cleanly at every boundary', () => {
