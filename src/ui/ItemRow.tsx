@@ -1,29 +1,37 @@
 import { useState } from 'react';
 import type { LocalDate } from '../date/civil';
-import { shortWeekday } from '../date/format';
+import { dayOfMonth, shortMonth, shortWeekday } from '../date/format';
+import type { LoggedSession, Target } from '../engine/progression';
 import type { Location } from '../seed/schema';
 import { prescriptionAt } from '../seed/variants';
 import { formatRx } from '../week/rx';
+import type { VariantInfo } from '../week/targets';
 import type { ItemView } from '../week/views';
-import { check, reset } from './actions';
+import { check, reset, setTarget } from './actions';
 import { More, Tick } from './Icons';
+import { Stepper } from './Stepper';
+import { FLAG_TAG, loggedLine, targetLine } from './targetText';
 
 export type GroupPos = 'solo' | 'first' | 'middle' | 'last';
 
 interface Props {
   view: ItemView;
+  info: VariantInfo;
+  target?: Target;
+  history: LoggedSession[];
   location: Location;
   isDeload: boolean;
   today: LocalDate;
   readOnly: boolean;
   groupPos: GroupPos;
   onMenu: (v: ItemView) => void;
+  onLog: () => void;
 }
 
 const SKIP_LABEL = { time: 'No time', equipment: 'No equipment', travel: 'Travel', other: 'Other' } as const;
 const PRIORITY_LABEL = { 1: 'Essential', 2: 'Important', 3: 'Optional' } as const;
-
 const firstSentence = (s: string) => s.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? s;
+const date = (d: LocalDate) => `${shortWeekday(d)} ${dayOfMonth(d)} ${shortMonth(d)}`;
 
 function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
   const t = v.timing;
@@ -41,33 +49,30 @@ function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
   }
 }
 
-export function ItemRow({ view, location, isDeload, today, readOnly, groupPos, onMenu }: Props) {
+export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, onMenu, onLog }: Props) {
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const { plan } = view;
   const t = plan.template;
+  const sprint = t.type === 'sprint';
   const done = view.timing.kind === 'done' || view.timing.kind === 'substituted';
   const settled = view.timing.kind === 'skipped' || view.timing.kind === 'excused';
   const status = statusText(view);
   const other: Location = location === 'home' ? 'office' : 'home';
   const otherName = t.variants ? prescriptionAt(t, other).exercise : undefined;
   const detailsId = `d-${plan.key}`;
+  const log = view.record.log;
+  const loggable = info.mode !== 'none' || sprint;
+  const tag = target?.flags.map((f) => FLAG_TAG[f]).find(Boolean);
 
   const toggle = () => {
     if (readOnly) return;
-    void (done || settled ? reset(plan, today) : check(plan, today));
+    void (done || settled ? reset(plan, today) : check(plan, today, info.variant, target));
   };
 
   return (
     <li className="item" data-done={done || undefined} data-settled={settled || undefined} data-group={groupPos}>
-      <button
-        type="button"
-        className="check"
-        role="checkbox"
-        aria-checked={done}
-        aria-disabled={readOnly || undefined}
-        aria-label={`${plan.rx.exercise}${done ? ', done' : ''}`}
-        onClick={toggle}
-      >
+      <button type="button" className="check" role="checkbox" aria-checked={done} aria-disabled={readOnly || undefined} aria-label={`${plan.rx.exercise}${done ? ', done' : ''}`} onClick={toggle}>
         <span className="check-box"><Tick /></span>
       </button>
 
@@ -78,23 +83,69 @@ export function ItemRow({ view, location, isDeload, today, readOnly, groupPos, o
           </span>
           <span className="item-rx tnum">
             {formatRx(plan, isDeload)}
-            {t.priority !== 1 && <span className="item-tier"> · {PRIORITY_LABEL[t.priority]}</span>}
+            {t.priority !== 1 && <span> · {PRIORITY_LABEL[t.priority]}</span>}
           </span>
+          {done && log ? (
+            <span className="item-target tnum" data-kind="logged">{loggedLine(log.sets, info, sprint)}</span>
+          ) : (
+            target && !settled && (
+              <span className="item-target tnum" data-kind={target.status}>
+                {target.status === 'find_start' ? (info.mode === 'load' ? 'Find your starting weight' : 'First time: set your baseline') : targetLine(target, info)}
+                {tag && <span className="item-tag" data-flag={target.flags[0]}>{tag}</span>}
+              </span>
+            )
+          )}
           {t.ramp_sets && !done && <span className="item-note">{t.ramp_sets} ramp sets first</span>}
           {t.cue && !open && <span className="item-cue">{firstSentence(t.cue)}</span>}
           {status && <span className="item-status" data-tone={status.tone}>{status.text}</span>}
         </button>
 
         {open && (
-          <dl className="item-details" id={detailsId}>
-            {t.cue && <><dt>Cue</dt><dd>{t.cue}</dd></>}
-            {t.equipment && <><dt>Equipment</dt><dd>{t.equipment}</dd></>}
-            {plan.rx.rest_sec && <><dt>Rest</dt><dd className="tnum">{plan.rx.rest_sec} s</dd></>}
-            {t.fallback && <><dt>Fallback</dt><dd>{t.fallback}</dd></>}
-            {t.harder_variation && <><dt>Harder</dt><dd>{t.harder_variation}</dd></>}
-            {otherName && otherName !== plan.rx.exercise && <><dt>{other === 'home' ? 'At home' : 'At the office'}</dt><dd>{otherName}</dd></>}
-            {t.muscles && <><dt>Muscles</dt><dd>{t.muscles.join(', ')}</dd></>}
-          </dl>
+          <div className="item-open" id={detailsId}>
+            {target && !done && <p className="item-why">{target.why}</p>}
+
+            {!readOnly && loggable && (
+              <div className="item-actions">
+                <button type="button" className="btn-primary" onClick={onLog}>{done ? 'Edit log' : 'Log sets'}</button>
+                {target && info.mode !== 'none' && !done && (
+                  <button type="button" className="btn" aria-expanded={editing} onClick={() => setEditing(!editing)}>Change target</button>
+                )}
+              </div>
+            )}
+
+            {editing && target && (
+              <TargetEditor
+                target={target}
+                info={info}
+                onCancel={() => setEditing(false)}
+                onSave={(load, reps) => void setTarget(plan, today, info.variant, load, reps).then(() => setEditing(false))}
+              />
+            )}
+
+            {history.length > 0 && (
+              <div className="item-history">
+                <p className="mini-h">Recent</p>
+                <ul>
+                  {history.slice(-4).reverse().map((h) => (
+                    <li key={h.at} className="tnum">
+                      <span className="muted">{date(h.on)}{h.isDeload ? ' · deload' : ''}</span>
+                      <span>{loggedLine(h.sets, info, sprint)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <dl className="item-details">
+              {t.cue && <><dt>Cue</dt><dd>{t.cue}</dd></>}
+              {t.equipment && <><dt>Equipment</dt><dd>{t.equipment}</dd></>}
+              {plan.rx.rest_sec && <><dt>Rest</dt><dd className="tnum">{plan.rx.rest_sec} s</dd></>}
+              {t.fallback && <><dt>Fallback</dt><dd>{t.fallback}</dd></>}
+              {t.harder_variation && <><dt>Harder</dt><dd>{t.harder_variation}</dd></>}
+              {otherName && otherName !== plan.rx.exercise && <><dt>{other === 'home' ? 'At home' : 'At the office'}</dt><dd>{otherName}</dd></>}
+              {t.muscles && <><dt>Muscles</dt><dd>{t.muscles.join(', ')}</dd></>}
+            </dl>
+          </div>
         )}
       </div>
 
@@ -104,5 +155,33 @@ export function ItemRow({ view, location, isDeload, today, readOnly, groupPos, o
         </button>
       )}
     </li>
+  );
+}
+
+function TargetEditor({ target, info, onSave, onCancel }: { target: Target; info: VariantInfo; onSave: (load?: number, reps?: number) => void; onCancel: () => void }) {
+  const [load, setLoad] = useState(target.load);
+  const [reps, setReps] = useState(target.reps?.[0]);
+  const scale = info.scale;
+  const showLoad = info.mode === 'load' || info.mode === 'carry' || info.mode === 'reps';
+  return (
+    <div className="editor">
+      {showLoad && (
+        <label className="field">
+          <span>{info.mode === 'reps' ? 'Added lb' : 'lb'}</span>
+          <Stepper label="target weight" value={load} onChange={setLoad} options={scale?.kind === 'discrete' ? scale.loads : undefined} step={scale?.kind === 'step' ? scale.step : 2.5} min={scale?.kind === 'step' && info.mode === 'load' ? scale.min : 0} max={scale?.kind === 'step' ? scale.max : undefined} placeholder="?" />
+        </label>
+      )}
+      {info.mode !== 'timed' && info.mode !== 'carry' && (
+        <label className="field">
+          <span>Reps</span>
+          <Stepper label="target reps" value={reps} onChange={setReps} min={1} max={60} />
+        </label>
+      )}
+      <p className="sheet-hint">Your target sticks until you log this exercise. The next targets build from what you log.</p>
+      <div className="item-actions">
+        <button type="button" className="btn-primary" onClick={() => onSave(load, reps)}>Save target</button>
+        <button type="button" className="btn" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import type { RecoveryWarning } from '../week/warnings';
 import type { ItemView, SessionView } from '../week/views';
 import { setLocation } from './actions';
 import { ItemRow, type GroupPos } from './ItemRow';
+import type { ItemExtras } from './WeekScreen';
 
 interface Props {
   s: SessionView;
@@ -14,6 +15,8 @@ interface Props {
   readOnly: boolean;
   warnings: RecoveryWarning[];
   onMenu: (v: ItemView, session: SessionView) => void;
+  extras: (v: ItemView) => ItemExtras;
+  onLog: (v: ItemView, pairsWithNext: boolean) => void;
 }
 
 /** Superset halves (1A, 1B) share a bracket. */
@@ -31,7 +34,7 @@ const LOCATIONS: { id: Location; label: string }[] = [
   { id: 'office', label: 'Office' },
 ];
 
-export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu }: Props) {
+export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, extras, onLog }: Props) {
   const [showCollapsed, setShowCollapsed] = useState(false);
   const { plan } = s;
   const items = showCollapsed ? [...s.items, ...s.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : s.items;
@@ -88,6 +91,8 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu }:
           <ItemRow
             key={v.plan.key}
             view={v}
+            {...extras(v)}
+            onLog={() => onLog(v, pos[i] === 'first' || pos[i] === 'middle')}
             location={plan.location}
             isDeload={isDeload}
             today={today}

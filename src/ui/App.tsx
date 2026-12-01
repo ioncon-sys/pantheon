@@ -4,7 +4,8 @@ import { createCalendar } from '../date/program';
 import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { Ascent } from './Ascent';
-import { useToday } from './hooks';
+import { usePref, useToday } from './hooks';
+import { RestTimerProvider } from './RestTimer';
 import { SettingsScreen } from './SettingsScreen';
 import { Standing } from './Standing';
 import { WeekScreen } from './WeekScreen';
@@ -34,6 +35,8 @@ function resolveXp(): number {
 
 export function App() {
   const today = useToday(calendar.timeZone);
+  const [restOn, setRestOn] = usePref('restTimer', seed.program.rest_timer_default);
+  const [hapticsOn, setHapticsOn] = usePref('haptics', seed.program.haptics_default);
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const standing = standingFor(resolveXp());
   const weekNo = calendar.weekNumberOf(today) ?? 1;
@@ -50,7 +53,7 @@ export function App() {
   };
 
   return (
-    <>
+    <RestTimerProvider enabled={restOn}>
       <main className="shell">
         {tab === 'week' && (
           <WeekScreen seed={seed} calendar={calendar} today={today} standing={standing} lastWeek={year.length} onOpenAscent={() => go('ascent')} />
@@ -71,7 +74,9 @@ export function App() {
             <YearMap weeks={year} currentWeek={weekNo} deload={seed.program.deload} reviewDate={calendar.review} />
           </>
         )}
-        {tab === 'settings' && <SettingsScreen seed={seed} today={today} />}
+        {tab === 'settings' && (
+          <SettingsScreen seed={seed} today={today} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn }} />
+        )}
       </main>
 
       <nav className="tabs" aria-label="Sections">
@@ -81,6 +86,6 @@ export function App() {
           </button>
         ))}
       </nav>
-    </>
+    </RestTimerProvider>
   );
 }

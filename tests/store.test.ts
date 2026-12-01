@@ -47,8 +47,10 @@ describe('export', () => {
       { id: 'b', at: 2, week: 1, kind: 'location', sessionId: 'lower_a', location: 'home' },
     ]);
     const lines = csv.trim().split('\n');
-    expect(lines[0]).toBe('id,at,week,kind,key,on,reason,sessionId,location');
-    expect(lines[1]).toBe('a,1,1,skip,w1:lb_5,2026-12-01,other,,');
-    expect(lines[2]).toBe('b,2,1,location,,,,lower_a,home');
+    expect(lines[0]).toBe('id,at,week,kind,key,on,reason,sessionId,location,variant,sets,technique,effort,notes,load,reps');
+    expect(lines[1]).toBe('a,1,1,skip,w1:lb_5,2026-12-01,other,,,,,,,,,');
+    expect(lines[2]).toBe('b,2,1,location,,,,lower_a,home,,,,,,,');
+    const withSets = toCsv([{ id: 'c', at: 3, week: 1, kind: 'sets', key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 135, reps: 8 }] }]);
+    expect(withSets.trim().split('\n')[1]).toBe('c,3,1,sets,w1:la_1,2026-12-03,,,,la_1@office,"[{""load"":135,""reps"":8}]",,,,,');
   });
 });

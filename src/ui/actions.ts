@@ -1,15 +1,48 @@
 import type { LocalDate } from '../date/civil';
+import type { SetLog, Target, Technique } from '../engine/progression';
 import type { Location } from '../seed/schema';
+import { seed } from '../seed/load';
 import { db, record, recordAll } from '../store/db';
 import type { ExcuseReason, SkipReason } from '../week/events';
 import type { ItemPlan } from '../week/plan';
+import { readPref } from './hooks';
 
-const tap = () => navigator.vibrate?.(8);
+export const haptic = (ms: number | number[] = 8) => {
+  if (readPref('haptics', seed.program.haptics_default)) navigator.vibrate?.(ms);
+};
 
-export const check = (item: ItemPlan, today: LocalDate) => {
-  tap();
+/** Target as logged sets: what one-tap check records ("assumes prescribed"). */
+export function setsFromTarget(t: Target): SetLog[] {
+  return Array.from({ length: t.sets }, (_, i) => ({
+    load: t.load,
+    reps: t.reps?.[i],
+    seconds: t.seconds?.[i],
+    distance_m: t.distance_m,
+  }));
+}
+
+/** One tap: logs the prescribed target when there is one, otherwise just marks the item done. */
+export const check = (item: ItemPlan, today: LocalDate, variant: string, target?: Target) => {
+  haptic();
+  if (target?.status === 'set') {
+    return record(db, { kind: 'sets', week: item.week, key: item.key, on: today, variant, sets: setsFromTarget(target), technique: target.technique });
+  }
   return record(db, { kind: 'done', week: item.week, key: item.key, on: today });
 };
+
+export const logSets = (
+  item: ItemPlan,
+  today: LocalDate,
+  variant: string,
+  sets: SetLog[],
+  extra: { technique?: Technique; effort?: number; notes?: string } = {},
+) => {
+  haptic([8, 40, 8]);
+  return record(db, { kind: 'sets', week: item.week, key: item.key, on: today, variant, sets, ...extra });
+};
+
+export const setTarget = (item: ItemPlan, today: LocalDate, variant: string, load?: number, reps?: number) =>
+  record(db, { kind: 'target', week: item.week, variant, on: today, load, reps });
 
 export const reset = (item: ItemPlan, today: LocalDate) => record(db, { kind: 'reset', week: item.week, key: item.key, on: today });
 

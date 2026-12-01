@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localDate as d, type LocalDate } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { seed } from '../src/seed/load';
-import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
+import { foldEvents, locationKey, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { planWeek } from '../src/week/plan';
 import { homeView, type Filter } from '../src/week/views';
 
@@ -12,7 +12,7 @@ const ev = (e: NewEvent): PantheonEvent => ({ ...e, id: `e${++clock}`, at: clock
 
 function view(week: number, today: string, events: NewEvent[] = [], filter: Filter = { kind: 'all' }, short = false) {
   const state = foldEvents(events.map(ev));
-  return homeView(planWeek(seed, cal, week, (id) => state.locations.get(id)), state, d(today), filter, short);
+  return homeView(planWeek(seed, cal, week, (id) => state.locations.get(locationKey(week, id))), state, d(today), filter, short);
 }
 const sectionsOf = (v: ReturnType<typeof view>) =>
   Object.fromEntries(v.sections.map((s) => [s.id, s.sessions.map((x) => x.plan.template.id)]));

@@ -4,7 +4,26 @@ import { download, toCsv, toJson } from '../store/export';
 import { fullDate } from '../date/format';
 import type { LocalDate } from '../date/civil';
 
-export function SettingsScreen({ seed, today }: { seed: Seed; today: LocalDate }) {
+interface Prefs {
+  restOn: boolean;
+  setRestOn: (v: boolean) => void;
+  hapticsOn: boolean;
+  setHapticsOn: (v: boolean) => void;
+}
+
+function Switch({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
+  return (
+    <button type="button" className="setting" role="switch" aria-checked={on} onClick={() => set(!on)}>
+      <span className="setting-text">
+        <span>{label}</span>
+        <span className="muted">{hint}</span>
+      </span>
+      <span className="switch" aria-hidden />
+    </button>
+  );
+}
+
+export function SettingsScreen({ seed, today, prefs }: { seed: Seed; today: LocalDate; prefs: Prefs }) {
   const exportAs = async (kind: 'json' | 'csv') => {
     const events = await allEvents(db);
     if (kind === 'json') download(`pantheon-${today}.json`, toJson(events, seed), 'application/json');
@@ -16,6 +35,14 @@ export function SettingsScreen({ seed, today }: { seed: Seed; today: LocalDate }
       <header className="wk-head">
         <h1 className="head-title tight">Settings</h1>
       </header>
+
+      <section className="block" aria-labelledby="training-h">
+        <h2 id="training-h" className="block-h">Training</h2>
+        <div className="settings-list">
+          <Switch label="Rest timer" hint="Starts when you tick off a set" on={prefs.restOn} set={prefs.setRestOn} />
+          <Switch label="Haptics" hint="A light tap when you check things off" on={prefs.hapticsOn} set={prefs.setHapticsOn} />
+        </div>
+      </section>
 
       <section className="block" aria-labelledby="data-h">
         <h2 id="data-h" className="block-h">Your data</h2>

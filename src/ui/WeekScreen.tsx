@@ -4,11 +4,14 @@ import { dateRange, fullDate } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
 import type { Seed } from '../seed/schema';
 import type { Standing } from '../config/game';
-import { foldEvents } from '../week/events';
+import { foldEvents, locationKey } from '../week/events';
 import { planWeek } from '../week/plan';
 import { homeView, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
 import { recoveryWarnings } from '../week/warnings';
-import { useWeekEvents, usePref } from './hooks';
+import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/targets';
+import type { LoggedSession, Target } from '../engine/progression';
+import { SetLogger, type LoggerItem } from './SetLogger';
+import { useAllEvents, usePref } from './hooks';
 import { ChevronLeft, ChevronRight } from './Icons';
 import { ItemSheet } from './ItemSheet';
 import { Ring } from './Ring';
@@ -33,19 +36,47 @@ const SECTION_TITLE: Record<SectionId, string> = {
 
 const shortName = (name: string) => name.split(' + ')[0]!;
 
+export interface ItemExtras {
+  info: VariantInfo;
+  target?: Target;
+  history: LoggedSession[];
+}
+
 export function WeekScreen({ seed, calendar, today, standing, lastWeek, onOpenAscent }: Props) {
   const currentWeek = Math.min(lastWeek, calendar.weekNumberOf(today) ?? 1);
   const [weekNo, setWeekNo] = useState(currentWeek);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
   const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
   const [menu, setMenu] = useState<{ item: ItemView; session: SessionView }>();
-  const events = useWeekEvents(weekNo);
+  const [logging, setLogging] = useState<LoggerItem>();
+  const events = useAllEvents();
 
   const state = foldEvents(events ?? []);
-  const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(id));
+  const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
   const view = homeView(plan, state, today, filter, shortOnTime);
   const warnings = view.weekEnded ? [] : recoveryWarnings(plan, state, today);
   const readOnly = view.weekEnded;
+
+  const extrasCache = new Map<string, ItemExtras>();
+  const extras = (v: ItemView): ItemExtras => {
+    const hit = extrasCache.get(v.plan.key);
+    if (hit) return hit;
+    const session = plan.sessions.find((x) => x.template.id === v.plan.sessionId)!;
+    const info = variantInfo(v.plan, session, seed);
+    const e = {
+      info,
+      target: targetFor(v.plan, info, state, seed, calendar, today),
+      history: historyFor(state, info.variant, Infinity, calendar),
+    };
+    extrasCache.set(v.plan.key, e);
+    return e;
+  };
+  const openLogger = (v: ItemView, pairsWithNext: boolean) => {
+    const e = extras(v);
+    const existing = v.record.log?.sets;
+    const before = e.history.filter((h) => h.week < v.plan.week);
+    setLogging({ plan: v.plan, info: e.info, target: e.target, pairsWithNext, previous: before.at(-1)?.sets, existing });
+  };
   const ring = shortOnTime ? view.essentials : view.week;
 
   const filters: { f: Filter; label: string }[] = [
@@ -119,6 +150,8 @@ export function WeekScreen({ seed, calendar, today, standing, lastWeek, onOpenAs
                 readOnly={readOnly}
                 warnings={warnings.filter((w) => w.then === s.plan.template.name)}
                 onMenu={(item, session) => setMenu({ item, session })}
+                extras={extras}
+                onLog={openLogger}
               />
             ));
             return sec.id === 'done' && filter.kind === 'all' && !view.weekEnded ? (
@@ -160,6 +193,8 @@ export function WeekScreen({ seed, calendar, today, standing, lastWeek, onOpenAs
           )}
         </div>
       )}
+
+      <SetLogger item={logging} today={today} onClose={() => setLogging(undefined)} />
 
       <ItemSheet
         view={menu?.item}

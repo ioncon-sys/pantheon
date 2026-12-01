@@ -1,5 +1,6 @@
 import type { LocalDate } from '../date/civil';
 import type { StoredItemStatus } from '../date/timing';
+import type { SetLog, Technique } from '../engine/progression';
 import type { Location } from '../seed/schema';
 
 export type SkipReason = 'time' | 'equipment' | 'travel' | 'other';
@@ -21,22 +22,48 @@ export type PantheonEvent =
   | (Base & { kind: 'skip'; key: string; on: LocalDate; reason?: SkipReason })
   | (Base & { kind: 'excuse'; key: string; on: LocalDate; reason: ExcuseReason })
   | (Base & { kind: 'reset'; key: string; on: LocalDate })
-  | (Base & { kind: 'location'; sessionId: string; location: Location });
+  | (Base & { kind: 'location'; sessionId: string; location: Location })
+  /** A logged session for one item. Also marks it done. `variant` is "itemId@location". */
+  | (Base & { kind: 'sets'; key: string; on: LocalDate; variant: string; sets: SetLog[]; technique?: Technique; effort?: number; notes?: string })
+  /** Casey's own target for a variant. It sticks until the next logged session. */
+  | (Base & { kind: 'target'; variant: string; on: LocalDate; load?: number; reps?: number });
 
 export type NewEvent = PantheonEvent extends infer E ? (E extends PantheonEvent ? Omit<E, 'id' | 'at'> : never) : never;
 
+export interface SessionLog {
+  variant: string;
+  sets: SetLog[];
+  technique?: Technique;
+  effort?: number;
+  notes?: string;
+}
+
 export interface ItemRecord {
   status: StoredItemStatus;
+  /** When the current state was recorded. */
+  at?: number;
+  log?: SessionLog;
   completedOn?: LocalDate;
   skipReason?: SkipReason;
   excuseReason?: ExcuseReason;
 }
 
+export interface TargetOverride {
+  at: number;
+  on: LocalDate;
+  load?: number;
+  reps?: number;
+}
+
 export interface WeekState {
   items: Map<string, ItemRecord>;
-  /** Keyed by session id. */
+  /** Keyed by locationKey(week, sessionId). */
   locations: Map<string, Location>;
+  /** Latest manual target per variant. */
+  overrides: Map<string, TargetOverride>;
 }
+
+export const locationKey = (week: number, sessionId: string) => `w${week}:${sessionId}`;
 
 const byTime = (a: PantheonEvent, b: PantheonEvent) => a.at - b.at || a.id.localeCompare(b.id);
 
@@ -44,26 +71,38 @@ const byTime = (a: PantheonEvent, b: PantheonEvent) => a.at - b.at || a.id.local
 export function foldEvents(events: readonly PantheonEvent[]): WeekState {
   const items = new Map<string, ItemRecord>();
   const locations = new Map<string, Location>();
+  const overrides = new Map<string, TargetOverride>();
   for (const e of [...events].sort(byTime)) {
     switch (e.kind) {
       case 'done':
-        items.set(e.key, { status: 'done', completedOn: e.on });
+        items.set(e.key, { status: 'done', completedOn: e.on, at: e.at });
+        break;
+      case 'sets':
+        items.set(e.key, {
+          status: 'done',
+          completedOn: e.on,
+          at: e.at,
+          log: { variant: e.variant, sets: e.sets, technique: e.technique, effort: e.effort, notes: e.notes },
+        });
         break;
       case 'skip':
-        items.set(e.key, { status: 'skipped', skipReason: e.reason });
+        items.set(e.key, { status: 'skipped', skipReason: e.reason, at: e.at });
         break;
       case 'excuse':
-        items.set(e.key, { status: 'excused', excuseReason: e.reason });
+        items.set(e.key, { status: 'excused', excuseReason: e.reason, at: e.at });
+        break;
+      case 'target':
+        overrides.set(e.variant, { at: e.at, on: e.on, load: e.load, reps: e.reps });
         break;
       case 'reset':
         items.delete(e.key);
         break;
       case 'location':
-        locations.set(e.sessionId, e.location);
+        locations.set(locationKey(e.week, e.sessionId), e.location);
         break;
     }
   }
-  return { items, locations };
+  return { items, locations, overrides };
 }
 
 export const PENDING: ItemRecord = { status: 'pending' };

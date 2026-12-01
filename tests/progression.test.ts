@@ -59,7 +59,7 @@ describe('double progression on fine steps (M2 acceptance)', () => {
   it('top of the range on every set raises the Smith squat by 5 lb and resets reps', () => {
     const t = target('la_1', 'office', [s(1, sets(135, 8, 8, 8))]);
     expect(t).toMatchObject({ status: 'set', load: 140, reps: [6, 6, 6], flags: ['jump'] });
-    expect(t.why).toBe('Hit 8 reps on all 3 sets at 135 lb last time. So +5 lb.');
+    expect(t.why).toBe('Hit 8 reps on all 3 sets at 135 lb last time, so +5 lb.');
   });
 
   it('falling short keeps the load and adds a rep where needed', () => {

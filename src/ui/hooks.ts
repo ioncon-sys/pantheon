@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isLocalDate, type LocalDate } from '../date/civil';
 import { localDateAt } from '../date/zone';
-import { db, eventsForWeek, watch } from '../store/db';
+import { allEvents, db, watch } from '../store/db';
 import type { PantheonEvent } from '../week/events';
 
 /** `?date=YYYY-MM-DD` pins today for demos and screenshots. */
@@ -21,13 +21,10 @@ export function useToday(timeZone: string): LocalDate {
   return today;
 }
 
-/** Live events for one week. Undefined until the first read finishes. */
-export function useWeekEvents(week: number): PantheonEvent[] | undefined {
+/** Every event, live. Progression needs the whole year; a year is a few thousand small rows. */
+export function useAllEvents(): PantheonEvent[] | undefined {
   const [events, setEvents] = useState<PantheonEvent[]>();
-  useEffect(() => {
-    setEvents(undefined);
-    return watch(() => eventsForWeek(db, week), setEvents);
-  }, [week]);
+  useEffect(() => watch(() => allEvents(db), setEvents), []);
   return events;
 }
 
@@ -50,4 +47,14 @@ export function usePref<T>(key: string, initial: T): [T, (v: T) => void] {
     }
   };
   return [value, set];
+}
+
+/** Reads a boolean preference outside React (for haptics in event handlers). */
+export function readPref(key: string, fallback: boolean): boolean {
+  try {
+    const raw = localStorage.getItem(`pantheon.${key}`);
+    return raw === null ? fallback : raw === 'true';
+  } catch {
+    return fallback;
+  }
 }
