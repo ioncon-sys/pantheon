@@ -1,17 +1,22 @@
-import { useEffect, useState } from 'react';
-import { standingFor } from '../config/game';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { celebrationFor, godForLevel, standingFor, type Celebration as Kind } from '../config/game';
 import { createCalendar } from '../date/program';
+import { badges as allBadges } from '../game/badges';
+import { lifetime, loggedSets } from '../game/stats';
+import { computeGame } from '../game/xp';
 import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
-import { Ascent } from './Ascent';
-import { usePref, useToday } from './hooks';
+import { foldEvents } from '../week/events';
+import { AscentScreen } from './AscentScreen';
+import { Celebration } from './Celebration';
+import { useAllEvents, usePref, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
 import { SettingsScreen } from './SettingsScreen';
-import { Standing } from './Standing';
 import { WeekScreen } from './WeekScreen';
 import { YearMap } from './YearMap';
 import './app.css';
 import './week.css';
+import './game.css';
 
 const calendar = createCalendar(seed);
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];
@@ -26,20 +31,77 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id'];
 
 const tabFromHash = (): Tab => TABS.find((t) => `#${t.id}` === location.hash)?.id ?? 'week';
+const params = new URLSearchParams(location.search);
+/** Previews for demos and screenshots: `?xp=` sets the XP total, `?celebrate=` plays a celebration on load. */
+const previewXp = Number(params.get('xp')) || undefined;
+const previewCelebration = (['level_up', 'ascension', 'summit'] as const).find((k) => k === params.get('celebrate'));
+/** `?frame=ms` holds one frame of the previewed celebration. */
+const previewFrame = params.has('frame') ? Number(params.get('frame')) : undefined;
 
-/** XP comes from the log in M3. `?xp=` previews any standing until then. */
-function resolveXp(): number {
-  const xp = Number(new URLSearchParams(location.search).get('xp'));
-  return Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : 0;
-}
+const CELEBRATED = 'pantheon.celebratedLevel';
+const readCelebrated = () => {
+  try {
+    const v = Number(localStorage.getItem(CELEBRATED));
+    return Number.isFinite(v) && v > 0 ? v : undefined;
+  } catch {
+    return undefined;
+  }
+};
+const writeCelebrated = (v: number) => {
+  try {
+    localStorage.setItem(CELEBRATED, String(v));
+  } catch {
+    /* no storage: celebrations may repeat */
+  }
+};
 
 export function App() {
   const today = useToday(calendar.timeZone);
+  const [tab, setTab] = useState<Tab>(tabFromHash);
   const [restOn, setRestOn] = usePref('restTimer', seed.program.rest_timer_default);
   const [hapticsOn, setHapticsOn] = usePref('haptics', seed.program.haptics_default);
-  const [tab, setTab] = useState<Tab>(tabFromHash);
-  const standing = standingFor(resolveXp());
+  const [flashes, setFlashes] = usePref('flashes', true);
+  const events = useAllEvents();
+
+  const state = useMemo(() => foldEvents(events ?? []), [events]);
+  const game = useMemo(() => computeGame(seed, calendar, state, today), [state, today]);
+  const sets = useMemo(() => loggedSets(seed, state), [state]);
+  const xp = previewXp ?? game.total;
+  const standing = standingFor(xp);
   const weekNo = calendar.weekNumberOf(today) ?? 1;
+
+  // XP flash: show what an action just earned.
+  const prevXp = useRef<number>();
+  const [gain, setGain] = useState<{ n: number; id: number }>();
+  useEffect(() => {
+    if (events === undefined) return;
+    if (prevXp.current !== undefined && xp > prevXp.current) setGain({ n: xp - prevXp.current, id: Date.now() });
+    prevXp.current = xp;
+  }, [xp, events]);
+  useEffect(() => {
+    if (!gain) return;
+    const t = setTimeout(() => setGain(undefined), 1400);
+    return () => clearTimeout(t);
+  }, [gain]);
+
+  // Celebrate each new level once per device. Dropping a level (un-checking) never replays one.
+  const [celebration, setCelebration] = useState<{ kind: Exclude<Kind, 'none'>; level: number }>();
+  useEffect(() => {
+    if (events === undefined) return;
+    if (previewCelebration) {
+      const level = previewCelebration === 'summit' ? 35 : previewCelebration === 'ascension' ? 10 : 6;
+      setCelebration({ kind: previewCelebration, level });
+      return;
+    }
+    const seen = readCelebrated();
+    if (seen === undefined) return writeCelebrated(standing.level);
+    if (standing.level > seen) {
+      const kind = celebrationFor(seen, standing.level);
+      if (kind !== 'none') setCelebration({ kind, level: standing.level });
+      writeCelebrated(standing.level);
+    }
+  }, [standing.level, events]);
+  const endCelebration = useCallback(() => setCelebration(undefined), []);
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
@@ -56,15 +118,18 @@ export function App() {
     <RestTimerProvider enabled={restOn}>
       <main className="shell">
         {tab === 'week' && (
-          <WeekScreen seed={seed} calendar={calendar} today={today} standing={standing} lastWeek={year.length} onOpenAscent={() => go('ascent')} />
+          <WeekScreen
+            seed={seed}
+            calendar={calendar}
+            today={today}
+            events={events}
+            standing={standing}
+            game={game}
+            lastWeek={year.length}
+            onOpenAscent={() => go('ascent')}
+          />
         )}
-        {tab === 'ascent' && (
-          <>
-            <header className="wk-head"><h1 className="head-title tight">Ascent</h1></header>
-            <Standing s={standing} />
-            <Ascent s={standing} />
-          </>
-        )}
+        {tab === 'ascent' && <AscentScreen standing={standing} life={lifetime(sets, game)} badges={allBadges(sets, game)} />}
         {tab === 'year' && (
           <>
             <header className="wk-head">
@@ -75,9 +140,17 @@ export function App() {
           </>
         )}
         {tab === 'settings' && (
-          <SettingsScreen seed={seed} today={today} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn }} />
+          <SettingsScreen seed={seed} today={today} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes }} />
         )}
       </main>
+
+      {gain && (
+        <p key={gain.id} className="xp-gain tnum" aria-live="polite">+{gain.n} XP</p>
+      )}
+
+      {celebration && (
+        <Celebration kind={celebration.kind} level={celebration.level} god={godForLevel(celebration.level)} flashes={flashes} onDone={endCelebration} frameAt={previewCelebration ? previewFrame : undefined} />
+      )}
 
       <nav className="tabs" aria-label="Sections">
         {TABS.map((t) => (

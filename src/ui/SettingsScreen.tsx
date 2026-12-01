@@ -9,6 +9,8 @@ interface Prefs {
   setRestOn: (v: boolean) => void;
   hapticsOn: boolean;
   setHapticsOn: (v: boolean) => void;
+  flashes: boolean;
+  setFlashes: (v: boolean) => void;
 }
 
 function Switch({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
@@ -41,6 +43,7 @@ export function SettingsScreen({ seed, today, prefs }: { seed: Seed; today: Loca
         <div className="settings-list">
           <Switch label="Rest timer" hint="Starts when you tick off a set" on={prefs.restOn} set={prefs.setRestOn} />
           <Switch label="Haptics" hint="A light tap when you check things off" on={prefs.hapticsOn} set={prefs.setHapticsOn} />
+          <Switch label="Lightning flashes" hint="Off shows a soft glow instead of bolts and flashes" on={prefs.flashes} set={prefs.setFlashes} />
         </div>
       </section>
 

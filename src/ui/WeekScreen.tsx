@@ -11,8 +11,11 @@ import { recoveryWarnings } from '../week/warnings';
 import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/targets';
 import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
-import { useAllEvents, usePref } from './hooks';
-import { ChevronLeft, ChevronRight } from './Icons';
+import { usePref } from './hooks';
+import type { PantheonEvent } from '../week/events';
+import type { GameState } from '../game/xp';
+import { multiplierFor } from '../game/xp';
+import { ChevronLeft, ChevronRight, Flame } from './Icons';
 import { ItemSheet } from './ItemSheet';
 import { Ring } from './Ring';
 import { SessionGroup } from './SessionGroup';
@@ -22,6 +25,8 @@ interface Props {
   calendar: ProgramCalendar;
   today: LocalDate;
   standing: Standing;
+  events: PantheonEvent[] | undefined;
+  game: GameState;
   lastWeek: number;
   onOpenAscent: () => void;
 }
@@ -42,14 +47,13 @@ export interface ItemExtras {
   history: LoggedSession[];
 }
 
-export function WeekScreen({ seed, calendar, today, standing, lastWeek, onOpenAscent }: Props) {
+export function WeekScreen({ seed, calendar, today, standing, events, game, lastWeek, onOpenAscent }: Props) {
   const currentWeek = Math.min(lastWeek, calendar.weekNumberOf(today) ?? 1);
   const [weekNo, setWeekNo] = useState(currentWeek);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
   const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
   const [menu, setMenu] = useState<{ item: ItemView; session: SessionView }>();
   const [logging, setLogging] = useState<LoggerItem>();
-  const events = useAllEvents();
 
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
@@ -112,6 +116,12 @@ export function WeekScreen({ seed, calendar, today, standing, lastWeek, onOpenAs
           {plan.week.isDeload && <> · <span className="deload-word">Deload</span></>}
           {' · '}
           <button type="button" className="link" onClick={onOpenAscent}>{standing.god.name}, level {standing.level}</button>
+        </p>
+        <p className="head-streak tnum" data-on={game.streak > 0 || undefined}>
+          <Flame />
+          {game.streak > 0 ? `${game.streak}-week streak` : 'No streak yet'}
+          {multiplierFor(game.streak) > 1 && <span className="mult">×{multiplierFor(game.streak)} XP</span>}
+          {game.weeks.find((w) => w.week === weekNo)?.outcome === 'paused' && <span className="muted"> · paused this week</span>}
         </p>
         {!view.weekEnded && (
           <div className="wk-time">
