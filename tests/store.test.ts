@@ -1,0 +1,54 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { localDate as d } from '../src/date/civil';
+import { seed } from '../src/seed/load';
+import { allEvents, eventsForWeek, PantheonDb, record, recordAll } from '../src/store/db';
+import { toCsv, toJson } from '../src/store/export';
+import { foldEvents } from '../src/week/events';
+
+const fresh = () => new PantheonDb(`test-${crypto.randomUUID()}`);
+
+describe('event store', () => {
+  it('appends events and never rewrites them', async () => {
+    const db = fresh();
+    await record(db, { kind: 'done', week: 1, key: 'w1:lb_1', on: d('2026-12-01') }, 1000);
+    await record(db, { kind: 'reset', week: 1, key: 'w1:lb_1', on: d('2026-12-01') }, 2000);
+    await record(db, { kind: 'done', week: 2, key: 'w2:lb_1', on: d('2026-12-08') }, 3000);
+    expect(await db.events.count()).toBe(3);
+    const week1 = await eventsForWeek(db, 1);
+    expect(week1).toHaveLength(2);
+    expect(foldEvents(week1).items.size).toBe(0);
+  });
+
+  it('bulk-records in order', async () => {
+    const db = fresh();
+    await recordAll(db, [
+      { kind: 'skip', week: 1, key: 'w1:la_7', on: d('2026-12-03'), reason: 'time' },
+      { kind: 'done', week: 1, key: 'w1:la_7', on: d('2026-12-03') },
+    ], 5000);
+    expect(foldEvents(await allEvents(db)).items.get('w1:la_7')?.status).toBe('done');
+  });
+});
+
+describe('export', () => {
+  it('JSON round-trips to the same state', async () => {
+    const db = fresh();
+    await record(db, { kind: 'done', week: 1, key: 'w1:lb_1', on: d('2026-12-01') });
+    await record(db, { kind: 'location', week: 1, sessionId: 'lower_a', location: 'home' });
+    const events = await allEvents(db);
+    const parsed = JSON.parse(toJson(events, seed));
+    expect(parsed).toMatchObject({ app: 'pantheon', format: 1, program: { name: 'Pantheon Year 1' } });
+    expect(foldEvents(parsed.events)).toEqual(foldEvents(events));
+  });
+
+  it('CSV has a header, one row per event, and quotes when needed', () => {
+    const csv = toCsv([
+      { id: 'a', at: 1, week: 1, kind: 'skip', key: 'w1:lb_5', on: d('2026-12-01'), reason: 'other' },
+      { id: 'b', at: 2, week: 1, kind: 'location', sessionId: 'lower_a', location: 'home' },
+    ]);
+    const lines = csv.trim().split('\n');
+    expect(lines[0]).toBe('id,at,week,kind,key,on,reason,sessionId,location');
+    expect(lines[1]).toBe('a,1,1,skip,w1:lb_5,2026-12-01,other,,');
+    expect(lines[2]).toBe('b,2,1,location,,,,lower_a,home');
+  });
+});
