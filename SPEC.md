@@ -361,6 +361,11 @@ Accept when: the app passes a contrast and screen-reader pass, and works fully o
 **M5: Year review and export.** Year-review screen with countdown, JSON and CSV export, check-ins, year-two planning prompt.
 Accept when: exporting and re-importing reproduces the same history.
 
+**M6: Spec completion.** Equipment inventory in Settings (micro-plates, office dumbbell step and maximum, Smith empty bar, machine step), sick and injury pass for the rest of today or a date range, excused-day count, physiotherapist prompt after two weeks of injury, the "week saved" moment, and the in-app Friday check.
+Accept when: micro-plates change home targets; a date-range pass excuses the right items; a slow start finished at the weekend shows "Week saved".
+
+Later milestones are proposed in `docs/ROADMAP.md`.
+
 ### Required date-logic test cases (America/Vancouver)
 1. 1 Dec 2026 is Tuesday = program day 1, Lower B day. Week 1 is the week containing it.
 2. On Wed 2 Dec 2026, an unchecked Lower B item is **overdue** (1 day late). On Mon 7 Dec 2026 it is **missed**.

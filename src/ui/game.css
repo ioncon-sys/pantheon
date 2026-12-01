@@ -155,3 +155,14 @@
 /* Year map: share of the week done, a thin bar along the cell's foot */
 .ym-done { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--chart-1); }
 .sw-done { background: var(--surface); box-shadow: inset 0 -3px 0 var(--chart-1); }
+
+/* Equipment settings */
+.eq-list { margin-top: var(--s2); border-top: var(--hairline); }
+.eq-field { display: grid; grid-template-columns: 1fr 112px; gap: var(--s3); align-items: center; padding: var(--s2) 0; border-bottom: var(--hairline); }
+.eq-field .text-in { margin: 0; text-align: right; background: var(--surface-2); }
+
+.saved-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent), 0 0 32px -12px var(--gold); }
+.saved-title { font-size: var(--text-xl); font-weight: 800; color: var(--bolt-core); }
+.sheet-btn[aria-checked='true'] { background: var(--text); color: var(--bg); }
+.head-links { display: flex; flex-wrap: wrap; column-gap: var(--s5); }
+.head-links:empty { display: none; }

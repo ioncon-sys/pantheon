@@ -42,7 +42,8 @@ export function loadScale(equipment: Equipment, location: Location, seed: Seed):
       if (location === 'home') {
         const plates = eq.home.micro_plates_lb;
         const loads = new Set(eq.home.dumbbells_lb_per_hand);
-        for (const d of eq.home.dumbbells_lb_per_hand) for (const p of plates) loads.add(d + 2 * p);
+        // A magnetic micro-plate goes on each dumbbell, so it adds its own weight per hand.
+        for (const d of eq.home.dumbbells_lb_per_hand) for (const p of plates) loads.add(d + p);
         return { kind: 'discrete', loads: [...loads].sort((a, b) => a - b) };
       }
       // OPEN: Q5 office dumbbell step is unconfirmed; the seed says assume 5 lb from 5 to 65.

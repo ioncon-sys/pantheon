@@ -12,6 +12,8 @@ import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/ta
 import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
 import { HabitStrip } from './HabitStrip';
+import { PassSheet } from './PassSheet';
+import { excusedDays, longInjury, weekSaved } from '../week/pass';
 import { CheckIn } from './CheckIn';
 import { checkInSeries } from '../game/checkins';
 import { ReviewSheet } from './ReviewSheet';
@@ -66,6 +68,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [review, setReview] = useState<WeekReview>();
   const [dismissed, setDismissed] = usePref<number>('reviewDismissed', 0);
   const [weighSkipped, setWeighSkipped] = usePref<string>('weighInSkipped', '');
+  const [passOpen, setPassOpen] = useState(false);
 
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
@@ -100,6 +103,11 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
     { f: { kind: 'today' }, label: 'Today' },
     ...seed.sessions.map((s) => ({ f: { kind: 'session', sessionId: s.id } as Filter, label: shortName(s.name) })),
   ];
+  const injury = weekNo === currentWeek ? longInjury(state, today) : undefined;
+  const saved = weekNo === currentWeek && view.week.ratio === 1 && isoWeekday(today) >= 6 && weekSaved(seed, calendar, events ?? [], weekNo);
+  const openCount = view.sections.flatMap((x) => x.sessions).flatMap((x) => [...x.items, ...x.collapsed]).filter((v) => ['due', 'upcoming', 'overdue'].includes(v.timing.kind)).length;
+  const fridayCheck = weekNo === currentWeek && seed.program.notifications.friday_check && isoWeekday(today) === 5 && filter.kind === 'all' && view.week.ratio < 1;
+
   // The review covers the week on screen once it has ended, otherwise the week before it.
   const reviewNo = view.weekEnded ? weekNo : weekNo - 1;
   const openReview = () => reviewNo >= 1 && setReview(reviewWeek(seed, calendar, state, game, sets, reviewNo, today));
@@ -147,13 +155,42 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             </button>
           </div>
         )}
+        <div className="head-links">
         {reviewNo >= 1 && !mondayCard && (
           <button type="button" className="link back" onClick={openReview}>Week {reviewNo} review</button>
         )}
         {weekNo !== currentWeek && (
           <button type="button" className="link back" onClick={() => setWeekNo(currentWeek)}>Back to this week</button>
         )}
+        {weekNo === currentWeek && !view.weekEnded && (
+          <button type="button" className="link back" onClick={() => setPassOpen(true)}>I'm sick or hurt</button>
+        )}
+        </div>
       </header>
+
+      {saved && (
+        <div className="review-card saved-card" role="status">
+          <p className="saved-title tight">Week saved</p>
+          <p>A slow start, and every item done by the weekend. That is what the week as the unit is for.</p>
+        </div>
+      )}
+
+      {injury && (
+        <div className="review-card">
+          <p><strong>{injury.days} days of pain.</strong> If it spreads down a leg, causes numbness, or isn't getting better, it's worth seeing a physiotherapist or doctor. Your loads will be waiting.</p>
+        </div>
+      )}
+
+      {fridayCheck && (
+        <div className="review-card">
+          <p><strong>Friday check.</strong> {openCount} {openCount === 1 ? 'item' : 'items'} left this week, about {view.minutesLeft} minutes.</p>
+          {!shortOnTime && (
+            <div className="item-actions">
+              <button type="button" className="btn-primary" onClick={() => setShortOnTime(true)}>Essentials only</button>
+            </div>
+          )}
+        </div>
+      )}
 
       {mondayCard && (
         <div className="review-card">
@@ -239,6 +276,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         </div>
       )}
 
+      <PassSheet open={passOpen} seed={seed} calendar={calendar} state={state} today={today} excusedSoFar={excusedDays(seed, calendar, state)} onClose={() => setPassOpen(false)} />
       <ReviewSheet review={review} onClose={() => setReview(undefined)} />
       <SetLogger item={logging} today={today} onClose={() => setLogging(undefined)} />
 

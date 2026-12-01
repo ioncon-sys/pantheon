@@ -29,6 +29,8 @@ export type PantheonEvent =
   | (Base & { kind: 'target'; variant: string; on: LocalDate; load?: number; reps?: number })
   /** Sprints (or their warm-up) replaced with other cardio. Counts as done. */
   | (Base & { kind: 'substitute'; key: string; on: LocalDate; activity: string; minutes: number; effort?: number; notes?: string })
+  /** Casey's equipment, from Settings (SPEC 6.6). The latest wins; omitted fields keep the seed's value. */
+  | (Base & { kind: 'equipment'; homeDumbbells?: number[]; homeMicroPlates?: number[]; officeDumbbellStep?: number; officeDumbbellMax?: number; smithEmptyBar?: number; machineStep?: number })
   /** A body-weight check-in (SPEC 9). */
   | (Base & { kind: 'checkin'; on: LocalDate; bodyweight_lb: number })
   /** A daily habit ticked or unticked for a date. */
@@ -53,6 +55,8 @@ export interface ItemRecord {
   completedOn?: LocalDate;
   skipReason?: SkipReason;
   excuseReason?: ExcuseReason;
+  /** The day the excuse was recorded. */
+  excusedOn?: LocalDate;
 }
 
 export interface TargetOverride {
@@ -68,6 +72,8 @@ export interface WeekState {
   locations: Map<string, Location>;
   /** Latest manual target per variant. */
   overrides: Map<string, TargetOverride>;
+  /** Latest equipment settings, if any. */
+  equipment?: EquipmentSettings;
   /** Body-weight check-ins in time order (latest per day wins). */
   checkins: Map<LocalDate, { lb: number; at: number }>;
   /** Habits done, keyed by habitKey(date, habitId). */
@@ -75,6 +81,8 @@ export interface WeekState {
 }
 
 export const habitKey = (on: LocalDate, habitId: string) => `${on}:${habitId}`;
+
+export type EquipmentSettings = Omit<Extract<PantheonEvent, { kind: 'equipment' }>, 'id' | 'at' | 'week' | 'kind'>;
 
 export const locationKey = (week: number, sessionId: string) => `w${week}:${sessionId}`;
 
@@ -87,6 +95,7 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
   const overrides = new Map<string, TargetOverride>();
   const habits: WeekState['habits'] = new Map();
   const checkins: WeekState['checkins'] = new Map();
+  let equipment: EquipmentSettings | undefined;
   for (const e of [...events].sort(byTime)) {
     switch (e.kind) {
       case 'done':
@@ -112,7 +121,7 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
         items.set(e.key, { status: 'skipped', skipReason: e.reason, at: e.at });
         break;
       case 'excuse':
-        items.set(e.key, { status: 'excused', excuseReason: e.reason, at: e.at });
+        items.set(e.key, { status: 'excused', excuseReason: e.reason, at: e.at, excusedOn: e.on });
         break;
       case 'target':
         overrides.set(e.variant, { at: e.at, on: e.on, load: e.load, reps: e.reps });
@@ -124,6 +133,11 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
         if (e.done) habits.set(habitKey(e.on, e.habitId), { on: e.on, habitId: e.habitId, week: e.week, at: e.at });
         else habits.delete(habitKey(e.on, e.habitId));
         break;
+      case 'equipment': {
+        const { id: _i, at: _a, week: _w, kind: _k, ...rest } = e;
+        equipment = rest;
+        break;
+      }
       case 'checkin':
         checkins.set(e.on, { lb: e.bodyweight_lb, at: e.at });
         break;
@@ -132,7 +146,7 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
         break;
     }
   }
-  return { items, locations, overrides, habits, checkins };
+  return { items, locations, overrides, habits, checkins, equipment };
 }
 
 export const PENDING: ItemRecord = { status: 'pending' };

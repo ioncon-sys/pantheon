@@ -3,7 +3,7 @@ import type { SetLog, Target, Technique } from '../engine/progression';
 import type { Location } from '../seed/schema';
 import { seed } from '../seed/load';
 import { db, record, recordAll } from '../store/db';
-import type { ExcuseReason, SkipReason } from '../week/events';
+import type { EquipmentSettings, ExcuseReason, SkipReason } from '../week/events';
 import type { ItemPlan } from '../week/plan';
 import { readPref } from './hooks';
 
@@ -70,3 +70,5 @@ export const checkIn = (week: number, on: LocalDate, lb: number) => {
   haptic();
   return record(db, { kind: 'checkin', week, on, bodyweight_lb: lb });
 };
+
+export const saveEquipment = (week: number, settings: EquipmentSettings) => record(db, { kind: 'equipment', week, ...settings });

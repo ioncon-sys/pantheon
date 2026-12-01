@@ -7,6 +7,7 @@ import { computeGame } from '../game/xp';
 import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { foldEvents } from '../week/events';
+import { withEquipment } from '../seed/equipment';
 import { AscentScreen } from './AscentScreen';
 import { YearReview } from './YearReview';
 import { CheckIn } from './CheckIn';
@@ -71,7 +72,9 @@ export function App() {
   const events = useAllEvents();
 
   const state = useMemo(() => foldEvents(events ?? []), [events]);
-  const game = useMemo(() => computeGame(seed, calendar, state, today), [state, today]);
+  // The program with Casey's equipment applied (micro-plates, confirmed office steps).
+  const program = useMemo(() => withEquipment(seed, state.equipment), [state.equipment]);
+  const game = useMemo(() => computeGame(program, calendar, state, today), [program, state, today]);
   const sets = useMemo(() => loggedSets(seed, state), [state]);
   const xp = previewXp ?? game.total;
   const standing = standingFor(xp);
@@ -126,7 +129,7 @@ export function App() {
       <main className="shell">
         {tab === 'week' && (
           <WeekScreen
-            seed={seed}
+            seed={program}
             calendar={calendar}
             today={today}
             events={events}
@@ -173,7 +176,7 @@ export function App() {
           </>
         )}
         {tab === 'settings' && (
-          <SettingsScreen seed={seed} today={today} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
+          <SettingsScreen seed={program} today={today} week={weekNo} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
         )}
       </main>
 

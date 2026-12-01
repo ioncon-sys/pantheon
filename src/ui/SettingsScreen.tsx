@@ -3,6 +3,7 @@ import { allEvents, db } from '../store/db';
 import { download, toCsv, toJson } from '../store/export';
 import { importEvents, parseExport } from '../store/import';
 import { useState } from 'react';
+import { saveEquipment } from './actions';
 import { fullDate } from '../date/format';
 import type { LocalDate } from '../date/civil';
 
@@ -29,7 +30,7 @@ function Switch({ label, hint, on, set }: { label: string; hint: string; on: boo
   );
 }
 
-export function SettingsScreen({ seed, today, prefs }: { seed: Seed; today: LocalDate; prefs: Prefs }) {
+export function SettingsScreen({ seed, today, week, prefs }: { seed: Seed; today: LocalDate; week: number; prefs: Prefs }) {
   const exportAs = async (kind: 'json' | 'csv') => {
     const events = await allEvents(db);
     if (kind === 'json') download(`pantheon-${today}.json`, toJson(events, seed), 'application/json');
@@ -61,6 +62,8 @@ export function SettingsScreen({ seed, today, prefs }: { seed: Seed; today: Loca
           <Switch label="Lightning flashes" hint="Off shows a soft glow instead of bolts and flashes" on={prefs.flashes} set={prefs.setFlashes} />
         </div>
       </section>
+
+      <EquipmentSection seed={seed} week={week} />
 
       <section className="block" aria-labelledby="data-h">
         <h2 id="data-h" className="block-h">Your data</h2>
@@ -96,5 +99,55 @@ export function SettingsScreen({ seed, today, prefs }: { seed: Seed; today: Loca
         </p>
       </section>
     </>
+  );
+}
+
+const list = (v: string) =>
+  v.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n) && n > 0);
+
+/** SPEC 6.6: the equipment inventory per location. Changes the loads the engine can pick. */
+function EquipmentSection({ seed, week }: { seed: Seed; week: number }) {
+  const p = seed.progression.equipment_profiles;
+  const step = p.office.dumbbells_lb_per_hand.step_lb;
+  const [home, setHome] = useState(p.home.dumbbells_lb_per_hand.join(', '));
+  const [plates, setPlates] = useState(p.home.micro_plates_lb.join(', '));
+  const [dbStep, setDbStep] = useState(typeof step === 'number' ? String(step) : '5');
+  const [dbMax, setDbMax] = useState(String(p.office.dumbbells_lb_per_hand.max));
+  const [bar, setBar] = useState(String(p.office.smith_machine.empty_bar_lb));
+  const [machine, setMachine] = useState(String(seed.progression.increments_lb.machine_or_cable));
+  const [saved, setSaved] = useState(false);
+  const field = (label: string, hint: string, value: string, set: (v: string) => void) => (
+    <label className="eq-field">
+      <span className="setting-text"><span>{label}</span><span className="muted">{hint}</span></span>
+      <input className="text-in tnum" inputMode="decimal" value={value} onChange={(e) => { set(e.target.value); setSaved(false); }} />
+    </label>
+  );
+  const save = () =>
+    void saveEquipment(week, {
+      homeDumbbells: list(home),
+      homeMicroPlates: list(plates),
+      officeDumbbellStep: list(dbStep)[0],
+      officeDumbbellMax: list(dbMax)[0],
+      smithEmptyBar: Number(bar) >= 0 ? Number(bar) : undefined,
+      machineStep: list(machine)[0],
+    }).then(() => setSaved(true));
+
+  return (
+    <section className="block" aria-labelledby="eq-h">
+      <h2 id="eq-h" className="block-h">Equipment</h2>
+      <p className="block-text">Targets only ever use weights you have. Change these and every target recalculates.</p>
+      <div className="eq-list">
+        {field('Home dumbbells, lb per hand', 'Fixed pairs, comma separated', home, setHome)}
+        {field('Home micro-plates, lb', 'Per dumbbell. Leave empty if none', plates, setPlates)}
+        {field('Office dumbbell step, lb', 'Gap between office pairs', dbStep, setDbStep)}
+        {field('Office heaviest dumbbell, lb', 'Per hand', dbMax, setDbMax)}
+        {field('Smith machine empty bar, lb', 'Check the plate on the machine', bar, setBar)}
+        {field('Cable and machine step, lb', 'Smallest pin jump', machine, setMachine)}
+      </div>
+      <div className="btn-row">
+        <button type="button" className="btn-primary" onClick={save}>Save equipment</button>
+      </div>
+      {saved && <p className="block-text" role="status">Saved. Targets now use this equipment.</p>}
+    </section>
   );
 }
