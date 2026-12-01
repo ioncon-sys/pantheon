@@ -1,13 +1,15 @@
 import type { LocalDate } from '../date/civil';
 import type { ProgramCalendar } from '../date/program';
 import { epley, type LoggedSession } from '../engine/progression';
-import { STREAK_MULTIPLIERS, XP } from '../config/game';
+import { LOST_GAINS_WEIGHT, STREAK_MULTIPLIERS, XP } from '../config/game';
+import { lostGains, type LostGain } from './lost';
+import { prescriptionAt } from '../seed/variants';
 import type { Seed } from '../seed/schema';
 import { locationKey, type ItemRecord, type WeekState } from '../week/events';
 import { planWeek } from '../week/plan';
 import { historyFor } from '../week/targets';
 
-export type XpType = 'set' | 'exercise' | 'session' | 'week' | 'pr' | 'habit';
+export type XpType = 'set' | 'exercise' | 'session' | 'week' | 'pr' | 'habit' | 'lifted' | 'lost';
 
 export interface XpEvent {
   type: XpType;
@@ -37,6 +39,7 @@ export interface GameState {
   longestStreak: number;
   /** PRs by variant: dates. */
   prs: { variant: string; on: LocalDate; week: number }[];
+  lost: LostGain[];
 }
 
 const RESOLVED = new Set(['done', 'substituted', 'excused']);
@@ -119,6 +122,9 @@ export function computeGame(seed: Seed, calendar: ProgramCalendar, state: WeekSt
         if (!isDone(r) || !r!.completedOn) continue;
         const logged = r!.log?.sets.filter((x) => x.reps !== undefined || x.seconds !== undefined || x.distance_m !== undefined).length ?? 0;
         if (logged) raw.push({ type: 'set', base: XP.setLogged * logged, on: r!.completedOn, week: w, ref: i.key });
+        const sides = r!.log && prescriptionAt(i.template, r!.log.variant.endsWith('@home') ? 'home' : 'office').per_side ? 2 : 1;
+        const lb = i.template.type === 'sprint' ? 0 : (r!.log?.sets.reduce((t, x) => t + (x.load ?? 0) * (x.reps ?? 0), 0) ?? 0) * sides;
+        if (lb > 0) raw.push({ type: 'lifted', base: (lb / 100) * XP.per100LbLifted, on: r!.completedOn, week: w, ref: i.key });
         raw.push({ type: 'exercise', base: XP.exerciseCompleted, on: r!.completedOn, week: w, ref: i.key });
       }
       const doneDates = recs.flatMap(({ r }) => (isDone(r) && r!.completedOn ? [r!.completedOn] : []));
@@ -140,11 +146,18 @@ export function computeGame(seed: Seed, calendar: ProgramCalendar, state: WeekSt
     longest = Math.max(longest, streak);
   }
 
+  const lost = lostGains(seed, calendar, state, today);
+
   for (const h of state.habits.values()) raw.push({ type: 'habit', base: XP.habitCompleted, on: h.on, week: h.week, ref: `${h.on}:${h.habitId}` });
 
   const multOf = new Map(weeks.map((w) => [w.week, w.multiplier]));
-  const events = raw
-    .map((e) => ({ ...e, amount: Math.round(e.base * (multOf.get(e.week) ?? 1)) }))
-    .sort((a, b) => a.on.localeCompare(b.on));
-  return { events, total: events.reduce((s, e) => s + e.amount, 0), weeks, streak, longestStreak: longest, prs };
+  const events: XpEvent[] = raw.map((e) => ({ ...e, amount: Math.round(e.base * (multOf.get(e.week) ?? 1)) }));
+  // Lost gains are not multiplied by the streak: the cost is the same in any week.
+  for (const l of lost) {
+    const base = -(l.lb / 100) * XP.per100LbLifted * LOST_GAINS_WEIGHT;
+    if (base < 0) events.push({ type: 'lost', base, amount: Math.round(base), on: l.on, week: l.week, ref: l.key });
+  }
+  events.sort((a, b) => a.on.localeCompare(b.on));
+  const total = Math.max(0, events.reduce((s, e) => s + e.amount, 0));
+  return { events, total, weeks, streak, longestStreak: longest, prs, lost };
 }

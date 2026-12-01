@@ -166,3 +166,5 @@
 .sheet-btn[aria-checked='true'] { background: var(--text); color: var(--bg); }
 .head-links { display: flex; flex-wrap: wrap; column-gap: var(--s5); }
 .head-links:empty { display: none; }
+.lost { color: var(--ember); font-weight: 600; }
+.review-lost { margin-top: var(--s3); font-size: var(--text-s); color: var(--ember); font-weight: 600; }

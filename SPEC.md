@@ -137,7 +137,9 @@ Morning mobility, evening mobility and walk appear as a compact daily strip on H
 - Prompt to plan year two: carry forward all current loads as the new baselines, and export everything (JSON and CSV).
 - Before that date the screen shows a countdown card ("X days to your year review").
 
-### 5.8 Reminders (decided: light daily nudge)
+### 5.8 Reminders (decided: in-app only)
+**Update:** push notifications are dropped because they need Firebase's paid plan. The Friday check and Sunday weigh-in appear as in-app cards.
+
 One notification each morning on a session day, and a Friday check when items are still open.
 - Time: default 6:30 AM local, editable. Never send on rest days except the Friday check.
 - Session-day message: the session name, location (Home or Office), number of exercises and estimated minutes. Do not send it if the session is already done.
@@ -244,14 +246,16 @@ Tone: aspirational and classical (Greek mythology). Motivating, not childish. Th
 | Exercise completed | +15 bonus |
 | Session completed | +100 |
 | Week completed (every item done, substituted or excused for sickness or injury) | +250 |
-| New exercise PR (load, reps or e1RM) | +50 |
+| New exercise PR (load, reps or e1RM) | +65 (about a third of all XP, Casey's call) |
+| Weight lifted | +1 per 100 lb |
+| **Lost gains** (missed or skipped work, full prescribed weight) | −1.5 per 100 lb (1.5× the weight lifted rate). Excused items never count. |
 | Habit completed | +10 |
 | Streak multiplier | x1.1 at 3 weeks, x1.25 at 8 weeks, x1.5 cap at 16 weeks |
 
 Un-checking an item removes its XP. Late completion earns the same XP as on-time (the week is the unit).
 
 ### Levels and ranks
-- XP needed to reach level n: `round(500 * (n - 1) ^ 1.8)`. Level 1 is 0 XP. (Started at 1.6; the calibration in `tests/calibration.test.ts` showed a perfect year reaching level 52, so the exponent was raised to 1.8, which lands a perfect year on level 34.)
+- XP needed to reach level n: `round(500 * (n - 1) ^ 1.86)`. Level 1 is 0 XP. (Started at 1.6; the calibration in `tests/calibration.test.ts` showed a perfect year reaching level 52, so the exponent was raised; with lifted-weight XP and PRs at a third of XP it is 1.86, landing a perfect year on level 34.)
 - Calibrate with a simulation: a year of near-perfect adherence should end around level 33 to 35, so the top rank is a real stretch goal. Adjust the exponent or XP values to hit that.
 - **Ranks are gods (decided).** Casey ascends through the pantheon: Hermes, The Swift (1-4) · Apollo, The Radiant (5-9) · Ares, The Warlike (10-14) · Hephaestus, The Forger (15-19) · Dionysus, The Unbound (20-24) · Poseidon, The Earth-Shaker (25-29) · Hades, The Unseen (30-34) · Zeus, King of the Gods (35+). Each god has a line emblem (winged sandal, sun, helmet, anvil, grapes, trident, bident, thunderbolt). Reaching a new god is an "ascension" (the rank-up celebration); reaching Zeus is the summit. Ranks live in `src/config/game.ts`.
 - God names are set in Cinzel, an inscriptional capital face, and nowhere else. The current god's emblem is gold; Zeus's is electric blue, the only blue in the app.

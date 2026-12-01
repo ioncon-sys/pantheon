@@ -45,8 +45,10 @@ export function YearReview({ seed, summary: s, unlocked, daysLeft, today }: Prop
         <div className="tile"><dt>Weeks complete</dt><dd>{s.weeksComplete}<span className="tile-of"> / {s.weeksEnded}</span></dd></div>
         <div className="tile"><dt>Adherence</dt><dd>{pct(s.adherence)}</dd></div>
         <div className="tile"><dt>Lifted</dt><dd>{fmt.format(s.tonnage)} lb</dd></div>
+        <div className="tile"><dt>Lost gains</dt><dd>{fmt.format(s.lostLb)} lb</dd></div>
         <div className="tile"><dt>Sessions</dt><dd>{fmt.format(s.sessions)}</dd></div>
         <div className="tile"><dt>Personal records</dt><dd>{fmt.format(s.prs)}</dd></div>
+        <div className="tile"><dt>Total XP</dt><dd>{fmt.format(s.xp)}</dd></div>
         <div className="tile"><dt>Best streak</dt><dd>{s.bestStreak} {s.bestStreak === 1 ? 'week' : 'weeks'}</dd></div>
       </dl>
 

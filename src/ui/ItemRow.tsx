@@ -26,10 +26,12 @@ interface Props {
   groupPos: GroupPos;
   onMenu: (v: ItemView) => void;
   onLog: () => void;
+  lostLb?: number;
 }
 
 const SKIP_LABEL = { time: 'No time', equipment: 'No equipment', travel: 'Travel', other: 'Other' } as const;
 const PRIORITY_LABEL = { 1: 'Essential', 2: 'Important', 3: 'Optional' } as const;
+const lbFmt = new Intl.NumberFormat('en-CA');
 const firstSentence = (s: string) => s.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? s;
 const date = (d: LocalDate) => `${shortWeekday(d)} ${dayOfMonth(d)} ${shortMonth(d)}`;
 
@@ -51,7 +53,7 @@ function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
   }
 }
 
-export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, onMenu, onLog }: Props) {
+export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, onMenu, onLog, lostLb }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const { plan } = view;
@@ -99,7 +101,12 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
           )}
           {t.ramp_sets && !done && <span className="item-note">{t.ramp_sets} ramp sets first</span>}
           {t.cue && !open && <span className="item-cue">{firstSentence(t.cue)}</span>}
-          {status && <span className="item-status" data-tone={status.tone}>{status.text}</span>}
+          {status && (
+            <span className="item-status" data-tone={status.tone}>
+              {status.text}
+              {lostLb ? <span className="lost"> · {lbFmt.format(lostLb)} lb lost gains</span> : null}
+            </span>
+          )}
         </button>
 
         {open && (

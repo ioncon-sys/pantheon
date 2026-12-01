@@ -23,6 +23,7 @@ export function AscentScreen({ standing, life, badges, progress }: Props) {
   const next = badges.filter((b) => !b.earnedOn && !b.id.startsWith('pr-')).slice(0, 4);
   const tiles: { label: string; value: string; title?: string }[] = [
     { label: 'Total lifted', value: `${life.tonnage >= 100_000 ? compact.format(life.tonnage) : fmt.format(life.tonnage)} lb`, title: `${fmt.format(life.tonnage)} lb` },
+    { label: 'Lost gains', value: `${life.lostLb >= 100_000 ? compact.format(life.lostLb) : fmt.format(life.lostLb)} lb`, title: 'Weight from missed or skipped work, at its target' },
     { label: 'Sessions', value: fmt.format(life.sessions) },
     { label: 'Personal records', value: fmt.format(life.prs) },
     { label: 'Week streak', value: `${life.streak}`, title: `Best ${life.longestStreak}` },
@@ -42,6 +43,7 @@ export function AscentScreen({ standing, life, badges, progress }: Props) {
               <dt>{t.label}</dt>
               <dd>{t.value}</dd>
               {t.label === 'Week streak' && <dd className="tile-sub">Best {life.longestStreak}</dd>}
+              {t.label === 'Lost gains' && <dd className="tile-sub">Costs 1.5× XP</dd>}
             </div>
           ))}
         </dl>

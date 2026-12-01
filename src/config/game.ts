@@ -8,9 +8,15 @@ export const XP = {
   exerciseCompleted: 15,
   sessionCompleted: 100,
   weekCompleted: 250,
-  personalRecord: 50,
+  /** Tuned so PRs are about a third of a perfect year's XP (Casey's call). */
+  personalRecord: 65,
   habitCompleted: 10,
+  /** XP per 100 lb actually lifted. */
+  per100LbLifted: 1,
 } as const;
+
+/** Lost gains (missed or skipped work) cost this many times the XP the same weight earns when lifted. */
+export const LOST_GAINS_WEIGHT = 1.5;
 
 /** Streak multiplier by consecutive completed weeks. Highest matching tier wins. */
 export const STREAK_MULTIPLIERS = [
@@ -21,9 +27,9 @@ export const STREAK_MULTIPLIERS = [
 
 /**
  * XP to reach level n is round(base * (n - 1) ^ exponent). SPEC 10 starts at 1.6; the calibration
- * (npm run calibrate) plays a perfect year through the real engine and needs 1.8 to land on level 34.
+ * (npm run calibrate) plays a perfect year through the real engine and needs 1.86 to land on level 34.
  */
-export const LEVEL_CURVE = { base: 500, exponent: 1.8 } as const;
+export const LEVEL_CURVE = { base: 500, exponent: 1.86 } as const;
 
 /** Total XP needed to reach level n. Level 1 is 0 XP. */
 export function xpForLevel(n: number): number {

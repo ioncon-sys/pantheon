@@ -16,7 +16,8 @@ const doneWeek = (week: number, on: string): NewEvent[] => allItems.map((i) => (
 describe('XP', () => {
   it('a logged exercise earns 10 per set plus 15', () => {
     const g = computeGame(seed, cal, fold([{ kind: 'sets', week: 1, key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 135, reps: 8 }, { load: 135, reps: 8 }, { load: 135, reps: 7 }] }]), d('2026-12-03'));
-    expect(g.total).toBe(3 * XP.setLogged + XP.exerciseCompleted);
+    // 135 lb x 23 reps = 3,105 lb lifted: 31 XP at 1 XP per 100 lb.
+    expect(g.total).toBe(3 * XP.setLogged + XP.exerciseCompleted + 31);
   });
 
   it('un-checking removes the XP (M3 acceptance)', () => {
@@ -77,5 +78,34 @@ describe('personal records', () => {
       s(5, [{ load: 130, reps: 9 }]), // lighter, same reps: no PR
     ];
     expect(personalRecords(h).map((x) => x.week)).toEqual([3, 4]);
+  });
+});
+
+describe('lost gains', () => {
+  const smith = (week: number, on: string, load: number): NewEvent => ({ kind: 'sets', week, key: `w${week}:la_1`, on: d(on), variant: 'la_1@office', sets: [8, 8, 8].map((r) => ({ load, reps: r })) });
+
+  it('a missed exercise loses its full prescribed weight and costs 1.5x the lifted rate', () => {
+    // Week 1 logged 135 x 8 x 3, so week 2's target is 140 x 6 x 3 = 2,520 lb. Week 2 ends untouched.
+    const g = computeGame(seed, cal, fold([smith(1, '2026-12-03', 135)]), d('2026-12-14'));
+    const lost = g.lost.find((l) => l.key === 'w2:la_1')!;
+    expect(lost.lb).toBe(2520);
+    expect(g.events.find((e) => e.type === 'lost' && e.ref === 'w2:la_1')!.amount).toBe(Math.round(-25.2 * 1.5));
+  });
+
+  it('nothing is lost while the week is open, or for excused items', () => {
+    expect(computeGame(seed, cal, fold([smith(1, '2026-12-03', 135)]), d('2026-12-10')).lost.find((l) => l.key === 'w2:la_1')).toBeUndefined();
+    const excused = computeGame(seed, cal, fold([smith(1, '2026-12-03', 135), { kind: 'excuse', week: 2, key: 'w2:la_1', on: d('2026-12-10'), reason: 'sick' }]), d('2026-12-14'));
+    expect(excused.lost.find((l) => l.key === 'w2:la_1')).toBeUndefined();
+  });
+
+  it('a skip counts straight away; an exercise never done has no known weight', () => {
+    const g = computeGame(seed, cal, fold([smith(1, '2026-12-03', 135), { kind: 'skip', week: 2, key: 'w2:la_1', on: d('2026-12-10'), reason: 'time' }]), d('2026-12-10'));
+    expect(g.lost.find((l) => l.key === 'w2:la_1')).toMatchObject({ lb: 2520, on: '2026-12-10' });
+    const after = computeGame(seed, cal, fold([smith(1, '2026-12-03', 135)]), d('2026-12-14'));
+    expect(after.lost.find((l) => l.key === 'w2:la_2')).toMatchObject({ lb: 0 });
+  });
+
+  it('XP never goes below zero', () => {
+    expect(computeGame(seed, cal, fold([smith(1, '2026-12-03', 400)]), d('2027-06-01')).total).toBeGreaterThanOrEqual(0);
   });
 });

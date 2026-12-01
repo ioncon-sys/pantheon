@@ -22,6 +22,8 @@ export interface WeekReview {
   late: { session: string; days: number }[];
   excused: number;
   tonnage: number;
+  /** Weight missed out on this week (SPEC: lost gains). */
+  lostLb: number;
   prs: number;
   xp: number;
   outcome: WeekOutcome;
@@ -79,6 +81,7 @@ export function reviewWeek(seed: Seed, calendar: ProgramCalendar, state: WeekSta
     late,
     excused,
     tonnage,
+    lostLb: Math.round(game.lost.filter((l) => l.week === week).reduce((t, l) => t + l.lb, 0)),
     prs,
     xp,
     outcome,

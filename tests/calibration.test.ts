@@ -61,15 +61,20 @@ export function simulateYear({ weeks = 52, breakEvery = 0 } = {}) {
 describe('calibration', () => {
   it('a near-perfect year ends at level 33 to 35', () => {
     const { game, level, god } = simulateYear();
-    const byType = Object.fromEntries(['set', 'exercise', 'session', 'week', 'pr', 'habit'].map((t) => [t, game.events.filter((e) => e.type === t).reduce((s, e) => s + e.amount, 0)]));
+    const byType = Object.fromEntries(['set', 'exercise', 'session', 'week', 'pr', 'habit', 'lifted', 'lost'].map((t) => [t, game.events.filter((e) => e.type === t).reduce((s, e) => s + e.amount, 0)]));
     console.table({ total: game.total, level, god, streak: game.streak, prs: game.prs.length, ...byType });
     expect(level).toBeGreaterThanOrEqual(33);
     expect(level).toBeLessThanOrEqual(35);
+    // Casey: PRs make up about a third of all XP.
+    expect(byType.pr! / game.total).toBeGreaterThan(0.3);
+    expect(byType.pr! / game.total).toBeLessThan(0.37);
   });
 
   it('missing a few items every fifth week keeps Zeus out of reach', () => {
     const { level, game } = simulateYear({ breakEvery: 5 });
-    console.table({ total: game.total, level, longestStreak: game.longestStreak });
+    const lostXp = game.events.filter((e) => e.type === 'lost').reduce((t, e) => t + e.amount, 0);
+    console.table({ total: game.total, level, longestStreak: game.longestStreak, lostLb: game.lost.reduce((t, l) => t + l.lb, 0), lostXp });
+    expect(lostXp).toBeLessThan(0);
     expect(level).toBeLessThan(35);
   });
 });

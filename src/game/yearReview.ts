@@ -23,6 +23,7 @@ export interface YearSummary {
   weeksComplete: number;
   adherence: number;
   tonnage: number;
+  lostLb: number;
   sessions: number;
   prs: number;
   xp: number;
@@ -78,6 +79,7 @@ export function summarizeYear(seed: Seed, calendar: ProgramCalendar, state: Week
     weeksComplete: ended.filter((w) => w.outcome === 'complete' || w.outcome === 'paused').length,
     adherence: ended.length ? completion.slice(0, ended.length).reduce((t, c) => t + c.value, 0) / ended.length : 0,
     tonnage: Math.round(sets.reduce((t, s) => t + s.tonnage, 0)),
+    lostLb: Math.round(game.lost.reduce((t, l) => t + l.lb, 0)),
     sessions: game.events.filter((e) => e.type === 'session').length,
     prs: game.prs.length,
     xp: game.total,

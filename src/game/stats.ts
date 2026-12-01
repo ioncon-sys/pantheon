@@ -18,6 +18,7 @@ export interface LoggedSet {
 
 export interface Lifetime {
   tonnage: number;
+  lostLb: number;
   reps: number;
   sets: number;
   sessions: number;
@@ -48,6 +49,7 @@ export function loggedSets(seed: Seed, state: WeekState): LoggedSet[] {
 export function lifetime(sets: LoggedSet[], game: GameState): Lifetime {
   return {
     tonnage: Math.round(sets.reduce((t, s) => t + s.tonnage, 0)),
+    lostLb: Math.round(game.lost.reduce((t, l) => t + l.lb, 0)),
     reps: sets.reduce((t, s) => t + s.reps, 0),
     sets: sets.length,
     sessions: game.events.filter((e) => e.type === 'session').length,

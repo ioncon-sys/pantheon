@@ -31,6 +31,7 @@ export function ReviewSheet({ review, onClose }: { review: WeekReview | undefine
             <div className="tile"><dt>XP earned</dt><dd>{fmt.format(review.xp)}</dd><dd className="tile-sub">{review.prs} {review.prs === 1 ? 'PR' : 'PRs'}</dd></div>
           </dl>
 
+          {review.lostLb > 0 && <p className="review-lost tnum">Lost gains: {fmt.format(review.lostLb)} lb not lifted this week.</p>}
           <p className="review-streak">{OUTCOME[review.outcome]}{review.outcome !== 'open' ? ` · ${review.streak} ${review.streak === 1 ? 'week' : 'weeks'}` : ''}</p>
 
           {review.missed.length > 0 && (

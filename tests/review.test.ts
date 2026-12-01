@@ -41,6 +41,6 @@ describe('weekly review', () => {
   it('XP and tonnage are counted for the week only', () => {
     const r = review([{ kind: 'sets', week: 1, key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 100, reps: 10 }] }], 1, '2026-12-07');
     expect(r.tonnage).toBe(1000);
-    expect(r.xp).toBe(25);
+    expect(r.xp).toBe(25 + 10); // set 10 + exercise 15 + 1,000 lb lifted 10
   });
 });

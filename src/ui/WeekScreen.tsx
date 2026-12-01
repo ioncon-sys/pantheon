@@ -56,6 +56,8 @@ export interface ItemExtras {
   info: VariantInfo;
   target?: Target;
   history: LoggedSession[];
+  /** Pounds lost if the item was missed or skipped. */
+  lostLb?: number;
 }
 
 export function WeekScreen({ seed, calendar, today, standing, events, game, sets, weighIn, lastWeek, onOpenAscent }: Props) {
@@ -86,6 +88,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       info,
       target: targetFor(v.plan, info, state, seed, calendar, today),
       history: historyFor(state, info.variant, Infinity, calendar),
+      lostLb: game.lost.find((l) => l.key === v.plan.key)?.lb,
     };
     extrasCache.set(v.plan.key, e);
     return e;
