@@ -81,8 +81,10 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
       )}
 
       {warnings.map((w) => (
-        <p key={w.first + w.then} className="warn" role="note">
-          {w.then} lands {w.hours} hours after {w.first}. Leave at least {w.minHours} hours for your hamstrings and back, or swap in hill sprints.
+        <p key={w.kind + w.first + w.then} className="warn" role="note">
+          {w.kind === 'recovery'
+            ? `${w.then} lands ${w.hours} hours after ${w.first}. Leave at least ${w.minHours} hours for your hamstrings and back, or swap in hill sprints.`
+            : `${w.first} and ${w.then} ${w.hours === 0 ? 'on the same day' : 'on back-to-back days'}. If you can, leave a day between them.`}
         </p>
       ))}
 

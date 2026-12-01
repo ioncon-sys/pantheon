@@ -27,6 +27,8 @@ export type PantheonEvent =
   | (Base & { kind: 'sets'; key: string; on: LocalDate; variant: string; sets: SetLog[]; technique?: Technique; effort?: number; notes?: string })
   /** Casey's own target for a variant. It sticks until the next logged session. */
   | (Base & { kind: 'target'; variant: string; on: LocalDate; load?: number; reps?: number })
+  /** Sprints (or their warm-up) replaced with other cardio. Counts as done. */
+  | (Base & { kind: 'substitute'; key: string; on: LocalDate; activity: string; minutes: number; effort?: number; notes?: string })
   /** A daily habit ticked or unticked for a date. */
   | (Base & { kind: 'habit'; on: LocalDate; habitId: string; done: boolean });
 
@@ -45,6 +47,7 @@ export interface ItemRecord {
   /** When the current state was recorded. */
   at?: number;
   log?: SessionLog;
+  substitution?: { activity: string; minutes: number; effort?: number; notes?: string };
   completedOn?: LocalDate;
   skipReason?: SkipReason;
   excuseReason?: ExcuseReason;
@@ -90,6 +93,14 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
           completedOn: e.on,
           at: e.at,
           log: { variant: e.variant, sets: e.sets, technique: e.technique, effort: e.effort, notes: e.notes },
+        });
+        break;
+      case 'substitute':
+        items.set(e.key, {
+          status: 'substituted',
+          completedOn: e.on,
+          at: e.at,
+          substitution: { activity: e.activity, minutes: e.minutes, effort: e.effort, notes: e.notes },
         });
         break;
       case 'skip':

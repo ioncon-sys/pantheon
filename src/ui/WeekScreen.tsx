@@ -7,7 +7,7 @@ import type { Standing } from '../config/game';
 import { foldEvents, locationKey } from '../week/events';
 import { planWeek } from '../week/plan';
 import { homeView, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
-import { recoveryWarnings } from '../week/warnings';
+import { backToBackWarnings, recoveryWarnings } from '../week/warnings';
 import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/targets';
 import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
@@ -58,7 +58,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, last
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
   const view = homeView(plan, state, today, filter, shortOnTime);
-  const warnings = view.weekEnded ? [] : recoveryWarnings(plan, state, today);
+  const warnings = view.weekEnded ? [] : [...recoveryWarnings(plan, state, today), ...backToBackWarnings(plan, state, today)];
   const readOnly = view.weekEnded;
 
   const extrasCache = new Map<string, ItemExtras>();

@@ -14,6 +14,9 @@
   --gold: #d9a441;
   --teal: #2fbfae;
   --ember: #e8643c;
+  /* Chart series (dataviz validator: dark band, CVD and contrast all pass on --surface). */
+  --chart-1: #24a797;
+  --chart-2: #c48f30;
   --bolt-core: #ffe9a8;
   --bolt-glow: #d9a441;
   /* God rank only. The only blue in the app. */

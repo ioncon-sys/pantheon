@@ -5,7 +5,7 @@ import { seed } from '../src/seed/load';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { planWeek } from '../src/week/plan';
 import { formatRx } from '../src/week/rx';
-import { recoveryWarnings } from '../src/week/warnings';
+import { backToBackWarnings, recoveryWarnings } from '../src/week/warnings';
 
 const cal = createCalendar(seed);
 const find = (week: number, id: string, loc?: 'home' | 'office') =>
@@ -50,10 +50,25 @@ describe('recovery warnings', () => {
 
   it('warns when Lower B slips to Thursday before Saturday sprints', () => {
     const w = recoveryWarnings(planWeek(seed, cal, 1), state(doneOn('2026-12-03')), d('2026-12-03'));
-    expect(w).toEqual([{ first: 'Lower B', then: 'Sprints + Core', hours: 48, minHours: 72 }]);
+    expect(w).toEqual([{ kind: 'recovery', first: 'Lower B', then: 'Sprints + Core', hours: 48, minHours: 72 }]);
   });
 
   it('warns when an overdue Lower B would land late in the week', () => {
     expect(recoveryWarnings(planWeek(seed, cal, 1), state([]), d('2026-12-04'))).toHaveLength(1);
+  });
+});
+
+describe('back-to-back warnings', () => {
+  let m = 0;
+  const st = (events: NewEvent[]) => foldEvents(events.map((e) => ({ ...e, id: `b${++m}`, at: m }) as PantheonEvent));
+  it('stays quiet on the normal schedule', () => {
+    expect(backToBackWarnings(planWeek(seed, cal, 2), st([]), d('2026-12-07'))).toEqual([]);
+  });
+  it('on Wed with Upper A and Lower B both overdue, warns for both pairs', () => {
+    const w = backToBackWarnings(planWeek(seed, cal, 2), st([]), d('2026-12-09'));
+    expect(w).toEqual([
+      { kind: 'back_to_back', first: 'Lower B', then: 'Lower A', hours: 24, minHours: 48 },
+      { kind: 'back_to_back', first: 'Upper A', then: 'Upper B', hours: 0, minHours: 48 },
+    ]);
   });
 });
