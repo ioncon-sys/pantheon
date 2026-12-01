@@ -29,6 +29,7 @@ const pairs: [string, string, number][] = [
     ['teal', bg, 4.5],
     ['ember', bg, 4.5],
   ]),
+  ['text-faint', 'bg', 3], // inactive text only
   ['bg', 'gold', 4.5], // label on a gold button
   ['bg', 'teal', 4.5], // tick on a teal checkbox
 ];

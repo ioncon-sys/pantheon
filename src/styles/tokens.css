@@ -9,6 +9,8 @@
   --line: #2a2e37;
   --text: #f3efe6;
   --text-muted: #9aa0ab;
+  /* Inactive, non-interactive text only (days before the program starts). */
+  --text-faint: #6b717c;
   --gold: #d9a441;
   --teal: #2fbfae;
   --ember: #e8643c;
@@ -19,28 +21,27 @@
   --bolt-god-glow: #3da9ff;
   --bolt-god-outer: #1b6bff;
 
-  /* Type */
-  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --step--1: 0.8125rem;
-  --step-0: 0.9375rem;
-  --step-1: 1.125rem;
-  --step-2: 1.5rem;
-  --step-3: 2.25rem;
-  --step-4: 3.5rem;
-  --tracking-caps: 0.12em;
+  /* Type: one family. Width does the work a second typeface usually does. */
+  --font: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --wdth-tight: 78%;
+  --text-xs: 0.75rem;   /* 12 */
+  --text-s: 0.8125rem;  /* 13 */
+  --text-m: 0.9375rem;  /* 15 */
+  --text-l: 1.0625rem;  /* 17 */
+  --text-xl: 1.375rem;  /* 22 */
+  --text-2xl: 2.5rem;   /* 40 */
 
-  /* Space and shape */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --radius-s: 8px;
-  --radius-m: 14px;
-  --radius-l: 22px;
+  /* Space: 4 px grid */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --gutter: var(--s5);
+  --radius: 6px;
   --tap: 44px;
   --hairline: 1px solid var(--line);
 
