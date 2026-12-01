@@ -8,7 +8,7 @@ A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, 
 ## Ground rules
 1. **The seed file is the program.** `data/program.seed.json` is the single source of truth for exercises, sets, reps, order, priorities and schedule. Never hard-code program content in the UI. Never change it without asking Casey.
 2. **The week is the unit.** Completion is judged Monday to Sunday. Do not treat a missed scheduled day as a failure while the week is still open.
-3. **Dates are local calendar dates in America/Vancouver.** Do not do week math with 24-hour offsets or UTC. Write tests for week boundaries and the 14 March 2027 daylight-saving change before building features on top of them.
+3. **Dates are local calendar dates in America/Vancouver.** Do not do week math with 24-hour offsets or UTC. British Columbia is on permanent UTC-7 (no clock changes during the program), but always use the IANA zone rules rather than a fixed offset. Week-boundary tests come before features built on them.
 4. **Offline first.** Everything works with no network. Persist locally before anything else.
 5. **Never lose data.** Soft-delete only. Provide JSON and CSV export from the start.
 6. **Manual edits stick.** If Casey changes a weight, rep or set, the app keeps it and builds the next progression from it.

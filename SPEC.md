@@ -34,7 +34,7 @@ Decided: a **progressive web app**, installable on iPhone and desktop, offline-f
   - Logs (set logs, XP events, habit logs, check-ins) are append-only with client timestamps, so two devices never overwrite each other. Mutable state (settings, working loads, overrides) uses last-write-wins per field with a timestamp.
   - Firestore security rules: each user can read and write only their own documents.
   - Hosting on Firebase is fine; this is a separate project from Gear Up v1.
-- Timezone: `America/Vancouver`. Store every date as a local calendar date string (`YYYY-MM-DD`) plus a timestamp. Never compute week boundaries by adding 24-hour blocks. Daylight saving changes on 14 March 2027.
+- Timezone: `America/Vancouver`. Store every date as a local calendar date string (`YYYY-MM-DD`) plus a timestamp. Never compute week boundaries by adding 24-hour blocks. **Decided:** British Columbia is on permanent daylight time (UTC-7) from 8 March 2026, so there is no clock change during the program. Use the IANA zone rules, not a fixed offset, so a future rule change is picked up automatically.
 
 ---
 
@@ -110,7 +110,7 @@ At the end of Sunday (local), any `pending` item becomes `missed`. Default behav
 - **Log sets**: opens the set logger with weight and reps pre-filled from the target. Edit per set. Optional RIR. Saving marks the item done.
 - **Skip**: swipe or menu. Optional reason.
 - Un-check must always be possible and undo XP.
-- **Home and Office toggle (decided).** Every lifting session can be done at either location. A small toggle at the top of the session view switches the whole session between its **Home** and **Office** variants (`variants.home` and `variants.office` in the seed file). Each session has a default location (Upper A and Lower B: Home; Upper B and Lower A: Office). Within a session, each exercise row also shows the other location's variant as a tap-to-switch line. Loads, ladders and available weights follow the location's equipment profile.
+- **Home and Office toggle (decided).** Every lifting session can be done at either location. A small toggle at the top of the session view switches the whole session between its **Home** and **Office** variants (`variants.home` and `variants.office` in the seed file). Each session has a default location (Upper A and Lower B: Home; Upper B and Lower A: Office). Within a session, each exercise row also shows the other location's variant as a tap-to-switch line. Loads, ladders and available weights follow the location's equipment profile. **Decided:** a variant can carry its own prescription (sets, reps, rest, per side) when the substitute needs a different dose, for example home goblet squat at 8-12 reps.
 - A ramp-set reminder (3 ramp sets) appears on the first lift of each lifting session. It is not scored.
 - The Sprints + Core session shows a warm-up block and a sprint block that picks the correct week range automatically (weeks 1-2, 3-4, 5+). Sprint logging records reps completed, distance, rest taken and optional perceived effort.
 
@@ -184,6 +184,7 @@ For each exercise show "Find your starting weight". Suggest a ramp: pick a weigh
 ### Deload weeks
 - Every 6th program week (weeks 6, 12, 18 ...) is a deload.
 - Sets x 0.5 (round up), load x 0.9 of the last working load. Sprint reps are halved.
+- **Fixed loads (decided):** use the heaviest available load at or below 0.9 x working. If that is lighter than 0.8 x working (for example 20 lb would drop to 10 lb), keep the working load and instead work at the bottom of the rep range with 2 more reps in reserve. See `program.deload.fixed_load_rule`.
 - Show a clear "Deload week" banner. Deload sessions give normal XP but do not count as stalls and never reset progression.
 - After a deload, resume from the pre-deload working loads (not the reduced ones).
 
@@ -364,7 +365,7 @@ Accept when: exporting and re-importing reproduces the same history.
 2. On Wed 2 Dec 2026, an unchecked Lower B item is **overdue** (1 day late). On Mon 7 Dec 2026 it is **missed**.
 3. An item completed Thu 3 Dec for a session scheduled Tue 1 Dec shows `late-done`, with `completed_on` = 3 Dec and `scheduled_date` unchanged.
 4. Week 6 and week 12 are deload weeks.
-5. Week boundaries stay Monday to Sunday across the daylight-saving change on Sunday 14 March 2027.
+5. Week boundaries stay Monday to Sunday around Sunday 14 March 2027 (no clock change in Vancouver; DST handling is proven on a zone that still changes, America/Los_Angeles).
 6. Wed 1 Dec 2027 triggers the year-review screen.
 7. Short-on-time mode shows only priority 1 items and updates the remaining-minutes estimate.
 8. In week 1, Upper A is scheduled on Fri 4 Dec 2026 (from `week_1_overrides`), and from week 2 onward on Mondays.

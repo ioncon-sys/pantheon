@@ -30,8 +30,7 @@ describe('local date across a DST change (America/Los_Angeles)', () => {
 /**
  * Records the tz database this app is built against. IANA tzdata now has British
  * Columbia on permanent UTC-7 from 8 March 2026 (no change in November 2026 or
- * March 2027). If this test fails, the tz rules changed: check SPEC section 2.
- * OPEN: raised with Casey; SPEC assumes a DST change on 14 March 2027.
+ * March 2027). Confirmed with Casey. If this test fails, the tz rules changed: check SPEC section 2.
  */
 describe('America/Vancouver under current tzdata', () => {
   const VAN = 'America/Vancouver';

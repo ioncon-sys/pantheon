@@ -38,6 +38,7 @@ const programSchema = z
         set_multiplier: z.number().positive().max(1),
         load_multiplier: z.number().positive().max(1),
         note: z.string(),
+        fixed_load_rule: z.object({ min_ratio: z.number().positive().max(1), note: z.string() }).strict(),
       })
       .strict(),
     week_1_overrides: z.array(z.object({ session_id: z.string(), scheduled_date: localDateStr, reason: z.string() }).strict()),
@@ -149,6 +150,21 @@ const substitutionFields = {
   substitution_log: z.array(z.enum(['minutes', 'effort_1_to_10', 'notes'])).optional(),
 };
 
+/** A location's version of an item: just a name, or a name plus its own prescription. */
+const variant = z.union([
+  z.string().min(1),
+  z
+    .object({
+      exercise: z.string().min(1),
+      sets: posInt.optional(),
+      reps_min: posInt.optional(),
+      reps_max: posInt.optional(),
+      rest_sec: posInt.optional(),
+      per_side: z.boolean().optional(),
+    })
+    .strict(),
+]);
+
 const sprintBlock = z
   .object({
     weeks: z.string().regex(/^\d+(-\d+|\+)$/, 'must look like "1-2" or "5+"'),
@@ -185,7 +201,7 @@ export const itemSchema = z
     ramp_sets: posInt.optional(),
     harder_variation: z.string().optional(),
     home_ceiling_lb_per_hand: z.number().positive().optional(),
-    variants: z.object({ home: z.string().min(1), office: z.string().min(1) }).strict().optional(),
+    variants: z.object({ home: variant, office: variant }).strict().optional(),
     blocks: z.array(sprintBlock).optional(),
     deload_note: z.string().optional(),
     ...substitutionFields,
@@ -200,6 +216,12 @@ export const itemSchema = z
         need(['sets', 'reps_min', 'reps_max', 'rest_sec', 'progression']);
         if (item.reps_min !== undefined && item.reps_max !== undefined && item.reps_min > item.reps_max)
           ctx.addIssue({ code: 'custom', message: `${item.id}: reps_min is above reps_max` });
+        for (const [where, v] of Object.entries(item.variants ?? {})) {
+          if (typeof v === 'string') continue;
+          const min = v.reps_min ?? item.reps_min ?? 0;
+          const max = v.reps_max ?? item.reps_max ?? 0;
+          if (min > max) ctx.addIssue({ code: 'custom', message: `${item.id}: ${where} variant reps_min is above reps_max` });
+        }
         break;
       case 'timed':
         need(['sets', 'seconds_min', 'seconds_max', 'rest_sec']);
@@ -309,3 +331,4 @@ export const seedSchema = z
 export type Seed = z.infer<typeof seedSchema>;
 export type SessionTemplate = Seed['sessions'][number];
 export type ItemTemplate = SessionTemplate['items'][number];
+export type Location = SessionTemplate['location'];

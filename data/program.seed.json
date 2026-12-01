@@ -16,7 +16,11 @@
       "every_n_weeks": 6,
       "set_multiplier": 0.5,
       "load_multiplier": 0.9,
-      "note": "Weeks 6, 12, 18 ... are deload weeks. Round sets up. Sprint volume also halves."
+      "note": "Weeks 6, 12, 18 ... are deload weeks. Round sets up. Sprint volume also halves.",
+      "fixed_load_rule": {
+        "min_ratio": 0.8,
+        "note": "Deload load is the heaviest available load at or below load_multiplier x working load. If that is lighter than min_ratio x working load (for example 20 lb would drop to 10 lb), keep the working load and work at the bottom of the rep range with 2 more reps in reserve instead. Sets still halve."
+      }
     },
     "week_1_overrides": [
       {
@@ -492,7 +496,7 @@
           "muscles": [
             "hamstrings"
           ],
-          "cue": "3-second lowering. Start light, about 10 to 15 lb. Alternative: eccentric slider curl, 3 sets of 6 to 8 per leg.",
+          "cue": "3-second lowering. Start light at 10 lb (home dumbbells go up in 10s). Alternative: eccentric slider curl, 3 sets of 6 to 8 per leg.",
           "fallback": "Eccentric slider curl, 3 x 6-8 per leg",
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
@@ -874,7 +878,12 @@
           "progression": "double_progression",
           "ramp_sets": 3,
           "variants": {
-            "home": "DB goblet squat, 3 x 8-12, heels on a plate or step if wanted",
+            "home": {
+              "exercise": "DB goblet squat, heels on a plate or step if wanted",
+              "reps_min": 8,
+              "reps_max": 12,
+              "rest_sec": 120
+            },
             "office": "Smith squat, feet slightly forward, deepest pain-free depth"
           }
         },
@@ -923,7 +932,14 @@
           "cue": "Recline the seat or lean back.",
           "progression": "double_progression",
           "variants": {
-            "home": "No true substitute. Add a 4th set of split squats with a short stride and upright torso",
+            "home": {
+              "exercise": "Short-stride DB split squat, upright torso (stands in for leg extension)",
+              "sets": 2,
+              "reps_min": 12,
+              "reps_max": 15,
+              "rest_sec": 60,
+              "per_side": true
+            },
             "office": "Leg extension machine, leaning back"
           }
         },
