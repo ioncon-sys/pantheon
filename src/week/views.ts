@@ -80,7 +80,7 @@ export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, fil
       doneCount: c.done,
       countable: c.total,
       daysLate: overdue?.timing.kind === 'overdue' ? overdue.timing.daysLate : 0,
-      minutesLeft: weekEnded ? 0 : minutesFor(s, shown.filter(isPending).map((v) => v.plan)),
+      minutesLeft: weekEnded ? 0 : minutesFor(s, shown.filter(isPending).map((v) => v.plan), plan.week.isDeload),
     };
   });
 

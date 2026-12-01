@@ -55,3 +55,13 @@ export const excuse = (items: readonly ItemPlan[], today: LocalDate, reason: Exc
 
 export const setLocation = (week: number, sessionId: string, location: Location) =>
   record(db, { kind: 'location', week, sessionId, location });
+
+export const setHabit = (week: number, on: LocalDate, habitId: string, done: boolean) => {
+  if (done) haptic();
+  return record(db, { kind: 'habit', week, on, habitId, done });
+};
+
+export const substitute = (items: readonly ItemPlan[], today: LocalDate, s: { activity: string; minutes: number; effort?: number; notes?: string }) => {
+  haptic([8, 40, 8]);
+  return recordAll(db, items.map((i) => ({ kind: 'substitute' as const, week: i.week, key: i.key, on: today, ...s })));
+};

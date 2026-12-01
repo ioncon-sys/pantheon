@@ -8,6 +8,7 @@ import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { foldEvents } from '../week/events';
 import { AscentScreen } from './AscentScreen';
+import { ProgressSection } from './ProgressSection';
 import { Celebration } from './Celebration';
 import { useAllEvents, usePref, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
@@ -125,11 +126,19 @@ export function App() {
             events={events}
             standing={standing}
             game={game}
+            sets={sets}
             lastWeek={year.length}
             onOpenAscent={() => go('ascent')}
           />
         )}
-        {tab === 'ascent' && <AscentScreen standing={standing} life={lifetime(sets, game)} badges={allBadges(sets, game)} />}
+        {tab === 'ascent' && (
+          <AscentScreen
+            standing={standing}
+            life={lifetime(sets, game)}
+            badges={allBadges(sets, game)}
+            progress={<ProgressSection seed={seed} calendar={calendar} state={state} sets={sets} today={today} />}
+          />
+        )}
         {tab === 'year' && (
           <>
             <header className="wk-head">

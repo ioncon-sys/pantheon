@@ -35,7 +35,7 @@ describe('weekly review', () => {
   });
 
   it('previews the deload before week 6', () => {
-    expect(review([], 5, '2027-01-04').next).toMatchObject({ week: 6, isDeload: true });
+    expect(review([], 5, '2027-01-04').next).toMatchObject({ week: 6, isDeload: true, sprints: '3-4 × 60-80 m' });
   });
 
   it('XP and tonnage are counted for the week only', () => {

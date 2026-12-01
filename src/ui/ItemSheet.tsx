@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { ExcuseReason, SkipReason } from '../week/events';
 import type { ItemView } from '../week/views';
-import { excuse, reset, skip } from './actions';
+import { excuse, reset, skip, substitute } from './actions';
+import { Stepper } from './Stepper';
 
 interface Props {
   view: ItemView | undefined;
@@ -30,7 +31,20 @@ export function ItemSheet({ view, sessionPending, today, onClose }: Props) {
     if (!view && d.open) d.close();
   }, [view]);
 
+  const [activity, setActivity] = useState<string>();
+  const [other, setOther] = useState('');
+  const [minutes, setMinutes] = useState<number | undefined>(60);
+  const [effort, setEffort] = useState<number>();
+  const [notes, setNotes] = useState('');
+  useEffect(() => {
+    setActivity(undefined);
+    setOther('');
+    setEffort(undefined);
+    setNotes('');
+  }, [view]);
   const run = (p: Promise<unknown>) => void p.then(onClose);
+  const swappable = view?.plan.template.substitutable ? sessionPending.filter((v) => v.plan.template.substitutable).map((v) => v.plan) : [];
+  const chosen = activity === 'other' ? other.trim() : activity;
   const pending = view && (view.timing.kind === 'due' || view.timing.kind === 'upcoming' || view.timing.kind === 'overdue');
   const restOfSession = sessionPending.map((v) => v.plan);
   const excuseBoth = (reason: ExcuseReason) => (
@@ -58,6 +72,40 @@ export function ItemSheet({ view, sessionPending, today, onClose }: Props) {
                 ))}
               </div>
               <p className="sheet-hint">A skip still counts against the week.</p>
+              {swappable.length > 0 && (
+                <>
+                  <p className="sheet-label">Swap for other cardio</p>
+                  <div className="sheet-row">
+                    {(view.plan.template.substitutions ?? []).map((a) => (
+                      <button key={a} type="button" className="sheet-btn" aria-pressed={activity === a} onClick={() => setActivity(a)}>
+                        {a.charAt(0).toUpperCase() + a.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                  {activity === 'other' && <input className="text-in" aria-label="Activity" placeholder="What did you do?" value={other} onChange={(e) => setOther(e.target.value)} />}
+                  {activity && (
+                    <div className="swap-form">
+                      <label className="field"><span>Minutes</span><Stepper label="minutes" value={minutes} onChange={setMinutes} step={5} min={5} max={600} /></label>
+                      <p className="sheet-label">Effort, 1 to 10</p>
+                      <div className="chips-row" role="radiogroup" aria-label="Effort">
+                        {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                          <button key={n} type="button" role="radio" aria-checked={effort === n} className="pick" onClick={() => setEffort(effort === n ? undefined : n)}>{n}</button>
+                        ))}
+                      </div>
+                      <input className="text-in" aria-label="Notes" placeholder="Notes: distance, vertical…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        disabled={!chosen || !minutes}
+                        onClick={() => run(substitute(swappable, today, { activity: chosen!, minutes: minutes!, effort, notes: notes.trim() || undefined }))}
+                      >
+                        Swap {swappable.length > 1 ? 'warm-up and sprints' : 'this'}
+                      </button>
+                      <p className="sheet-hint">Counts as done. Sprint progression picks up from your last real sprint session.</p>
+                    </div>
+                  )}
+                </>
+              )}
               <p className="sheet-label">I'm sick</p>
               {excuseBoth('sick')}
               <p className="sheet-label">I'm hurt</p>

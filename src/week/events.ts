@@ -29,6 +29,8 @@ export type PantheonEvent =
   | (Base & { kind: 'target'; variant: string; on: LocalDate; load?: number; reps?: number })
   /** Sprints (or their warm-up) replaced with other cardio. Counts as done. */
   | (Base & { kind: 'substitute'; key: string; on: LocalDate; activity: string; minutes: number; effort?: number; notes?: string })
+  /** A body-weight check-in (SPEC 9). */
+  | (Base & { kind: 'checkin'; on: LocalDate; bodyweight_lb: number })
   /** A daily habit ticked or unticked for a date. */
   | (Base & { kind: 'habit'; on: LocalDate; habitId: string; done: boolean });
 
@@ -66,6 +68,8 @@ export interface WeekState {
   locations: Map<string, Location>;
   /** Latest manual target per variant. */
   overrides: Map<string, TargetOverride>;
+  /** Body-weight check-ins in time order (latest per day wins). */
+  checkins: Map<LocalDate, { lb: number; at: number }>;
   /** Habits done, keyed by habitKey(date, habitId). */
   habits: Map<string, { on: LocalDate; habitId: string; week: number; at: number }>;
 }
@@ -82,6 +86,7 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
   const locations = new Map<string, Location>();
   const overrides = new Map<string, TargetOverride>();
   const habits: WeekState['habits'] = new Map();
+  const checkins: WeekState['checkins'] = new Map();
   for (const e of [...events].sort(byTime)) {
     switch (e.kind) {
       case 'done':
@@ -119,12 +124,15 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
         if (e.done) habits.set(habitKey(e.on, e.habitId), { on: e.on, habitId: e.habitId, week: e.week, at: e.at });
         else habits.delete(habitKey(e.on, e.habitId));
         break;
+      case 'checkin':
+        checkins.set(e.on, { lb: e.bodyweight_lb, at: e.at });
+        break;
       case 'location':
         locations.set(locationKey(e.week, e.sessionId), e.location);
         break;
     }
   }
-  return { items, locations, overrides, habits };
+  return { items, locations, overrides, habits, checkins };
 }
 
 export const PENDING: ItemRecord = { status: 'pending' };

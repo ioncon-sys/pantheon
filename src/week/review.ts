@@ -7,6 +7,7 @@ import type { Seed } from '../seed/schema';
 import { locationKey, type WeekState } from './events';
 import { planWeek } from './plan';
 import { homeView } from './views';
+import { halveReps } from './rx';
 
 export interface WeekReview {
   week: number;
@@ -61,7 +62,9 @@ export function reviewWeek(seed: Seed, calendar: ProgramCalendar, state: WeekSta
   const lastWeek = calendar.weekNumberOf(calendar.review) ?? nextNo;
   const sprintItem = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint');
   const block = sprintItem?.blocks && sprintBlockFor(sprintItem.blocks, nextNo);
-  const next = nextNo <= lastWeek ? { week: nextNo, isDeload: calendar.isDeload(nextNo), sprints: block ? `${block.reps} × ${block.distance_m} m` : undefined } : undefined;
+  const nextDeload = nextNo <= lastWeek && calendar.isDeload(nextNo);
+  const sprints = block ? `${nextDeload ? halveReps(block.reps) : block.reps} × ${block.distance_m} m` : undefined;
+  const next = nextNo <= lastWeek ? { week: nextNo, isDeload: nextDeload, sprints } : undefined;
 
   return {
     week,

@@ -3,7 +3,8 @@ import type { ItemPlan } from './plan';
 
 const range = (lo?: number, hi?: number) => (lo === undefined ? '' : lo === hi || hi === undefined ? `${lo}` : `${lo}–${hi}`);
 const dash = (s: string) => s.replace(/-/g, '–');
-const halveReps = (reps: number | string) =>
+/** Sprint reps on a deload week: halved, rounded up ("6-8" -> "3-4"). */
+export const halveReps = (reps: number | string) =>
   typeof reps === 'number' ? `${Math.ceil(reps / 2)}` : reps.replace(/\d+/g, (n) => String(Math.ceil(Number(n) / 2)));
 
 /** Sets for the week: halved (rounded up) on a deload week. SPEC 6. */

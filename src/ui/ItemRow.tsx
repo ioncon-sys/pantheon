@@ -38,6 +38,8 @@ function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
   switch (t.kind) {
     case 'done':
       return t.daysLate > 0 && v.record.completedOn ? { text: `Done ${shortWeekday(v.record.completedOn)}, ${t.daysLate} ${t.daysLate === 1 ? 'day' : 'days'} late` } : undefined;
+    case 'substituted':
+      return v.record.substitution ? { text: `Swapped · ${v.record.substitution.activity}, ${v.record.substitution.minutes} min` } : undefined;
     case 'skipped':
       return { text: `Skipped${v.record.skipReason ? ` · ${SKIP_LABEL[v.record.skipReason]}` : ''}` };
     case 'excused':

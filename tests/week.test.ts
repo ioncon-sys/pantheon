@@ -130,3 +130,11 @@ describe('home view', () => {
     expect(foldEvents(events).items.has('w1:lb_1')).toBe(false);
   });
 });
+
+describe('deload estimate', () => {
+  it('a deload week takes noticeably less time', () => {
+    const normal = view(5, '2027-01-02').minutesLeft;
+    const deload = view(6, '2027-01-04').minutesLeft;
+    expect(deload).toBeLessThan(normal * 0.75);
+  });
+});

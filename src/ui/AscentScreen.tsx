@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Standing as StandingT } from '../config/game';
 import { dayOfMonth, shortMonth } from '../date/format';
 import type { Badge } from '../game/badges';
@@ -12,10 +13,12 @@ interface Props {
   standing: StandingT;
   life: Lifetime;
   badges: Badge[];
+  /** The Progress section (charts), rendered after the lifetime numbers. */
+  progress: ReactNode;
 }
 
 /** Rank, lifetime numbers, badges and the ladder of gods. */
-export function AscentScreen({ standing, life, badges }: Props) {
+export function AscentScreen({ standing, life, badges, progress }: Props) {
   const earned = badges.filter((b) => b.earnedOn).sort((a, b) => b.earnedOn!.localeCompare(a.earnedOn!));
   const next = badges.filter((b) => !b.earnedOn && !b.id.startsWith('pr-')).slice(0, 4);
   const tiles: { label: string; value: string; title?: string }[] = [
@@ -43,6 +46,8 @@ export function AscentScreen({ standing, life, badges }: Props) {
           ))}
         </dl>
       </section>
+
+      {progress}
 
       <section className="block" aria-labelledby="badges-h">
         <div className="block-head">

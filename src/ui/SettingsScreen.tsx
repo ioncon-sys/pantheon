@@ -1,6 +1,8 @@
 import type { Seed } from '../seed/schema';
 import { allEvents, db } from '../store/db';
 import { download, toCsv, toJson } from '../store/export';
+import { importEvents, parseExport } from '../store/import';
+import { useState } from 'react';
 import { fullDate } from '../date/format';
 import type { LocalDate } from '../date/civil';
 
@@ -31,6 +33,16 @@ export function SettingsScreen({ seed, today, prefs }: { seed: Seed; today: Loca
     if (kind === 'json') download(`pantheon-${today}.json`, toJson(events, seed), 'application/json');
     else download(`pantheon-${today}.csv`, toCsv(events), 'text/csv');
   };
+  const [message, setMessage] = useState<string>();
+  const importFile = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const r = await importEvents(db, parseExport(await f.text()));
+      setMessage(r.added ? `Imported ${r.added} records${r.skipped ? ` (${r.skipped} already here)` : ''}.` : 'Nothing new: everything in that file is already here.');
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'That file could not be read.');
+    }
+  };
   const p = seed.program;
   return (
     <>
@@ -53,7 +65,13 @@ export function SettingsScreen({ seed, today, prefs }: { seed: Seed; today: Loca
         <div className="btn-row">
           <button type="button" className="btn" onClick={() => void exportAs('json')}>Export JSON</button>
           <button type="button" className="btn" onClick={() => void exportAs('csv')}>Export CSV</button>
+          <label className="btn btn-file">
+            Import JSON
+            <input type="file" accept="application/json,.json" onChange={(e) => void importFile(e.target.files?.[0])} />
+          </label>
         </div>
+        <p className="block-text">Importing adds what isn't already here. It never removes or overwrites anything.</p>
+        {message && <p className="block-text" role="status">{message}</p>}
       </section>
 
       <section className="block" aria-labelledby="program-h">

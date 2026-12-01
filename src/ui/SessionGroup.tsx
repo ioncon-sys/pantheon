@@ -88,6 +88,10 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
         </p>
       ))}
 
+      {[...s.items, ...s.collapsed].some((v) => /ski/i.test(v.record.substitution?.activity ?? '')) && (
+        <p className="warn" role="note">A hard ski day is heavy leg work. Keep the next Lower session to normal effort, and keep Lower B 72 hours clear of the next sprints.</p>
+      )}
+
       <ul className="items">
         {items.map((v, i) => (
           <ItemRow

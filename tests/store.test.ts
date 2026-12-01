@@ -4,6 +4,7 @@ import { localDate as d } from '../src/date/civil';
 import { seed } from '../src/seed/load';
 import { allEvents, eventsForWeek, PantheonDb, record, recordAll } from '../src/store/db';
 import { toCsv, toJson } from '../src/store/export';
+import { importEvents, parseExport } from '../src/store/import';
 import { foldEvents } from '../src/week/events';
 
 const fresh = () => new PantheonDb(`test-${crypto.randomUUID()}`);
@@ -47,10 +48,34 @@ describe('export', () => {
       { id: 'b', at: 2, week: 1, kind: 'location', sessionId: 'lower_a', location: 'home' },
     ]);
     const lines = csv.trim().split('\n');
-    expect(lines[0]).toBe('id,at,week,kind,key,on,reason,sessionId,location,variant,sets,technique,effort,notes,load,reps,habitId,done,activity,minutes');
-    expect(lines[1]).toBe('a,1,1,skip,w1:lb_5,2026-12-01,other,,,,,,,,,,,,,');
-    expect(lines[2]).toBe('b,2,1,location,,,,lower_a,home,,,,,,,,,,,');
+    expect(lines[0]).toBe('id,at,week,kind,key,on,reason,sessionId,location,variant,sets,technique,effort,notes,load,reps,habitId,done,activity,minutes,bodyweight_lb');
+    expect(lines[1]).toBe('a,1,1,skip,w1:lb_5,2026-12-01,other,,,,,,,,,,,,,,');
+    expect(lines[2]).toBe('b,2,1,location,,,,lower_a,home,,,,,,,,,,,,');
     const withSets = toCsv([{ id: 'c', at: 3, week: 1, kind: 'sets', key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 135, reps: 8 }] }]);
-    expect(withSets.trim().split('\n')[1]).toBe('c,3,1,sets,w1:la_1,2026-12-03,,,,la_1@office,"[{""load"":135,""reps"":8}]",,,,,,,,,');
+    expect(withSets.trim().split('\n')[1]).toBe('c,3,1,sets,w1:la_1,2026-12-03,,,,la_1@office,"[{""load"":135,""reps"":8}]",,,,,,,,,,');
+  });
+});
+
+describe('import (M5 acceptance)', () => {
+  it('export then import into an empty store reproduces the same history', async () => {
+    const a = fresh();
+    await record(a, { kind: 'sets', week: 1, key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 135, reps: 8, rir: 2 }], technique: 'tempo' });
+    await record(a, { kind: 'skip', week: 1, key: 'w1:lb_5', on: d('2026-12-01'), reason: 'time' });
+    await record(a, { kind: 'habit', week: 1, on: d('2026-12-01'), habitId: 'walk', done: true });
+    await record(a, { kind: 'checkin', week: 1, on: d('2026-12-06'), bodyweight_lb: 164.2 });
+    await record(a, { kind: 'substitute', week: 1, key: 'w1:sc_1', on: d('2026-12-05'), activity: 'skiing (downhill)', minutes: 120 });
+    await record(a, { kind: 'target', week: 2, variant: 'la_1@office', on: d('2026-12-08'), load: 150 });
+    const original = await allEvents(a);
+    const b = fresh();
+    expect(await importEvents(b, parseExport(toJson(original, seed)))).toEqual({ added: 6, skipped: 0 });
+    const copy = await allEvents(b);
+    expect(copy).toEqual(original);
+    expect(foldEvents(copy)).toEqual(foldEvents(original));
+    expect(await importEvents(b, parseExport(toJson(original, seed)))).toEqual({ added: 0, skipped: 6 });
+  });
+
+  it('rejects files that are not Pantheon exports', () => {
+    expect(() => parseExport('{"app":"other"}')).toThrow(/Not a Pantheon export/);
+    expect(() => parseExport(JSON.stringify({ app: 'pantheon', format: 1, exportedAt: 'x', program: { name: 'p', version: 1 }, events: [{ id: 'a', at: 1, week: 1, kind: 'nuke' }] }))).toThrow();
   });
 });

@@ -11,6 +11,10 @@ import { backToBackWarnings, recoveryWarnings } from '../week/warnings';
 import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/targets';
 import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
+import { HabitStrip } from './HabitStrip';
+import { ReviewSheet } from './ReviewSheet';
+import { reviewWeek, type WeekReview } from '../week/review';
+import type { LoggedSet } from '../game/stats';
 import { usePref } from './hooks';
 import type { PantheonEvent } from '../week/events';
 import type { GameState } from '../game/xp';
@@ -27,6 +31,7 @@ interface Props {
   standing: Standing;
   events: PantheonEvent[] | undefined;
   game: GameState;
+  sets: LoggedSet[];
   lastWeek: number;
   onOpenAscent: () => void;
 }
@@ -47,13 +52,15 @@ export interface ItemExtras {
   history: LoggedSession[];
 }
 
-export function WeekScreen({ seed, calendar, today, standing, events, game, lastWeek, onOpenAscent }: Props) {
+export function WeekScreen({ seed, calendar, today, standing, events, game, sets, lastWeek, onOpenAscent }: Props) {
   const currentWeek = Math.min(lastWeek, calendar.weekNumberOf(today) ?? 1);
   const [weekNo, setWeekNo] = useState(currentWeek);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
   const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
   const [menu, setMenu] = useState<{ item: ItemView; session: SessionView }>();
   const [logging, setLogging] = useState<LoggerItem>();
+  const [review, setReview] = useState<WeekReview>();
+  const [dismissed, setDismissed] = usePref<number>('reviewDismissed', 0);
 
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
@@ -88,6 +95,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, last
     { f: { kind: 'today' }, label: 'Today' },
     ...seed.sessions.map((s) => ({ f: { kind: 'session', sessionId: s.id } as Filter, label: shortName(s.name) })),
   ];
+  // The review covers the week on screen once it has ended, otherwise the week before it.
+  const reviewNo = view.weekEnded ? weekNo : weekNo - 1;
+  const openReview = () => reviewNo >= 1 && setReview(reviewWeek(seed, calendar, state, game, sets, reviewNo, today));
+  const mondayCard = weekNo === currentWeek && isoWeekday(today) === 1 && currentWeek > 1 && dismissed !== currentWeek - 1;
   const pick = (f: Filter) => {
     setFilter(f);
     const top = document.querySelector('.filters')?.getBoundingClientRect().top ?? 0;
@@ -131,10 +142,25 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, last
             </button>
           </div>
         )}
+        {reviewNo >= 1 && !mondayCard && (
+          <button type="button" className="link back" onClick={openReview}>Week {reviewNo} review</button>
+        )}
         {weekNo !== currentWeek && (
           <button type="button" className="link back" onClick={() => setWeekNo(currentWeek)}>Back to this week</button>
         )}
       </header>
+
+      {mondayCard && (
+        <div className="review-card">
+          <p><strong>New week.</strong> See how week {currentWeek - 1} went.</p>
+          <div className="item-actions">
+            <button type="button" className="btn-primary" onClick={openReview}>Week {currentWeek - 1} review</button>
+            <button type="button" className="btn" onClick={() => setDismissed(currentWeek - 1)}>Dismiss</button>
+          </div>
+        </div>
+      )}
+
+      {weekNo === currentWeek && <HabitStrip seed={seed} state={state} today={today} week={currentWeek} />}
 
       <nav className="filters" aria-label="Filter">
         <div className="filters-scroll">
@@ -204,6 +230,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, last
         </div>
       )}
 
+      <ReviewSheet review={review} onClose={() => setReview(undefined)} />
       <SetLogger item={logging} today={today} onClose={() => setLogging(undefined)} />
 
       <ItemSheet
