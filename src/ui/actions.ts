@@ -8,7 +8,9 @@ import type { ItemPlan } from '../week/plan';
 import { readPref } from './hooks';
 
 export const haptic = (ms: number | number[] = 8) => {
-  if (readPref('haptics', seed.program.haptics_default)) navigator.vibrate?.(ms);
+  // Browsers refuse vibration before the first tap; skip it rather than log an error.
+  const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+  if (active && readPref('haptics', seed.program.haptics_default)) navigator.vibrate?.(ms);
 };
 
 /** Target as logged sets: what one-tap check records ("assumes prescribed"). */

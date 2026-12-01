@@ -33,11 +33,13 @@ const TABS = [
   { id: 'week', label: 'This week' },
   { id: 'ascent', label: 'Ascent' },
   { id: 'year', label: 'Year' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'settings', label: 'Settings', hash: 'prefs' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
-const tabFromHash = (): Tab => TABS.find((t) => `#${t.id}` === location.hash)?.id ?? 'week';
+/** The address fragment for a tab. Settings uses #prefs (#settings is reserved where the demo is hosted). */
+const hashOf = (t: (typeof TABS)[number]) => ('hash' in t ? t.hash : t.id);
+const tabFromHash = (): Tab => TABS.find((t) => `#${hashOf(t)}` === location.hash)?.id ?? 'week';
 const params = new URLSearchParams(location.search);
 /** Previews for demos and screenshots: `?xp=` sets the XP total, `?celebrate=` plays a celebration on load. */
 const previewXp = Number(params.get('xp')) || undefined;
@@ -119,7 +121,7 @@ export function App() {
     return () => removeEventListener('hashchange', onHash);
   }, []);
   const go = (t: Tab) => {
-    history.replaceState(null, '', t === 'week' ? location.pathname + location.search : `#${t}`);
+    history.replaceState(null, '', t === 'week' ? location.pathname + location.search : `#${hashOf(TABS.find((x) => x.id === t)!)}`);
     setTab(t);
     scrollTo(0, 0);
   };
@@ -127,6 +129,9 @@ export function App() {
   return (
     <RestTimerProvider enabled={restOn}>
       <main className="shell">
+        {import.meta.env.VITE_DEMO && (
+          <p className="demo-note">Demo with sample history, pinned to Wednesday 24 February 2027. Nothing here is your real data.</p>
+        )}
         {tab === 'week' && (
           <WeekScreen
             seed={program}

@@ -16,7 +16,7 @@ const pages = [
   ['Item menu', `/?date=${date}`, async (p) => p.locator('.item-more:visible').first().click()],
   ['Ascent', `/?date=${date}#ascent`, null],
   ['Year', `/?date=${date}#year`, null],
-  ['Settings', `/?date=${date}#settings`, null],
+  ['Settings', `/?date=${date}#prefs`, null],
   ['Celebration', `/?date=${date}&celebrate=summit&frame=1600`, null],
 ];
 // With FIXTURE=<export.json>, history is imported first and the screens with data are audited too.
@@ -34,7 +34,7 @@ if (process.env.FIXTURE) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   let total = 0;
   if (process.env.FIXTURE) {
-    await p.goto(base + '/#settings');
+    await p.goto(base + '/#prefs');
     await p.waitForTimeout(400);
     await p.locator('input[type=file]').setInputFiles(process.env.FIXTURE);
     await p.waitForTimeout(800);

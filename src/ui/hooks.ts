@@ -4,9 +4,9 @@ import { localDateAt } from '../date/zone';
 import { allEvents, db, watch } from '../store/db';
 import type { PantheonEvent } from '../week/events';
 
-/** `?date=YYYY-MM-DD` pins today for demos and screenshots. */
+/** `?date=YYYY-MM-DD` (or the demo build's VITE_DEMO_DATE) pins today for demos and screenshots. */
 const pinned = (() => {
-  const p = new URLSearchParams(location.search).get('date');
+  const p = new URLSearchParams(location.search).get('date') ?? import.meta.env.VITE_DEMO_DATE;
   return p && isLocalDate(p) ? p : undefined;
 })();
 
