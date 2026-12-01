@@ -9,7 +9,7 @@ export function Ascent({ s }: { s: Standing }) {
   return (
     <section className="block" aria-labelledby="ascent-h">
       <div className="block-head">
-        <h2 id="ascent-h" className="block-h">The ascent</h2>
+        <h2 id="ascent-h" className="block-h">The gods</h2>
         <p className="block-note">{PANTHEON.indexOf(s.god) + 1} of {PANTHEON.length}</p>
       </div>
       <ol className="ascent">

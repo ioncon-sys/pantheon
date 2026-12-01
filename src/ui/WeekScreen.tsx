@@ -1,0 +1,172 @@
+import { useState } from 'react';
+import { isoWeekday, type LocalDate } from '../date/civil';
+import { dateRange, fullDate } from '../date/format';
+import type { ProgramCalendar } from '../date/program';
+import type { Seed } from '../seed/schema';
+import type { Standing } from '../config/game';
+import { foldEvents } from '../week/events';
+import { planWeek } from '../week/plan';
+import { homeView, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
+import { recoveryWarnings } from '../week/warnings';
+import { useWeekEvents, usePref } from './hooks';
+import { ChevronLeft, ChevronRight } from './Icons';
+import { ItemSheet } from './ItemSheet';
+import { Ring } from './Ring';
+import { SessionGroup } from './SessionGroup';
+
+interface Props {
+  seed: Seed;
+  calendar: ProgramCalendar;
+  today: LocalDate;
+  standing: Standing;
+  lastWeek: number;
+  onOpenAscent: () => void;
+}
+
+const SECTION_TITLE: Record<SectionId, string> = {
+  overdue: 'Overdue',
+  today: 'Today',
+  upcoming: 'Coming up',
+  missed: 'Missed',
+  done: 'Done',
+};
+
+const shortName = (name: string) => name.split(' + ')[0]!;
+
+export function WeekScreen({ seed, calendar, today, standing, lastWeek, onOpenAscent }: Props) {
+  const currentWeek = Math.min(lastWeek, calendar.weekNumberOf(today) ?? 1);
+  const [weekNo, setWeekNo] = useState(currentWeek);
+  const [filter, setFilter] = useState<Filter>({ kind: 'all' });
+  const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
+  const [menu, setMenu] = useState<{ item: ItemView; session: SessionView }>();
+  const events = useWeekEvents(weekNo);
+
+  const state = foldEvents(events ?? []);
+  const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(id));
+  const view = homeView(plan, state, today, filter, shortOnTime);
+  const warnings = view.weekEnded ? [] : recoveryWarnings(plan, state, today);
+  const readOnly = view.weekEnded;
+  const ring = shortOnTime ? view.essentials : view.week;
+
+  const filters: { f: Filter; label: string }[] = [
+    { f: { kind: 'all' }, label: 'All' },
+    { f: { kind: 'today' }, label: 'Today' },
+    ...seed.sessions.map((s) => ({ f: { kind: 'session', sessionId: s.id } as Filter, label: shortName(s.name) })),
+  ];
+  const pick = (f: Filter) => {
+    setFilter(f);
+    const top = document.querySelector('.filters')?.getBoundingClientRect().top ?? 0;
+    if (top <= 0) document.querySelector('.wk-head')?.nextElementSibling?.scrollIntoView({ block: 'start' });
+  };
+  const same = (a: Filter, b: Filter) => a.kind === b.kind && (a.kind !== 'session' || (b.kind === 'session' && a.sessionId === b.sessionId));
+  const scope =
+    filter.kind === 'all' ? 'this week' : filter.kind === 'today' ? 'today' : `in ${seed.sessions.find((x) => x.id === filter.sessionId)?.name}`;
+  const restNote = seed.weekly_schedule.find((d) => d.weekday === isoWeekday(today))?.rest_note;
+  const upcoming = plan.sessions.filter((s) => s.scheduledDate > today);
+
+  return (
+    <>
+      <header className="wk-head">
+        <p className="head-date">{fullDate(today)}</p>
+        <div className="wk-row">
+          <div className="wk-nav">
+            <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => setWeekNo(weekNo - 1)}><ChevronLeft /></button>
+            <h1 className="head-title tight">Week {weekNo}</h1>
+            <button type="button" className="icon-btn" aria-label="Next week" disabled={weekNo >= lastWeek} onClick={() => setWeekNo(weekNo + 1)}><ChevronRight /></button>
+          </div>
+          <Ring ratio={ring.ratio} label={shortOnTime ? 'Essentials done' : 'Week done'} />
+        </div>
+        <p className="head-meta tnum">
+          {dateRange(plan.week.start, plan.week.end)}
+          {plan.week.isDeload && <> · <span className="deload-word">Deload</span></>}
+          {' · '}
+          <button type="button" className="link" onClick={onOpenAscent}>{standing.god.name}, level {standing.level}</button>
+        </p>
+        {!view.weekEnded && (
+          <div className="wk-time">
+            <p className="tnum">{view.minutesLeft > 0 ? `${view.minutesLeft} min left ${scope}` : `Nothing left ${scope}`}</p>
+            <button type="button" className="toggle" role="switch" aria-checked={shortOnTime} onClick={() => setShortOnTime(!shortOnTime)}>
+              Short on time<span className="switch" aria-hidden />
+            </button>
+          </div>
+        )}
+        {weekNo !== currentWeek && (
+          <button type="button" className="link back" onClick={() => setWeekNo(currentWeek)}>Back to this week</button>
+        )}
+      </header>
+
+      <nav className="filters" aria-label="Filter">
+        <div className="filters-scroll">
+          {filters.map(({ f, label }) => (
+            <button key={label} type="button" className="chip" aria-pressed={same(f, filter)} onClick={() => pick(f)}>{label}</button>
+          ))}
+        </div>
+      </nav>
+
+      {plan.week.isDeload && !view.weekEnded && (
+        <p className="banner">Deload week. Half the sets, lighter loads, sprint reps halved. Recover so next week moves forward.</p>
+      )}
+
+      {events !== undefined && (
+        <div className="sections">
+          {view.sections.map((sec) => {
+            const body = sec.sessions.map((s) => (
+              <SessionGroup
+                key={s.plan.template.id}
+                s={s}
+                today={today}
+                isDeload={plan.week.isDeload}
+                readOnly={readOnly}
+                warnings={warnings.filter((w) => w.then === s.plan.template.name)}
+                onMenu={(item, session) => setMenu({ item, session })}
+              />
+            ));
+            return sec.id === 'done' && filter.kind === 'all' && !view.weekEnded ? (
+              <details key={sec.id} className="section">
+                <summary className="section-h">{SECTION_TITLE[sec.id]} <span className="muted tnum">{sec.sessions.length}</span></summary>
+                {body}
+              </details>
+            ) : (
+              <section key={sec.id} className="section" data-id={sec.id}>
+                <h2 className="section-h">{SECTION_TITLE[sec.id]}</h2>
+                {body}
+              </section>
+            );
+          })}
+
+          {view.sections.length === 0 && filter.kind === 'today' && (
+            <div className="empty">
+              {view.week.ratio === 1 ? (
+                <p className="empty-h">Every session this week is done.</p>
+              ) : (
+                <>
+                  <p className="empty-h">Rest day.</p>
+                  {restNote && <p className="muted">{restNote}</p>}
+                  {upcoming.length > 0 && (
+                    <>
+                      <p className="empty-sub">Or get ahead</p>
+                      <ul className="empty-list">
+                        {upcoming.map((s) => (
+                          <li key={s.template.id}>
+                            <button type="button" className="chip" onClick={() => pick({ kind: 'session', sessionId: s.template.id })}>{s.template.name}</button>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <ItemSheet
+        view={menu?.item}
+        sessionPending={menu ? menu.session.items.concat(menu.session.collapsed).filter((v) => ['due', 'upcoming', 'overdue'].includes(v.timing.kind)) : []}
+        today={today}
+        onClose={() => setMenu(undefined)}
+      />
+    </>
+  );
+}

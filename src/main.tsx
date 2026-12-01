@@ -4,7 +4,10 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/cinzel';
 import './styles/tokens.css';
 import './styles/base.css';
+import { registerSW } from 'virtual:pwa-register';
 import { App } from './ui/App';
+
+registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,0 +1,108 @@
+import { useState } from 'react';
+import type { LocalDate } from '../date/civil';
+import { dayOfMonth, shortWeekday } from '../date/format';
+import type { Location } from '../seed/schema';
+import type { RecoveryWarning } from '../week/warnings';
+import type { ItemView, SessionView } from '../week/views';
+import { setLocation } from './actions';
+import { ItemRow, type GroupPos } from './ItemRow';
+
+interface Props {
+  s: SessionView;
+  today: LocalDate;
+  isDeload: boolean;
+  readOnly: boolean;
+  warnings: RecoveryWarning[];
+  onMenu: (v: ItemView, session: SessionView) => void;
+}
+
+/** Superset halves (1A, 1B) share a bracket. */
+function groupPositions(items: ItemView[]): GroupPos[] {
+  return items.map((v, i) => {
+    const g = v.plan.template.group;
+    const prev = items[i - 1]?.plan.template.group === g;
+    const next = items[i + 1]?.plan.template.group === g;
+    return prev && next ? 'middle' : next ? 'first' : prev ? 'last' : 'solo';
+  });
+}
+
+const LOCATIONS: { id: Location; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'office', label: 'Office' },
+];
+
+export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu }: Props) {
+  const [showCollapsed, setShowCollapsed] = useState(false);
+  const { plan } = s;
+  const items = showCollapsed ? [...s.items, ...s.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : s.items;
+  const pos = groupPositions(items);
+  const hasVariants = plan.items.some((i) => i.template.variants);
+  const isToday = plan.scheduledDate === today;
+  const headId = `s-${plan.template.id}`;
+
+  return (
+    <section className="group" aria-labelledby={headId} data-section={s.section}>
+      <header className="group-head">
+        <div className="group-title">
+          <h3 id={headId} className="group-name">{plan.template.name}</h3>
+          <p className="group-meta tnum">
+            {s.daysLate > 0 ? (
+              <span className="ember">{s.daysLate} {s.daysLate === 1 ? 'day' : 'days'} late</span>
+            ) : (
+              <span className={isToday ? 'today' : undefined}>{isToday ? 'Today' : `${shortWeekday(plan.scheduledDate)} ${dayOfMonth(plan.scheduledDate)}`}</span>
+            )}
+            <span> · {plan.template.subtitle}</span>
+          </p>
+        </div>
+        <p className="group-count tnum" aria-label={`${s.doneCount} of ${s.countable} done`}>
+          <span className="group-frac"><b>{s.doneCount}</b>/{s.countable}</span>
+          {s.minutesLeft > 0 && <small>{s.minutesLeft} min</small>}
+        </p>
+      </header>
+
+      {hasVariants && !readOnly && (
+        <div className="seg" role="radiogroup" aria-label={`${plan.template.name} location`}>
+          {LOCATIONS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="radio"
+              aria-checked={plan.location === l.id}
+              className="seg-btn"
+              onClick={() => plan.location !== l.id && void setLocation(plan.items[0]!.week, plan.template.id, l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {warnings.map((w) => (
+        <p key={w.first + w.then} className="warn" role="note">
+          {w.then} lands {w.hours} hours after {w.first}. Leave at least {w.minHours} hours for your hamstrings and back, or swap in hill sprints.
+        </p>
+      ))}
+
+      <ul className="items">
+        {items.map((v, i) => (
+          <ItemRow
+            key={v.plan.key}
+            view={v}
+            location={plan.location}
+            isDeload={isDeload}
+            today={today}
+            readOnly={readOnly}
+            groupPos={pos[i]!}
+            onMenu={(iv) => onMenu(iv, s)}
+          />
+        ))}
+      </ul>
+
+      {s.collapsed.length > 0 && (
+        <button type="button" className="more-items" aria-expanded={showCollapsed} onClick={() => setShowCollapsed(!showCollapsed)}>
+          {showCollapsed ? 'Hide' : 'Show'} {s.collapsed.length} more if time allows
+        </button>
+      )}
+    </section>
+  );
+}

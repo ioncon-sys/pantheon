@@ -43,7 +43,7 @@ export function YearMap({ weeks, currentWeek, deload, reviewDate }: Props) {
   return (
     <section className="block" aria-labelledby="year-h">
       <div className="block-head">
-        <h2 id="year-h" className="block-h">The year</h2>
+        <h2 id="year-h" className="block-h">Weeks by month</h2>
         <p className="block-note tnum">{weeks.length} weeks, {deloads} deloads</p>
       </div>
 
