@@ -1,0 +1,1288 @@
+{
+  "_readme": "Seed data for the Fit List app. This is the single source of truth for the program content. Do not change exercises, sets, reps or order without asking Casey. Items marked 'tbc' are open questions listed in SPEC.md section 14.",
+  "program": {
+    "name": "Fit List Year 1",
+    "version": 1,
+    "start_date": "2026-12-01",
+    "review_date": "2027-12-01",
+    "timezone": "America/Vancouver",
+    "week_starts_on": "monday",
+    "default_units": "lb",
+    "bodyweight_lb": 165,
+    "body_fat_pct_start": 24,
+    "goal": "Classical aesthetic physique: V-taper (lateral delts, lats, upper chest), arms, visible abs through fat loss. Manage lower back pain, improve anterior pelvic tilt.",
+    "session_length_target_min": 60,
+    "deload": {
+      "every_n_weeks": 6,
+      "set_multiplier": 0.5,
+      "load_multiplier": 0.9,
+      "note": "Weeks 6, 12, 18 ... are deload weeks. Round sets up. Sprint volume also halves."
+    },
+    "week_1_overrides": [
+      {
+        "session_id": "upper_a",
+        "scheduled_date": "2026-12-04",
+        "reason": "Program starts on a Tuesday, so Monday's Upper A is moved to Friday of week 1."
+      }
+    ],
+    "first_week_end_date": "2026-12-06",
+    "streak": {
+      "rule": "all_items_done_or_excused",
+      "threshold_pct": 100,
+      "excused_reasons": [
+        "sick",
+        "injury_or_pain"
+      ],
+      "counts_against": [
+        "skipped",
+        "missed"
+      ]
+    },
+    "notifications": {
+      "daily_nudge": true,
+      "default_time": "06:30",
+      "friday_check": true,
+      "timezone": "America/Vancouver",
+      "weigh_in_prompt": {
+        "day": "sunday",
+        "time": "08:00",
+        "in_app_card": true,
+        "notification": true
+      }
+    },
+    "sign_in": "google",
+    "variants_note": "Every lifting session can be done at home or at the office. Each item has a variants.home and variants.office entry. Progression state, PRs and loads are tracked per exercise variant (an exercise done on the Smith machine is tracked separately from the same exercise done with dumbbells). Do not guess a starting load for a new variant.",
+    "celebrations": {
+      "level_up": {
+        "effect": "lightning",
+        "color": "gold_white",
+        "duration_ms": 1200,
+        "skippable": true
+      },
+      "rank_up": {
+        "effect": "lightning",
+        "color": "gold_white",
+        "scale": "larger",
+        "duration_ms": 2000,
+        "skippable": true
+      },
+      "god_rank": {
+        "rank": "God",
+        "level": 35,
+        "effect": "lightning",
+        "color": "electric_blue",
+        "scale": "largest and brightest",
+        "duration_ms": 3000,
+        "skippable": true,
+        "applies_to": "the moment of reaching God and every later level-up at God rank"
+      },
+      "accessibility": "Respect prefers-reduced-motion. Never flash more than 3 times per second. Provide a setting to turn flashing off."
+    },
+    "rest_timer_default": true,
+    "haptics_default": true
+  },
+  "progression": {
+    "default_rule": "double_progression",
+    "description": "Each exercise has a rep range. Work every set inside the range at the target reps-in-reserve (RIR). When ALL sets reach the top of the range with RIR at or above target on the last set, increase load next session by the increment and drop back to the bottom of the range.",
+    "hold_rule": "If the lifter misses the bottom of the rep range on two sessions in a row, hold the load. If it happens a third time, suggest reducing load by 5 to 10 percent.",
+    "stall_flag_weeks": 3,
+    "equipment_profiles": {
+      "home": {
+        "dumbbells_lb_per_hand": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "dumbbell_note": "Fixed pairs. Jumps are 10 lb per hand. The heaviest pair is 50 lb.",
+        "micro_plates_lb": [],
+        "micro_plates_note": "Optional. If Casey adds magnetic micro-plates (for example 2.5 lb pairs), list them here and the engine will use them for smaller jumps.",
+        "other": [
+          "flat bench",
+          "Roman chair",
+          "pull-up bar",
+          "stair",
+          "towel or sliders",
+          "bands"
+        ]
+      },
+      "office": {
+        "smith_machine": {
+          "plate_increment_lb_total": 5,
+          "note": "Plates down to 2.5 lb per side. Confirm the empty bar weight in Settings.",
+          "empty_bar_lb": 30
+        },
+        "cables_and_machines": {
+          "stack_increment_lb": "small, confirm exact step in Settings"
+        },
+        "dumbbells_lb_per_hand": {
+          "max": 65,
+          "step_lb": "tbc (assume 5 lb steps from 5 to 65 until confirmed)"
+        },
+        "note": "Office gym supports small load jumps on plates and pin-loaded machines."
+      }
+    },
+    "discrete_load_rules": {
+      "description": "Loads at home come from a short list of fixed values, so the next load is often a big jump. Never jump to the next available load unless the lifter is ready for it.",
+      "jump_readiness": "Estimate reps at the next load from the estimated 1RM (Epley). Only recommend the jump when the predicted reps at the next load are at least reps_min minus 2. Otherwise keep the current load and use the ladder.",
+      "after_jump": "After a jump, expect reps to fall to or below the bottom of the range. Treat that as normal, not as a miss, for the first two sessions.",
+      "ladder": [
+        {
+          "step": 1,
+          "name": "Add reps",
+          "detail": "Work up to reps_max on every set."
+        },
+        {
+          "step": 2,
+          "name": "Extended range",
+          "detail": "Allow up to 5 reps above reps_max (3 for sets already above 15 reps) at the same load."
+        },
+        {
+          "step": 3,
+          "name": "Slow the lowering",
+          "detail": "3-second lowering phase, reps reset to the middle of the range."
+        },
+        {
+          "step": 4,
+          "name": "Add a pause",
+          "detail": "1-second pause at the stretched position, reps reset to the middle of the range."
+        },
+        {
+          "step": 5,
+          "name": "Harder variation",
+          "detail": "Use the exercise's harder_variation if one is listed (for example single-leg)."
+        },
+        {
+          "step": 6,
+          "name": "Jump to next load",
+          "detail": "Only when jump_readiness is satisfied, or the lifter confirms."
+        }
+      ],
+      "ceiling": "When the heaviest available load is reached and the ladder is exhausted, flag 'equipment ceiling'. Suggest: a harder variation, a heavier location (office), or adding equipment. Never silently stop progressing.",
+      "equipment_suggestion": "Optional, not required: magnetic micro-plates or an adjustable dumbbell set would remove most of these jumps at home."
+    },
+    "increments_lb": {
+      "barbell_or_smith": 5,
+      "machine_or_cable": 5,
+      "bodyweight_added_load": 2.5,
+      "note": "Dumbbell jumps are not listed here. Dumbbell loads come from equipment_profiles. These increments apply only where plates or stacks allow them."
+    },
+    "default_rir": {
+      "week_1_2": 3,
+      "week_3_plus_compound": 2,
+      "week_3_plus_isolation": 1,
+      "last_set_isolation": 0
+    },
+    "bodyweight_progression": "For pull-ups and push-ups, progress reps first, then add load (belt, backpack), then reduce band assistance.",
+    "time_progression": "For dead hangs, progress seconds up to 60, then add load. For carries, progress load first, then distance."
+  },
+  "priority_tiers": {
+    "1": "Essential. Do these first if short on time.",
+    "2": "Important. Do these if you have time.",
+    "3": "Optional. Nice to have, first to skip."
+  },
+  "weekly_schedule": [
+    {
+      "weekday": 1,
+      "name": "Monday",
+      "session_id": "upper_a"
+    },
+    {
+      "weekday": 2,
+      "name": "Tuesday",
+      "session_id": "lower_b"
+    },
+    {
+      "weekday": 3,
+      "name": "Wednesday",
+      "session_id": "upper_b"
+    },
+    {
+      "weekday": 4,
+      "name": "Thursday",
+      "session_id": "lower_a"
+    },
+    {
+      "weekday": 5,
+      "name": "Friday",
+      "session_id": null,
+      "rest_note": "Full rest. 20 to 30 minute walk."
+    },
+    {
+      "weekday": 6,
+      "name": "Saturday",
+      "session_id": "sprints_core"
+    },
+    {
+      "weekday": 7,
+      "name": "Sunday",
+      "session_id": null,
+      "rest_note": "Full rest."
+    }
+  ],
+  "schedule_rules": [
+    "Wednesday and Thursday are office days. Upper B and Lower A use office equipment (Smith machine, cable and leg machines).",
+    "Keep at least 72 hours between Lower B and the next sprint session.",
+    "Keep about 48 hours between the two upper sessions and between the two lower sessions.",
+    "Sessions may be done on a different day than scheduled, as long as they are completed within the same Monday to Sunday week."
+  ],
+  "warmup_default": {
+    "ramp_sets": "Before the first lift of each session do 3 ramp sets at about 50 percent, 75 percent and 85 to 90 percent of working weight. Later lifts need 0 to 1 ramp set.",
+    "applies_to": "Add as a non-scored reminder at the top of each lifting session."
+  },
+  "sessions": [
+    {
+      "id": "upper_a",
+      "name": "Upper A",
+      "subtitle": "Chest priority",
+      "scheduled_weekday": 1,
+      "location": "home",
+      "est_minutes": 60,
+      "items": [
+        {
+          "id": "ua_1a",
+          "order": 1,
+          "group": "1",
+          "label": "1A",
+          "exercise": "Flat DB bench press",
+          "equipment": "dumbbells, flat bench",
+          "sets": 4,
+          "reps_min": 6,
+          "reps_max": 10,
+          "rest_sec": 90,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "chest",
+            "triceps",
+            "front delts"
+          ],
+          "cue": "Deep stretch at the bottom. 4th set can be done alone.",
+          "progression": "double_progression",
+          "ramp_sets": 3,
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "Flat DB bench press",
+            "office": "Flat DB bench press (DBs up to 65 lb) or Smith bench press"
+          }
+        },
+        {
+          "id": "ua_1b",
+          "order": 2,
+          "group": "1",
+          "label": "1B",
+          "exercise": "Pull-up",
+          "equipment": "pull-up bar",
+          "sets": 3,
+          "reps_min": 6,
+          "reps_max": 10,
+          "rest_sec": 120,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "lats",
+            "biceps"
+          ],
+          "cue": "Band-assisted if needed.",
+          "progression": "bodyweight",
+          "variants": {
+            "home": "Pull-up (band-assisted if needed)",
+            "office": "Lat pulldown or pull-up"
+          }
+        },
+        {
+          "id": "ua_2a",
+          "order": 3,
+          "group": "2",
+          "label": "2A",
+          "exercise": "Incline DB press (about 30 degrees)",
+          "equipment": "dumbbells, adjustable bench",
+          "sets": 3,
+          "reps_min": 8,
+          "reps_max": 10,
+          "rest_sec": 90,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "upper chest",
+            "front delts",
+            "triceps"
+          ],
+          "cue": "No adjustable bench yet: do feet-elevated push-ups to near failure instead.",
+          "fallback": "Feet-elevated push-up, 3 sets near failure",
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "Incline DB press on an adjustable bench. No adjustable bench yet: feet-elevated push-up near failure",
+            "office": "Smith incline press (about 30 degrees)"
+          }
+        },
+        {
+          "id": "ua_2b",
+          "order": 4,
+          "group": "2",
+          "label": "2B",
+          "exercise": "One-arm DB row",
+          "equipment": "dumbbell, bench",
+          "sets": 3,
+          "reps_min": 8,
+          "reps_max": 12,
+          "rest_sec": 120,
+          "rir": "1-3",
+          "priority": 2,
+          "per_side": true,
+          "muscles": [
+            "lats",
+            "upper back"
+          ],
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "One-arm DB row",
+            "office": "One-arm DB row or single-arm cable row"
+          }
+        },
+        {
+          "id": "ua_3",
+          "order": 5,
+          "group": "3",
+          "label": "3",
+          "exercise": "DB fly",
+          "equipment": "dumbbells, bench",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 15,
+          "rest_sec": 90,
+          "rir": "1-2",
+          "priority": 2,
+          "muscles": [
+            "chest"
+          ],
+          "cue": "Controlled deep stretch.",
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "DB fly",
+            "office": "Cable fly or pec-deck"
+          }
+        },
+        {
+          "id": "ua_4",
+          "order": 6,
+          "group": "4",
+          "label": "4",
+          "exercise": "DB lateral raise",
+          "equipment": "dumbbells",
+          "sets": 4,
+          "reps_min": 12,
+          "reps_max": 20,
+          "rest_sec": 75,
+          "rir": "0-2",
+          "priority": 1,
+          "muscles": [
+            "lateral delts"
+          ],
+          "progression": "double_progression",
+          "harder_variation": "Cable lateral raise at the office (Upper B day)",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "DB lateral raise (use the progression ladder, jumps are 10 lb)",
+            "office": "Cable lateral raise (finer loads)"
+          }
+        },
+        {
+          "id": "ua_5a",
+          "order": 7,
+          "group": "5",
+          "label": "5A",
+          "exercise": "Seated overhead DB triceps extension",
+          "equipment": "dumbbell",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 15,
+          "rest_sec": 60,
+          "rir": "0-2",
+          "priority": 2,
+          "muscles": [
+            "triceps long head"
+          ],
+          "cue": "Sit with your back against a wall or bench back.",
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "Seated overhead DB triceps extension, back against a wall",
+            "office": "Cable overhead triceps extension"
+          }
+        },
+        {
+          "id": "ua_5b",
+          "order": 8,
+          "group": "5",
+          "label": "5B",
+          "exercise": "DB curl, arm slightly behind torso",
+          "equipment": "dumbbells",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rest_sec": 90,
+          "rir": "0-2",
+          "priority": 2,
+          "muscles": [
+            "biceps"
+          ],
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "DB curl, arm slightly behind torso",
+            "office": "DB curl, arm slightly behind torso, or cable curl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lower_b",
+      "name": "Lower B",
+      "subtitle": "Posterior chain and back health",
+      "scheduled_weekday": 2,
+      "location": "home",
+      "est_minutes": 55,
+      "items": [
+        {
+          "id": "lb_1",
+          "order": 1,
+          "group": "1",
+          "label": "1",
+          "exercise": "DB Romanian deadlift",
+          "equipment": "dumbbells",
+          "sets": 3,
+          "reps_min": 6,
+          "reps_max": 10,
+          "rest_sec": 150,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "hamstrings",
+            "glutes",
+            "lower back"
+          ],
+          "cue": "Stop before your lower back rounds.",
+          "progression": "double_progression",
+          "ramp_sets": 3,
+          "harder_variation": "Single-leg DB RDL",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "DB Romanian deadlift (up to 50 lb per hand)",
+            "office": "Smith or DB Romanian deadlift (DBs up to 65 lb)"
+          }
+        },
+        {
+          "id": "lb_2a",
+          "order": 2,
+          "group": "2",
+          "label": "2A",
+          "exercise": "Prone DB leg curl on bench",
+          "equipment": "dumbbell, flat bench",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rest_sec": 60,
+          "rir": "1-2",
+          "priority": 1,
+          "muscles": [
+            "hamstrings"
+          ],
+          "cue": "3-second lowering. Start light, about 10 to 15 lb. Alternative: eccentric slider curl, 3 sets of 6 to 8 per leg.",
+          "fallback": "Eccentric slider curl, 3 x 6-8 per leg",
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "Prone DB leg curl on bench, or eccentric slider curl",
+            "office": "Seated or lying leg curl machine"
+          }
+        },
+        {
+          "id": "lb_2b",
+          "order": 3,
+          "group": "2",
+          "label": "2B",
+          "exercise": "Single-leg standing calf raise off a stair",
+          "equipment": "stair, dumbbell",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 15,
+          "rest_sec": 90,
+          "rir": "0-2",
+          "priority": 2,
+          "per_side": true,
+          "muscles": [
+            "calves"
+          ],
+          "cue": "Pause at the bottom for a deep stretch.",
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "Single-leg calf raise off a stair, DB in hand",
+            "office": "Standing calf raise on the Smith or a calf machine"
+          }
+        },
+        {
+          "id": "lb_3",
+          "order": 4,
+          "group": "3",
+          "label": "3",
+          "exercise": "Hip thrust",
+          "equipment": "flat bench, dumbbell",
+          "sets": 3,
+          "reps_min": 8,
+          "reps_max": 12,
+          "rest_sec": 120,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "glutes"
+          ],
+          "cue": "Full range. Ribs down at the top.",
+          "progression": "double_progression",
+          "harder_variation": "Single-leg hip thrust",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "Hip thrust, shoulders on bench, DB on hips",
+            "office": "Smith hip thrust"
+          }
+        },
+        {
+          "id": "lb_4",
+          "order": 5,
+          "group": "4",
+          "label": "4",
+          "exercise": "Roman chair 45-degree hip extension",
+          "equipment": "Roman chair",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 15,
+          "rest_sec": 90,
+          "rir": "2-3",
+          "priority": 2,
+          "muscles": [
+            "lower back",
+            "glutes",
+            "hamstrings"
+          ],
+          "cue": "Lightest set of the day. Neutral spine, no arching at the top. Hold a DB once it gets easy.",
+          "progression": "double_progression",
+          "variants": {
+            "home": "Roman chair 45-degree hip extension",
+            "office": "45-degree back extension bench if available, otherwise cable pull-through (tbc)"
+          }
+        },
+        {
+          "id": "lb_5",
+          "order": 6,
+          "group": "5",
+          "label": "5",
+          "exercise": "Weighted crunch",
+          "equipment": "dumbbell",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 15,
+          "rest_sec": 90,
+          "rir": "1-2",
+          "priority": 3,
+          "muscles": [
+            "abs"
+          ],
+          "cue": "Stop when you can no longer keep your pelvis tucked.",
+          "progression": "double_progression",
+          "home_ceiling_lb_per_hand": 50,
+          "variants": {
+            "home": "Weighted crunch, DB on chest",
+            "office": "Cable crunch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "upper_b",
+      "name": "Upper B",
+      "subtitle": "Shoulders and arms",
+      "scheduled_weekday": 3,
+      "location": "office",
+      "est_minutes": 60,
+      "items": [
+        {
+          "id": "ub_1a",
+          "order": 1,
+          "group": "1",
+          "label": "1A",
+          "exercise": "Smith incline press (about 30 degrees)",
+          "equipment": "Smith machine, adjustable bench",
+          "sets": 3,
+          "reps_min": 6,
+          "reps_max": 10,
+          "rest_sec": 90,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "upper chest",
+            "front delts",
+            "triceps"
+          ],
+          "progression": "double_progression",
+          "ramp_sets": 3,
+          "variants": {
+            "home": "Incline DB press on an adjustable bench. If none: seated DB overhead press, back against a wall",
+            "office": "Smith incline press (about 30 degrees)"
+          }
+        },
+        {
+          "id": "ub_1b",
+          "order": 2,
+          "group": "1",
+          "label": "1B",
+          "exercise": "Pull-up or lat pulldown",
+          "equipment": "pull-up bar or pulldown machine",
+          "sets": 3,
+          "reps_min": 8,
+          "reps_max": 12,
+          "rest_sec": 120,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "lats",
+            "biceps"
+          ],
+          "progression": "double_progression",
+          "variants": {
+            "home": "Pull-up",
+            "office": "Lat pulldown or pull-up"
+          }
+        },
+        {
+          "id": "ub_2a",
+          "order": 3,
+          "group": "2",
+          "label": "2A",
+          "exercise": "Chest-supported row",
+          "equipment": "row machine or Smith setup",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rest_sec": 60,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "upper back",
+            "lats",
+            "rear delts"
+          ],
+          "progression": "double_progression",
+          "variants": {
+            "home": "Face-down DB row on the flat bench raised on blocks, or across the Roman chair pad",
+            "office": "Chest-supported row machine or Smith setup"
+          }
+        },
+        {
+          "id": "ub_2b",
+          "order": 4,
+          "group": "2",
+          "label": "2B",
+          "exercise": "Lateral raise (DB or cable)",
+          "equipment": "dumbbells or cable",
+          "sets": 4,
+          "reps_min": 15,
+          "reps_max": 20,
+          "rest_sec": 90,
+          "rir": "0-2",
+          "priority": 1,
+          "muscles": [
+            "lateral delts"
+          ],
+          "cue": "Do the 4th set alone.",
+          "progression": "double_progression",
+          "variants": {
+            "home": "DB lateral raise (use the progression ladder)",
+            "office": "Cable lateral raise"
+          }
+        },
+        {
+          "id": "ub_3a",
+          "order": 5,
+          "group": "3",
+          "label": "3A",
+          "exercise": "Feet-elevated push-up",
+          "equipment": "bench",
+          "sets": 3,
+          "reps_min": 8,
+          "reps_max": 15,
+          "rest_sec": 60,
+          "rir": "0-1",
+          "priority": 2,
+          "muscles": [
+            "chest",
+            "triceps"
+          ],
+          "cue": "Near failure.",
+          "progression": "bodyweight",
+          "variants": {
+            "home": "Feet-elevated push-up",
+            "office": "Feet-elevated push-up"
+          }
+        },
+        {
+          "id": "ub_3b",
+          "order": 6,
+          "group": "3",
+          "label": "3B",
+          "exercise": "Chest-supported reverse fly",
+          "equipment": "rear-delt machine or pec-deck",
+          "sets": 3,
+          "reps_min": 12,
+          "reps_max": 20,
+          "rest_sec": 90,
+          "rir": "0-2",
+          "priority": 2,
+          "muscles": [
+            "rear delts"
+          ],
+          "fallback": "Face-down reverse fly on a flat bench with DBs",
+          "progression": "double_progression",
+          "variants": {
+            "home": "Face-down DB reverse fly on the flat bench",
+            "office": "Rear-delt machine or pec-deck"
+          }
+        },
+        {
+          "id": "ub_4a",
+          "order": 7,
+          "group": "4",
+          "label": "4A",
+          "exercise": "Skull crusher",
+          "equipment": "dumbbells or EZ bar, flat bench",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rest_sec": 60,
+          "rir": "0-2",
+          "priority": 2,
+          "muscles": [
+            "triceps"
+          ],
+          "cue": "Let the weight travel slightly behind the head.",
+          "progression": "double_progression",
+          "variants": {
+            "home": "DB skull crusher on the flat bench",
+            "office": "Skull crusher (DB or EZ bar) or cable overhead extension"
+          }
+        },
+        {
+          "id": "ub_4b",
+          "order": 8,
+          "group": "4",
+          "label": "4B",
+          "exercise": "Preacher-style curl",
+          "equipment": "preacher bench or cable",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rest_sec": 90,
+          "rir": "0-2",
+          "priority": 2,
+          "muscles": [
+            "biceps (lower)"
+          ],
+          "progression": "double_progression",
+          "variants": {
+            "home": "Kneeling curl with the upper arm draped over the end of the bench",
+            "office": "Preacher bench or cable curl"
+          }
+        },
+        {
+          "id": "ub_5a",
+          "order": 9,
+          "group": "5",
+          "label": "5A",
+          "exercise": "Reverse curl",
+          "equipment": "barbell or dumbbells",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rest_sec": 45,
+          "rir": "0-2",
+          "priority": 3,
+          "muscles": [
+            "forearms",
+            "brachioradialis"
+          ],
+          "progression": "double_progression",
+          "variants": {
+            "home": "Reverse curl with dumbbells",
+            "office": "Reverse curl with barbell or dumbbells"
+          }
+        },
+        {
+          "id": "ub_5b",
+          "order": 10,
+          "group": "5",
+          "label": "5B",
+          "exercise": "Wrist curl",
+          "equipment": "dumbbell or barbell",
+          "sets": 2,
+          "reps_min": 15,
+          "reps_max": 20,
+          "rest_sec": 60,
+          "rir": "0-2",
+          "priority": 3,
+          "muscles": [
+            "forearms"
+          ],
+          "progression": "double_progression",
+          "variants": {
+            "home": "DB wrist curl",
+            "office": "DB or barbell wrist curl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lower_a",
+      "name": "Lower A",
+      "subtitle": "Quad focus",
+      "scheduled_weekday": 4,
+      "location": "office",
+      "est_minutes": 65,
+      "items": [
+        {
+          "id": "la_1",
+          "order": 1,
+          "group": "1",
+          "label": "1",
+          "exercise": "Smith squat",
+          "equipment": "Smith machine",
+          "sets": 3,
+          "reps_min": 6,
+          "reps_max": 8,
+          "rest_sec": 150,
+          "rir": "1-3",
+          "priority": 1,
+          "muscles": [
+            "quads",
+            "glutes",
+            "adductors"
+          ],
+          "cue": "Feet slightly forward, deepest pain-free depth. Reduce load or depth if your back flares.",
+          "progression": "double_progression",
+          "ramp_sets": 3,
+          "variants": {
+            "home": "DB goblet squat, 3 x 8-12, heels on a plate or step if wanted",
+            "office": "Smith squat, feet slightly forward, deepest pain-free depth"
+          }
+        },
+        {
+          "id": "la_2",
+          "order": 2,
+          "group": "2",
+          "label": "2",
+          "exercise": "DB Bulgarian split squat",
+          "equipment": "dumbbells, bench",
+          "sets": 3,
+          "reps_min": 8,
+          "reps_max": 10,
+          "rest_sec": 120,
+          "rir": "1-3",
+          "priority": 2,
+          "per_side": true,
+          "muscles": [
+            "quads",
+            "glutes"
+          ],
+          "cue": "First to cut if short on time.",
+          "progression": "double_progression",
+          "variants": {
+            "home": "DB Bulgarian split squat (up to 50 lb per hand)",
+            "office": "DB Bulgarian split squat (DBs up to 65 lb)"
+          }
+        },
+        {
+          "id": "la_3a",
+          "order": 3,
+          "group": "3",
+          "label": "3A",
+          "exercise": "Leg extension (lean back)",
+          "equipment": "leg extension machine",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 15,
+          "rest_sec": 45,
+          "rir": "0-2",
+          "priority": 1,
+          "muscles": [
+            "quads",
+            "rectus femoris"
+          ],
+          "cue": "Recline the seat or lean back.",
+          "progression": "double_progression",
+          "variants": {
+            "home": "No true substitute. Add a 4th set of split squats with a short stride and upright torso",
+            "office": "Leg extension machine, leaning back"
+          }
+        },
+        {
+          "id": "la_3b",
+          "order": 4,
+          "group": "3",
+          "label": "3B",
+          "exercise": "Seated leg curl (torso leaned forward)",
+          "equipment": "seated leg curl machine",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rest_sec": 90,
+          "rir": "0-2",
+          "priority": 1,
+          "muscles": [
+            "hamstrings"
+          ],
+          "progression": "double_progression",
+          "variants": {
+            "home": "Prone DB leg curl or eccentric slider curl",
+            "office": "Seated leg curl machine, torso leaned forward"
+          }
+        },
+        {
+          "id": "la_4",
+          "order": 5,
+          "group": "4",
+          "label": "4",
+          "exercise": "Standing calf raise",
+          "equipment": "Smith or calf machine, step",
+          "sets": 4,
+          "reps_min": 8,
+          "reps_max": 12,
+          "rest_sec": 90,
+          "rir": "0-2",
+          "priority": 1,
+          "muscles": [
+            "calves"
+          ],
+          "cue": "1 to 2 second pause at the bottom. After failure add extra partial reps in the stretched position.",
+          "progression": "double_progression",
+          "variants": {
+            "home": "Single-leg DB calf raise on a stair",
+            "office": "Smith or machine standing calf raise"
+          }
+        },
+        {
+          "id": "la_5",
+          "order": 6,
+          "group": "5",
+          "label": "5",
+          "exercise": "Hanging leg raise",
+          "equipment": "pull-up bar",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 15,
+          "rest_sec": 90,
+          "rir": "1-2",
+          "priority": 2,
+          "muscles": [
+            "abs"
+          ],
+          "progression": "bodyweight",
+          "variants": {
+            "home": "Hanging leg raise on the pull-up bar",
+            "office": "Hanging leg raise (captain chair or bar)"
+          }
+        },
+        {
+          "id": "la_6",
+          "order": 7,
+          "group": "6",
+          "label": "6",
+          "exercise": "Ab wheel rollout (from knees)",
+          "equipment": "ab wheel",
+          "sets": 3,
+          "reps_min": 6,
+          "reps_max": 10,
+          "rest_sec": 90,
+          "rir": "1-2",
+          "priority": 2,
+          "muscles": [
+            "abs",
+            "core"
+          ],
+          "cue": "Stop before your lower back sags.",
+          "progression": "bodyweight",
+          "variants": {
+            "home": "Ab wheel rollout from knees",
+            "office": "Ab wheel rollout from knees"
+          }
+        },
+        {
+          "id": "la_7",
+          "order": 8,
+          "group": "7",
+          "label": "7",
+          "exercise": "Pallof press",
+          "equipment": "cable",
+          "sets": 3,
+          "reps_min": 10,
+          "reps_max": 10,
+          "rest_sec": 60,
+          "rir": "2-3",
+          "priority": 3,
+          "per_side": true,
+          "muscles": [
+            "core (anti-rotation)"
+          ],
+          "cue": "Optional. Drop this first if the session runs past 70 minutes.",
+          "progression": "double_progression",
+          "variants": {
+            "home": "Pallof press with a band",
+            "office": "Pallof press with a cable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sprints_core",
+      "name": "Sprints + Core",
+      "subtitle": "Speed, grip, trunk",
+      "scheduled_weekday": 6,
+      "location": "home",
+      "est_minutes": 45,
+      "items": [
+        {
+          "id": "sc_0",
+          "order": 1,
+          "group": "0",
+          "label": "Warm-up",
+          "exercise": "Sprint warm-up",
+          "type": "checklist_block",
+          "sets": 1,
+          "priority": 1,
+          "cue": "Morning mobility routine, 3 to 5 min easy jog, leg swings, 2 to 3 min drills (A-skips, high knees, walking lunges), then 4 to 6 build-up runs reaching 90 to 95 percent speed.",
+          "substitutable": true,
+          "substitutions": [
+            "skiing (downhill)",
+            "skiing (cross-country)",
+            "cycling intervals",
+            "rowing intervals",
+            "hill sprints",
+            "swimming",
+            "other"
+          ],
+          "substitution_log": [
+            "minutes",
+            "effort_1_to_10",
+            "notes"
+          ]
+        },
+        {
+          "id": "sc_1",
+          "order": 2,
+          "group": "1",
+          "label": "1",
+          "exercise": "Sprints",
+          "type": "sprint",
+          "equipment": "track, field or flat road",
+          "priority": 1,
+          "muscles": [
+            "hamstrings",
+            "glutes",
+            "calves"
+          ],
+          "progression": "sprint_blocks",
+          "blocks": [
+            {
+              "weeks": "1-2",
+              "reps": 6,
+              "distance_m": 40,
+              "effort_pct": "80-85",
+              "rest_sec_range": [
+                90,
+                120
+              ]
+            },
+            {
+              "weeks": "3-4",
+              "reps": "6-8",
+              "distance_m": 60,
+              "effort_pct": "about 90",
+              "rest_sec_range": [
+                120,
+                180
+              ]
+            },
+            {
+              "weeks": "5+",
+              "reps": "6-8",
+              "distance_m": "60-80",
+              "effort_pct": "near max",
+              "rest_sec_range": [
+                180,
+                240
+              ]
+            }
+          ],
+          "cue": "Stop when your speed drops. If your back flares, do 8 to 10 second hill sprints or skip. If hamstrings are still sore, go submax this week.",
+          "deload_note": "Halve reps on deload weeks.",
+          "substitutable": true,
+          "substitutions": [
+            "skiing (downhill)",
+            "skiing (cross-country)",
+            "cycling intervals",
+            "rowing intervals",
+            "hill sprints",
+            "swimming",
+            "other"
+          ],
+          "substitution_log": [
+            "minutes",
+            "effort_1_to_10",
+            "notes"
+          ]
+        },
+        {
+          "id": "sc_2",
+          "order": 3,
+          "group": "2",
+          "label": "2",
+          "exercise": "Pull-up",
+          "equipment": "pull-up bar",
+          "sets": 3,
+          "reps_min": 5,
+          "reps_max": 8,
+          "rest_sec": 90,
+          "rir": "2-3",
+          "priority": 2,
+          "muscles": [
+            "lats",
+            "biceps"
+          ],
+          "cue": "Do pull-ups before dead hangs so a tired grip does not cost you reps.",
+          "progression": "bodyweight"
+        },
+        {
+          "id": "sc_3",
+          "order": 4,
+          "group": "3",
+          "label": "3",
+          "exercise": "Dead hang",
+          "type": "timed",
+          "equipment": "pull-up bar",
+          "sets": 3,
+          "seconds_min": 30,
+          "seconds_max": 45,
+          "rest_sec": 60,
+          "priority": 2,
+          "muscles": [
+            "grip",
+            "forearms",
+            "shoulders"
+          ],
+          "progression": "time_progression"
+        },
+        {
+          "id": "sc_4",
+          "order": 5,
+          "group": "4",
+          "label": "4",
+          "exercise": "Suitcase carry",
+          "type": "distance",
+          "equipment": "dumbbell or kettlebell",
+          "sets": 3,
+          "distance_m": 30,
+          "per_side": true,
+          "rest_sec": 60,
+          "priority": 3,
+          "muscles": [
+            "core (anti-lateral flexion)",
+            "grip"
+          ],
+          "progression": "time_progression",
+          "home_ceiling_lb_per_hand": 50
+        },
+        {
+          "id": "sc_5",
+          "order": 6,
+          "group": "5",
+          "label": "5",
+          "exercise": "Dead bug",
+          "equipment": "none",
+          "sets": 3,
+          "reps_min": 8,
+          "reps_max": 8,
+          "per_side": true,
+          "rest_sec": 45,
+          "priority": 3,
+          "muscles": [
+            "core"
+          ],
+          "progression": "bodyweight"
+        }
+      ]
+    }
+  ],
+  "daily_habits": [
+    {
+      "id": "mobility_morning",
+      "name": "Morning mobility",
+      "time_of_day": "morning",
+      "est_minutes": 3,
+      "frequency": "daily",
+      "items": [
+        {
+          "exercise": "Bird dog",
+          "dose": "4 reps per side, 5 second holds"
+        },
+        {
+          "exercise": "Open book",
+          "dose": "5 reps per side"
+        },
+        {
+          "exercise": "Half-kneeling hip flexor stretch (posterior tilt)",
+          "dose": "20 to 30 sec per side"
+        },
+        {
+          "exercise": "Doorway chest stretch",
+          "dose": "20 to 30 sec per arm"
+        }
+      ]
+    },
+    {
+      "id": "mobility_evening",
+      "name": "Evening mobility",
+      "time_of_day": "evening",
+      "est_minutes": 2,
+      "frequency": "daily",
+      "note": "Spinal flexion moves are placed in the evening because the discs take more bending stress in the first hour after waking.",
+      "items": [
+        {
+          "exercise": "Cat-cow",
+          "dose": "8 slow reps"
+        },
+        {
+          "exercise": "Child's pose, reaching to each side",
+          "dose": "20 sec each way"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "name": "Walk",
+      "time_of_day": "any",
+      "est_minutes": 25,
+      "frequency": "rest days (Friday at minimum)",
+      "required": false,
+      "note": "20 to 30 minutes."
+    }
+  ],
+  "reference": {
+    "evidence_reports": [
+      "Hypertrophy exercise selection review.md",
+      "Workout order and weekly sequencing.md"
+    ],
+    "notes": "Exercise choice and order were reviewed against the training-study literature. Exercise order barely changes hypertrophy. Sequencing choices protect sprint quality, hamstrings, lower back and session time."
+  }
+}

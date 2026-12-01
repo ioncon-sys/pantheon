@@ -1,0 +1,43 @@
+# Fit List: instructions for Claude Code
+
+You are building **Fit List**, a list-based fitness app, for Casey. Read this file, then `SPEC.md`, then `data/program.seed.json`, before writing any code.
+
+## What to build, in one paragraph
+A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, Lower A, Sprints + Core) that starts 1 December 2026 and is reviewed on 1 December 2027. Each exercise is its own checkbox. Sessions have a suggested day but can be done on any day of the Monday to Sunday week. The app shows what is overdue, supports a filter for each session and an "All" view, logs sets, applies progressive overload, and gamifies the year with XP, levels and total weight lifted.
+
+## Ground rules
+1. **The seed file is the program.** `data/program.seed.json` is the single source of truth for exercises, sets, reps, order, priorities and schedule. Never hard-code program content in the UI. Never change it without asking Casey.
+2. **The week is the unit.** Completion is judged Monday to Sunday. Do not treat a missed scheduled day as a failure while the week is still open.
+3. **Dates are local calendar dates in America/Vancouver.** Do not do week math with 24-hour offsets or UTC. Write tests for week boundaries and the 14 March 2027 daylight-saving change before building features on top of them.
+4. **Offline first.** Everything works with no network. Persist locally before anything else.
+5. **Never lose data.** Soft-delete only. Provide JSON and CSV export from the start.
+6. **Manual edits stick.** If Casey changes a weight, rep or set, the app keeps it and builds the next progression from it.
+7. **Explain every target.** Wherever the app shows a target weight, it must be able to say why ("Hit 10 reps on all sets last time, so +5 lb").
+8. **Do not guess weights.** First time through, ask Casey to find a starting weight and record the first logged session as the baseline.
+
+## Design bar
+- Casey wants this app to stand out on UI and UX and has said that default AI-generated UI output looks poor. Treat the design as a core deliverable, not polish.
+- **Use all installed Claude Code skills.** In particular use the `frontend-design` skill for the visual language and the `dataviz` skill for every chart and stat tile. Load a skill's instructions before building with it.
+- Follow the palette, type and motion rules in SPEC section 11. Check text contrast against WCAG AA.
+- Mobile-first, one-handed use, 44 px minimum tap targets, dark theme first, respect reduced-motion.
+- Self-host fonts. Avoid emoji as UI, default component-library looks and generic card grids.
+- Take screenshots of key screens at phone width while building and compare them to the spec before calling a milestone done.
+- **Lightning celebrations are a signature feature** (SPEC section 10): gold-white lightning on every level-up, larger on rank-ups, and the biggest, brightest **electric blue** lightning when Casey reaches God rank (level 35). Blue is reserved for that moment. Build it as polished SVG or canvas with a bright core and glow, not a cartoon sticker. Respect reduced-motion, cap flashing at 3 per second, and add a setting to turn flashing off.
+- **Home and Office toggle:** every session can be done at either location, using `variants.home` and `variants.office` from the seed file. Track progression separately per variant.
+
+## How to work
+- Build milestone by milestone (SPEC section 13). Finish the milestone's acceptance criteria and demo it before starting the next one.
+- Write tests as you go. The date engine, overdue logic, progression engine and XP rules must have unit tests. The required date cases are listed in SPEC section 13.
+- Ask Casey when a decision is listed in SPEC section 14 and it changes what you are about to build. Until he answers, build to the stated default and mark the code with `// OPEN: Q<number>`.
+- Keep XP values, level formula, increments and streak threshold in one config module so they are easy to tune.
+- Keep functions small and typed. No dead code. No new dependencies without a reason.
+- Commit in small steps with clear messages.
+- When something in the seed data looks wrong or unsafe (for example a prescription that conflicts with the schedule rules), stop and raise it. Do not silently fix it.
+
+## Safety notes about the program (do not remove)
+- Casey has lower back pain. Keep the cues in the seed file visible, including "stop before your lower back rounds" and the sprint fallback to hill sprints or skipping.
+- Warn when Lower B falls within 72 hours before sprints. Warn only, never block.
+- The app gives training guidance, not medical advice. Add a short note in Settings recommending he see a physiotherapist or doctor if pain radiates, causes numbness, or does not improve.
+
+## Definition of done for any task
+Tests pass, the feature matches the SPEC, it works offline, the UI has been checked at phone width, and the code is committed.
