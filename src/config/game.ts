@@ -50,20 +50,22 @@ export interface God {
   name: string;
   epithet: string;
   domain: string;
+  /** One line tying the god to the training. */
+  lore: string;
   /** First level of this rank. */
   fromLevel: number;
 }
 
 /** The ascent, lowest to highest. Casey's order, from Hermes to Zeus. */
 export const PANTHEON: readonly God[] = [
-  { id: 'hermes', name: 'Hermes', epithet: 'The Swift', domain: 'Messenger, travel, speed', fromLevel: 1 },
-  { id: 'apollo', name: 'Apollo', epithet: 'The Radiant', domain: 'Sun, music, healing', fromLevel: 5 },
-  { id: 'ares', name: 'Ares', epithet: 'The Warlike', domain: 'War', fromLevel: 10 },
-  { id: 'hephaestus', name: 'Hephaestus', epithet: 'The Forger', domain: 'Fire, metalwork, craft', fromLevel: 15 },
-  { id: 'dionysus', name: 'Dionysus', epithet: 'The Unbound', domain: 'Wine, festivals, ecstasy', fromLevel: 20 },
-  { id: 'poseidon', name: 'Poseidon', epithet: 'The Earth-Shaker', domain: 'Sea, earthquakes, horses', fromLevel: 25 },
-  { id: 'hades', name: 'Hades', epithet: 'The Unseen', domain: 'The underworld', fromLevel: 30 },
-  { id: 'zeus', name: 'Zeus', epithet: 'King of the Gods', domain: 'Sky, thunder', fromLevel: 35 },
+  { id: 'hermes', name: 'Hermes', epithet: 'The Swift', domain: 'Messenger, travel, speed', lore: 'Messenger of the gods. Every ascent starts the same way: show up, quickly and often.', fromLevel: 1 },
+  { id: 'apollo', name: 'Apollo', epithet: 'The Radiant', domain: 'Sun, music, healing', lore: 'God of the sun and of healing. Clean form, steady rhythm, and recovery taken seriously.', fromLevel: 5 },
+  { id: 'ares', name: 'Ares', epithet: 'The Warlike', domain: 'War', lore: 'God of war. Heavy sets met head on, without flinching.', fromLevel: 10 },
+  { id: 'hephaestus', name: 'Hephaestus', epithet: 'The Forger', domain: 'Fire, metalwork, craft', lore: 'Smith of the gods. Strength hammered out one repetition at a time.', fromLevel: 15 },
+  { id: 'dionysus', name: 'Dionysus', epithet: 'The Unbound', domain: 'Wine, festivals, ecstasy', lore: 'God of wine and ecstasy. The point where the work becomes something you enjoy.', fromLevel: 20 },
+  { id: 'poseidon', name: 'Poseidon', epithet: 'The Earth-Shaker', domain: 'Sea, earthquakes, horses', lore: 'Lord of the sea and earthquakes. Legs and lungs that move the ground.', fromLevel: 25 },
+  { id: 'hades', name: 'Hades', epithet: 'The Unseen', domain: 'The underworld', lore: 'Ruler of the underworld. The discipline of the weeks nobody sees.', fromLevel: 30 },
+  { id: 'zeus', name: 'Zeus', epithet: 'King of the Gods', domain: 'Sky, thunder', lore: 'Sky and thunder, king of Olympus. A whole year, kept.', fromLevel: 35 },
 ];
 
 /** The top rank. Reaching it, and every level-up after, plays the blue lightning. */

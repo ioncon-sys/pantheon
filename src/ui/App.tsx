@@ -151,6 +151,7 @@ export function App() {
             standing={standing}
             life={lifetime(sets, game)}
             badges={allBadges(sets, game, sprintTimes(state))}
+            events={game.events}
             progress={
               <>
                 <ProgressSection seed={seed} calendar={calendar} state={state} sets={sets} today={today} />

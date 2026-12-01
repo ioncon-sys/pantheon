@@ -161,3 +161,14 @@ export function computeGame(seed: Seed, calendar: ProgramCalendar, state: WeekSt
   const total = Math.max(0, events.reduce((s, e) => s + e.amount, 0));
   return { events, total, weeks, streak, longestStreak: longest, prs, lost };
 }
+
+/** The first day cumulative XP reached `xp`, replaying events in date order. */
+export function reachedOn(events: readonly XpEvent[], xp: number): LocalDate | undefined {
+  if (xp <= 0) return undefined;
+  let total = 0;
+  for (const e of [...events].sort((a, b) => a.on.localeCompare(b.on))) {
+    total = Math.max(0, total + e.amount);
+    if (total >= xp) return e.on;
+  }
+  return undefined;
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { XP } from '../src/config/game';
-import { computeGame, multiplierFor, personalRecords } from '../src/game/xp';
+import { computeGame, multiplierFor, personalRecords, reachedOn } from '../src/game/xp';
 import { seed } from '../src/seed/load';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 import type { LoggedSession } from '../src/engine/progression';
@@ -107,5 +107,15 @@ describe('lost gains', () => {
 
   it('XP never goes below zero', () => {
     expect(computeGame(seed, cal, fold([smith(1, '2026-12-03', 400)]), d('2027-06-01')).total).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('when a god was reached', () => {
+  const ev = (on: string, amount: number) => ({ type: 'exercise' as const, amount, base: amount, on: d(on), week: 1, ref: on });
+  it('is the first day cumulative XP crossed the threshold', () => {
+    const events = [ev('2026-12-03', 300), ev('2026-12-01', 150), ev('2026-12-05', 100)];
+    expect(reachedOn(events, 450)).toBe('2026-12-03');
+    expect(reachedOn(events, 551)).toBeUndefined();
+    expect(reachedOn(events, 0)).toBeUndefined();
   });
 });

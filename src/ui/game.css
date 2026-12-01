@@ -169,3 +169,31 @@
 .lost { color: var(--ember); font-weight: 600; }
 .review-lost { margin-top: var(--s3); font-size: var(--text-s); color: var(--ember); font-weight: 600; }
 .demo-note { margin-bottom: var(--s4); padding: var(--s2) var(--s3); border-radius: var(--radius); font-size: var(--text-xs); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* God pages */
+.god-sheet { max-height: 92dvh; }
+.god-body { display: grid; justify-items: center; text-align: center; gap: var(--s2); }
+.god-nav { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+.god-count { font-size: var(--text-xs); color: var(--text-muted); }
+.god-medallion { position: relative; width: 168px; height: 168px; display: grid; place-items: center; margin: var(--s2) 0 var(--s3); }
+.god-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line), inset 0 0 0 10px var(--surface-2), inset 0 0 0 11px var(--line); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 65%); }
+.god-mark { position: relative; color: var(--bolt-core); filter: drop-shadow(0 0 14px rgb(217 164 65 / 0.55)); }
+.god-sheet[data-summit] .god-ring { background: radial-gradient(circle at 50% 40%, rgb(61 169 255 / 0.22), transparent 65%); box-shadow: inset 0 0 0 1px var(--bolt-god-glow), inset 0 0 0 10px var(--surface-2), inset 0 0 0 11px var(--bolt-god-outer); }
+.god-sheet[data-summit] .god-mark { color: var(--bolt-god-core); filter: drop-shadow(0 0 16px var(--bolt-god-glow)); }
+/* Veiled: gods not yet reached stay in shadow */
+.god-sheet[data-veiled] .god-ring { background: radial-gradient(circle at 50% 45%, rgb(255 255 255 / 0.03), transparent 65%); }
+.god-sheet[data-veiled] .god-mark { color: var(--text-faint); filter: blur(2.5px); opacity: 0.7; }
+.god-status { font-size: var(--text-xs); letter-spacing: 0.04em; color: var(--text-muted); }
+.god-sheet:not([data-veiled]) .god-status { color: var(--gold); }
+.god-sheet[data-summit] .god-status { color: var(--bolt-god-core); }
+.god-title { font-size: 2.25rem; line-height: 1.05; }
+.god-epithet { font-size: var(--text-l); }
+.god-domain { font-size: var(--text-s); color: var(--text-muted); }
+.god-lore { margin-top: var(--s2); max-width: 34ch; font-size: var(--text-m); line-height: 1.5; }
+.god-facts { margin-top: var(--s3); width: 100%; display: grid; border-top: var(--hairline); }
+.god-facts > div { display: flex; justify-content: space-between; padding: var(--s2) 0; border-bottom: var(--hairline); font-size: var(--text-s); }
+.god-facts dt { color: var(--text-muted); }
+.god-progress { width: 100%; text-align: left; font-size: var(--text-s); color: var(--text-muted); display: grid; gap: var(--s2); margin-top: var(--s2); }
+.god-hint { font-size: var(--text-s); color: var(--text-muted); max-width: 34ch; }
+.god-body .sheet-close { width: 100%; }
+@media (prefers-reduced-motion: no-preference) { .god-sheet[open] .god-mark { animation: god-in 500ms var(--ease-out); } @keyframes god-in { from { opacity: 0; transform: scale(0.92); } } }

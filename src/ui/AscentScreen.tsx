@@ -4,6 +4,7 @@ import { dayOfMonth, shortMonth } from '../date/format';
 import type { Badge } from '../game/badges';
 import type { Lifetime } from '../game/stats';
 import { Ascent } from './Ascent';
+import type { XpEvent } from '../game/xp';
 import { Standing } from './Standing';
 
 const fmt = new Intl.NumberFormat('en-CA');
@@ -15,10 +16,11 @@ interface Props {
   badges: Badge[];
   /** The Progress section (charts), rendered after the lifetime numbers. */
   progress: ReactNode;
+  events: readonly XpEvent[];
 }
 
 /** Rank, lifetime numbers, badges and the ladder of gods. */
-export function AscentScreen({ standing, life, badges, progress }: Props) {
+export function AscentScreen({ standing, life, badges, progress, events }: Props) {
   const earned = badges.filter((b) => b.earnedOn).sort((a, b) => b.earnedOn!.localeCompare(a.earnedOn!));
   const next = badges.filter((b) => !b.earnedOn && !b.id.startsWith('pr-')).slice(0, 4);
   const tiles: { label: string; value: string; title?: string }[] = [
@@ -75,7 +77,7 @@ export function AscentScreen({ standing, life, badges, progress }: Props) {
         </ul>
       </section>
 
-      <Ascent s={standing} />
+      <Ascent s={standing} events={events} />
     </>
   );
 }

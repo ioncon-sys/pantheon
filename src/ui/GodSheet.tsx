@@ -1,0 +1,82 @@
+import { useEffect, useRef } from 'react';
+import { PANTHEON, xpForLevel, type God, type Standing } from '../config/game';
+import { dayOfMonth, shortMonth } from '../date/format';
+import { reachedOn, type XpEvent } from '../game/xp';
+import { Emblem } from './Emblem';
+import { ChevronLeft, ChevronRight } from './Icons';
+
+interface Props {
+  god: God | undefined;
+  standing: Standing;
+  events: readonly XpEvent[];
+  onPick: (g: God) => void;
+  onClose: () => void;
+}
+
+const fmt = new Intl.NumberFormat('en-CA');
+
+/** One god: emblem, lore, what it takes, and your progress. Gods ahead stay veiled until reached. */
+export function GodSheet({ god, standing, events, onPick, onClose }: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (god && !d.open) d.showModal();
+    if (!god && d.open) d.close();
+  }, [god]);
+
+  if (!god) return <dialog ref={ref} className="sheet god-sheet" />;
+
+  const i = PANTHEON.indexOf(god);
+  const below = PANTHEON[i - 1];
+  const above = PANTHEON[i + 1];
+  const need = xpForLevel(god.fromLevel);
+  const reached = standing.level >= god.fromLevel;
+  const current = standing.god.id === god.id;
+  const summit = god.id === 'zeus';
+  const lastLevel = above ? above.fromLevel - 1 : undefined;
+  const on = reached && god.fromLevel > 1 ? reachedOn(events, need) : undefined;
+  const fromPrev = below ? xpForLevel(below.fromLevel) : 0;
+  const progress = reached ? 1 : Math.max(0, Math.min(1, (standing.xp - fromPrev) / (need - fromPrev)));
+
+  return (
+    <dialog ref={ref} className="sheet god-sheet" onClose={onClose} aria-labelledby="god-h" data-veiled={!reached || undefined} data-summit={(summit && reached) || undefined}>
+      <div className="sheet-body god-body">
+        <div className="god-nav">
+          <button type="button" className="icon-btn" aria-label={below ? `Previous: ${below.name}` : 'No god below'} disabled={!below} onClick={() => below && onPick(below)}><ChevronLeft /></button>
+          <p className="god-count tnum">{i + 1} of {PANTHEON.length}</p>
+          <button type="button" className="icon-btn" aria-label={above ? `Next: ${above.name}` : 'No god above'} disabled={!above} onClick={() => above && onPick(above)}><ChevronRight /></button>
+        </div>
+
+        <div className="god-medallion" aria-hidden>
+          <span className="god-ring" />
+          <span className="god-mark"><Emblem god={god.id} size={96} /></span>
+        </div>
+
+        <p className="god-status">{current ? 'Your god now' : reached ? 'Ascended' : 'Not yet reached'}</p>
+        <h2 id="god-h" className="god-name god-title">{god.name}</h2>
+        <p className="god-epithet">{god.epithet}</p>
+        <p className="god-domain">{god.domain}</p>
+        <p className="god-lore">{god.lore}</p>
+
+        <dl className="god-facts tnum">
+          <div><dt>Levels</dt><dd>{lastLevel ? `${god.fromLevel} to ${lastLevel}` : `${god.fromLevel} and up`}</dd></div>
+          <div><dt>XP to reach</dt><dd>{god.fromLevel === 1 ? 'Where everyone starts' : fmt.format(need)}</dd></div>
+          {on && <div><dt>Reached</dt><dd>{dayOfMonth(on)} {shortMonth(on)} {on.slice(0, 4)}</dd></div>}
+        </dl>
+
+        {!reached && (
+          <div className="god-progress">
+            <div className="meter" role="meter" aria-label={`Progress towards ${god.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+              <span className="meter-fill" style={{ width: `${progress * 100}%` }} />
+            </div>
+            <p className="tnum">{fmt.format(Math.max(0, need - standing.xp))} XP to go{below && !(standing.level >= below.fromLevel) ? `, after ${below.name}` : ''}.</p>
+          </div>
+        )}
+        {summit && !reached && <p className="god-hint">The summit. Reaching Zeus brings the blue lightning, the only blue in Pantheon.</p>}
+
+        <button type="button" className="sheet-close" onClick={onClose}>Close</button>
+      </div>
+    </dialog>
+  );
+}

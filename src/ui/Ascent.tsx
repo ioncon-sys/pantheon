@@ -1,10 +1,14 @@
-import { PANTHEON, xpForLevel, type Standing } from '../config/game';
+import { useState } from 'react';
+import { PANTHEON, xpForLevel, type God, type Standing } from '../config/game';
+import type { XpEvent } from '../game/xp';
 import { Emblem } from './Emblem';
+import { GodSheet } from './GodSheet';
 
 const fmt = new Intl.NumberFormat('en-CA');
 
-/** The climb from Hermes to Zeus, drawn top-down so the summit is at the top. */
-export function Ascent({ s }: { s: Standing }) {
+/** The climb from Hermes to Zeus, drawn top-down so the summit is at the top. Tap a god for its page. */
+export function Ascent({ s, events }: { s: Standing; events: readonly XpEvent[] }) {
+  const [open, setOpen] = useState<God>();
   const gods = [...PANTHEON].reverse();
   return (
     <section className="block" aria-labelledby="ascent-h">
@@ -18,19 +22,22 @@ export function Ascent({ s }: { s: Standing }) {
           const to = PANTHEON[PANTHEON.indexOf(g) + 1]?.fromLevel;
           return (
             <li key={g.id} className="ascent-row" data-state={state} data-summit={(state === 'current' && g.id === 'zeus') || undefined} aria-current={state === 'current' ? 'step' : undefined}>
-              <span className="ascent-mark"><Emblem god={g.id} size={26} /></span>
-              <div className="ascent-text">
-                <p className="god-name">{g.name}</p>
-                <p className="ascent-epithet">{g.epithet}</p>
-              </div>
-              <p className="ascent-req tnum">
-                <span>{to ? `Levels ${g.fromLevel}–${to - 1}` : `Level ${g.fromLevel}+`}</span>
-                <span className="muted">{g.fromLevel === 1 ? 'Start' : `${fmt.format(xpForLevel(g.fromLevel))} XP`}</span>
-              </p>
+              <button type="button" className="ascent-btn" onClick={() => setOpen(g)} aria-label={`${g.name}, ${g.epithet}. ${state === 'current' ? 'Your god now' : state === 'passed' ? 'Ascended' : 'Not yet reached'}. Open page.`}>
+                <span className="ascent-mark"><Emblem god={g.id} size={26} /></span>
+                <span className="ascent-text">
+                  <span className="god-name">{g.name}</span>
+                  <span className="ascent-epithet">{g.epithet}</span>
+                </span>
+                <span className="ascent-req tnum">
+                  <span>{to ? `Levels ${g.fromLevel}–${to - 1}` : `Level ${g.fromLevel}+`}</span>
+                  <span className="muted">{g.fromLevel === 1 ? 'Start' : `${fmt.format(xpForLevel(g.fromLevel))} XP`}</span>
+                </span>
+              </button>
             </li>
           );
         })}
       </ol>
+      <GodSheet god={open} standing={s} events={events} onPick={setOpen} onClose={() => setOpen(undefined)} />
     </section>
   );
 }
