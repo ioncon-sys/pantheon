@@ -377,3 +377,5 @@
 .welcome-icon svg { width: 22px; height: 22px; }
 .welcome-icon .tick-path { stroke-dashoffset: 0; opacity: 1; }
 .welcome .btn { justify-self: start; }
+.eq-field[data-wide] { grid-template-columns: 1fr; gap: var(--s2); }
+.eq-field[data-wide] .text-in { text-align: left; }

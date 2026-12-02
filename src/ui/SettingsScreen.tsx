@@ -132,8 +132,8 @@ function EquipmentSection({ seed, week }: { seed: Seed; week: number }) {
   const [bar, setBar] = useState(String(p.office.smith_machine.empty_bar_lb));
   const [machine, setMachine] = useState(String(seed.progression.increments_lb.machine_or_cable));
   const [saved, setSaved] = useState(false);
-  const field = (label: string, hint: string, value: string, set: (v: string) => void) => (
-    <label className="eq-field">
+  const field = (label: string, hint: string, value: string, set: (v: string) => void, wide = false) => (
+    <label className="eq-field" data-wide={wide || undefined}>
       <span className="setting-text"><span>{label}</span><span className="muted">{hint}</span></span>
       <input className="text-in tnum" inputMode="decimal" value={value} onChange={(e) => { set(e.target.value); setSaved(false); }} />
     </label>
@@ -153,8 +153,8 @@ function EquipmentSection({ seed, week }: { seed: Seed; week: number }) {
       <h2 id="eq-h" className="block-h">Equipment</h2>
       <p className="block-text">Targets only ever use weights you have. Change these and every target recalculates.</p>
       <div className="eq-list">
-        {field('Home dumbbells, lb per hand', 'Fixed pairs, comma separated', home, setHome)}
-        {field('Home micro-plates, lb', 'Per dumbbell. Leave empty if none', plates, setPlates)}
+        {field('Home dumbbells, lb per hand', 'Every pair you own, separated by commas', home, setHome, true)}
+        {field('Home micro-plates, lb', 'Add-on plates per dumbbell, separated by commas. Leave empty if none', plates, setPlates, true)}
         {field('Office dumbbell step, lb', 'Gap between office pairs', dbStep, setDbStep)}
         {field('Office heaviest dumbbell, lb', 'Per hand', dbMax, setDbMax)}
         {field('Smith machine empty bar, lb', 'Check the plate on the machine', bar, setBar)}
