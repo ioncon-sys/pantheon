@@ -130,3 +130,16 @@
 .standing[data-summit] .standing-eyebrow { color: var(--bolt-god-core); }
 .standing-hero .standing-xp { margin-top: 4px; }
 .standing-hero .standing-xp + .standing-xp { margin-top: 0; }
+
+/* Lifetime: two headline figures, then a ledger */
+.life-heads { margin-top: var(--s3); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.life-head { padding: var(--s4); background: var(--surface); clip-path: var(--plate); box-shadow: inset 0 3px 0 var(--gold); }
+.life-head[data-tone='lost'] { box-shadow: inset 0 3px 0 var(--ember); }
+.life-k { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--text-muted); }
+.life-v { margin-top: var(--s1); font-family: var(--font); font-weight: 700; font-size: 1.75rem; line-height: 1.1; }
+.life-sub { margin-top: var(--s1); font-size: var(--text-xs); line-height: 1.4; color: var(--text-muted); }
+.ledger { margin-top: var(--s3); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4); }
+.ledger > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); padding: var(--s2) 0; border-bottom: var(--hairline); }
+.ledger dt { font-size: var(--text-s); color: var(--text-muted); }
+.ledger dd { font-weight: 700; font-size: var(--text-m); text-align: right; }
+@media (max-width: 374px) { .ledger { grid-template-columns: 1fr; } }

@@ -22,15 +22,14 @@ interface Props {
 /** Rank, lifetime numbers, badges and the ladder of gods. */
 export function AscentScreen({ standing, life, badges, progress, events }: Props) {
   const earned = badges.filter((b) => b.earnedOn).sort((a, b) => b.earnedOn!.localeCompare(a.earnedOn!));
-  const tiles: { label: string; value: string; title?: string }[] = [
-    { label: 'Total lifted', value: `${life.tonnage >= 100_000 ? compact.format(life.tonnage) : fmt.format(life.tonnage)} lb`, title: `${fmt.format(life.tonnage)} lb` },
-    { label: 'Lost gains', value: `${life.lostLb >= 100_000 ? compact.format(life.lostLb) : fmt.format(life.lostLb)} lb`, title: 'Weight from missed or skipped work, at its target' },
-    { label: 'Sessions', value: fmt.format(life.sessions) },
-    { label: 'Personal records', value: fmt.format(life.prs) },
-    { label: 'Week streak', value: `${life.streak}`, title: `Best ${life.longestStreak}` },
-    { label: 'Reps', value: fmt.format(life.reps) },
-    { label: 'Sets', value: fmt.format(life.sets) },
-    { label: 'Total XP', value: fmt.format(standing.xp) },
+  const lb = (n: number) => `${n >= 100_000 ? compact.format(n) : fmt.format(n)} lb`;
+  const ledger: [string, string][] = [
+    ['Sessions', fmt.format(life.sessions)],
+    ['Personal records', fmt.format(life.prs)],
+    ['Week streak', `${life.streak} (best ${life.longestStreak})`],
+    ['Sets', fmt.format(life.sets)],
+    ['Reps', fmt.format(life.reps)],
+    ['Total XP', fmt.format(standing.xp)],
   ];
   return (
     <>
@@ -39,15 +38,21 @@ export function AscentScreen({ standing, life, badges, progress, events }: Props
 
       <section className="block" aria-labelledby="life-h">
         <h2 id="life-h" className="block-h">Lifetime</h2>
-        <dl className="tiles">
-          {tiles.map((t) => (
-            <div key={t.label} className="tile" title={t.title}>
-              <dt>{t.label}</dt>
-              <dd>{t.value}</dd>
-              {t.label === 'Week streak' && <dd className="tile-sub">Best {life.longestStreak}</dd>}
-              {t.label === 'Total lifted' && liftedLike(life.tonnage) && <dd className="tile-sub">{liftedLike(life.tonnage)}</dd>}
-              {t.label === 'Lost gains' && <dd className="tile-sub">Each lb costs 1.5× the XP lifting earns</dd>}
-            </div>
+        <div className="life-heads">
+          <div className="life-head" title={`${fmt.format(life.tonnage)} lb`}>
+            <p className="life-k">Total lifted</p>
+            <p className="life-v tnum">{lb(life.tonnage)}</p>
+            {liftedLike(life.tonnage) && <p className="life-sub">{liftedLike(life.tonnage)}</p>}
+          </div>
+          <div className="life-head" data-tone="lost" title="Weight from missed or skipped work, at its target">
+            <p className="life-k">Lost gains</p>
+            <p className="life-v tnum">{lb(life.lostLb)}</p>
+            <p className="life-sub">Missed or skipped work. Each lb costs 1.5× the XP lifting earns.</p>
+          </div>
+        </div>
+        <dl className="ledger tnum">
+          {ledger.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
       </section>
