@@ -74,3 +74,4 @@
 
 /* Done list button: the chevron turns when open */
 .fold-btn[aria-expanded='true'] .disclose { transform: rotate(180deg); }
+.wd-week[data-outcome='broken'] { box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 -4px 0 var(--ember); }

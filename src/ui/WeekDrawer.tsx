@@ -25,7 +25,7 @@ export function WeekDrawer({ weeks, current, selected, outcomes, onPick }: Props
   let i = 0;
   return (
     <nav className="wd" aria-label="Jump to a week">
-      <p className="wd-hint">Jump to any week. Gold is this week, a teal bar means the week was completed, D marks a deload.</p>
+      <p className="wd-hint">Jump to any week. Gold is this week, a teal bar means the week was completed, an ember bar means it was missed, and D marks a deload.</p>
       {rows.map((r) => (
         <div className="wd-row" key={r.key}>
           <span className="wd-month">{r.label}</span>
