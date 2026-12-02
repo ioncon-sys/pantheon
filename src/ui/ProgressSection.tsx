@@ -54,7 +54,10 @@ export function ProgressSection({ seed, calendar, state, sets, today }: Props) {
     <section className="block" aria-labelledby="progress-h">
       <h2 id="progress-h" className="block-h">Progress</h2>
       {sets.length === 0 ? (
-        <p className="chart-empty">Log your first sets and your weekly totals, completion and each exercise's history appear here.</p>
+        <>
+          <MuscleWeek seed={seed} calendar={calendar} sets={sets} today={today} />
+          <p className="chart-empty">Log your first sets and the figures light up muscle by muscle. Weekly totals, completion and each exercise's history appear here too.</p>
+        </>
       ) : (
         <>
           <MuscleWeek seed={seed} calendar={calendar} sets={sets} today={today} />
