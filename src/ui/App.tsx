@@ -30,6 +30,8 @@ import './week.css';
 import './game.css';
 import '../styles/theme.css';
 import '../styles/controls.css';
+import { TopLayer } from './TopLayer';
+import { Face } from './Medals';
 import '../styles/transitions.css';
 
 const ITEM_NAMES = new Map(seed.sessions.flatMap((x) => x.items.map((i) => [i.id, i.exercise] as const)));
@@ -106,6 +108,29 @@ export function App() {
     const t = setTimeout(() => setGain(undefined), 1400);
     return () => clearTimeout(t);
   }, [gain]);
+
+  // A new personal record: name the exercise for a few seconds.
+  const prevPrs = useRef<Set<string>>();
+  const [newPr, setNewPr] = useState<{ name: string; id: number }>();
+  useEffect(() => {
+    if (events === undefined) return;
+    const keys = new Set(game.prs.map((p) => `${p.variant}|${p.on}`));
+    const before = prevPrs.current;
+    prevPrs.current = keys;
+    if (!before) return;
+    const fresh = game.prs.find((p) => !before.has(`${p.variant}|${p.on}`));
+    if (!fresh) return;
+    const [itemId, location] = fresh.variant.split('@') as [string, 'home' | 'office'];
+    const item = program.sessions.flatMap((s) => s.items).find((i) => i.id === itemId);
+    const v = item?.variants?.[location];
+    const name = ((typeof v === 'string' ? v : v?.exercise) ?? item?.exercise ?? itemId).split(/[,(]/)[0]!.trim();
+    setNewPr({ name, id: Date.now() });
+  }, [game.prs, events, program]);
+  useEffect(() => {
+    if (!newPr) return;
+    const t = setTimeout(() => setNewPr(undefined), 4000);
+    return () => clearTimeout(t);
+  }, [newPr]);
 
   // Celebrate each new level once per device. Dropping a level (un-checking) never replays one.
   const [celebration, setCelebration] = useState<{ kind: Exclude<Kind, 'none'>; level: number }>();
@@ -210,7 +235,14 @@ export function App() {
       )}
 
       {gain && (
-        <p key={gain.id} className="xp-gain tnum" aria-live="polite">+{gain.n} XP</p>
+        <TopLayer key={gain.id} className="xp-gain tnum">+{gain.n} XP</TopLayer>
+      )}
+
+      {newPr && (
+        <TopLayer key={newPr.id} className="pr-toast" role="status">
+          <Face id="pr" earned />
+          <span className="pr-toast-text"><span className="pr-toast-h">New personal record</span><span>{newPr.name}</span></span>
+        </TopLayer>
       )}
 
       {celebration && (

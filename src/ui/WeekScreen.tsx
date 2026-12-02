@@ -33,6 +33,7 @@ import { multiplierFor } from '../game/xp';
 import { Back, ChevronDown, ChevronLeft, ChevronRight, Flame, Scroll, Shield, Tick } from './Icons';
 import { reset } from './actions';
 import { Welcome } from './Welcome';
+import { TopLayer } from './TopLayer';
 import { regionSets } from './body/regions';
 import type { ItemPlan } from '../week/plan';
 import { Emblem } from './Emblem';
@@ -386,10 +387,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       )}
 
       {undo && (
-        <div key={undo.at} className="undo-bar" role="status">
+        <TopLayer key={undo.at} className="undo-bar" role="status">
           <p><span className="undo-tick" aria-hidden><Tick /></span> Done: {undo.plan.rx.exercise.split(/[,(]/)[0]!.trim()}</p>
           <button type="button" className="btn btn-sm" onClick={() => void reset(undo.plan, today).then(() => setUndo(undefined))}>Undo</button>
-        </div>
+        </TopLayer>
       )}
 
       <SessionRunner

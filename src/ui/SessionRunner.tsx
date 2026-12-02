@@ -65,6 +65,10 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
     // Only when the runner opens or closes.
   }, [session?.plan.template.id, !!session]);
   useWakeLock(!!session);
+  // Each exercise starts at the top of the screen.
+  useEffect(() => {
+    ref.current?.scrollTo({ top: 0 });
+  }, [index]);
 
   if (!session) return <dialog ref={ref} className="runner" />;
 
