@@ -219,10 +219,16 @@
 .runner-session { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); }
 .runner-count { font-size: var(--text-s); color: var(--text-muted); }
 .runner-progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
-.runner-seg { width: 100%; height: 44px; display: block; background: none; position: relative; }
-.runner-seg::before { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 8px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.runner-seg[data-state='done']::before { background: var(--teal); box-shadow: none; }
-.runner-seg[data-state='current']::before { background: var(--gold); box-shadow: none; }
+.runner-seg { height: 8px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.runner-seg[data-state='done'] { background: var(--teal); box-shadow: none; }
+.runner-seg[data-state='current'] { background: var(--gold); box-shadow: none; }
+.runner-list-btn { justify-self: start; gap: var(--s2); }
+.runner-list-btn .disclose { width: 24px; height: 24px; background: none; box-shadow: none; }
+.runner-list { display: grid; gap: 4px; padding-bottom: var(--s2); }
+.runner-jump { width: 100%; min-height: var(--tap); display: grid; grid-template-columns: auto 1fr auto; gap: var(--s3); align-items: center; padding: var(--s2) var(--s3); text-align: left; background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); font-size: var(--text-s); }
+.runner-jump[data-state='current'] { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.runner-jump-state { font-size: var(--text-xs); font-weight: 700; color: var(--gold); }
+.runner-jump[data-state='done'] .runner-jump-state { color: var(--teal); }
 .runner-item { display: grid; gap: var(--s2); }
 .runner-label { font-size: var(--text-m); color: var(--text); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .runner-code { padding: 2px 8px; box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold); font-weight: 700; font-size: var(--text-s); }

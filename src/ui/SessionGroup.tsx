@@ -8,6 +8,7 @@ import { setLocation } from './actions';
 import { ItemRow, type GroupPos } from './ItemRow';
 import { ChevronDown, Play, Tick } from './Icons';
 import type { ItemExtras } from './WeekScreen';
+import { SessionBody } from './body/BodyMap';
 
 interface Props {
   s: SessionView;
@@ -57,6 +58,7 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
         </p>
       )}
       <header className="group-head">
+        <SessionBody lists={plan.items.map((i) => i.template.muscles ?? [])} />
         <div className="group-title">
           <h3 id={headId} className="group-name">{plan.template.name}</h3>
           <p className="group-meta tnum">

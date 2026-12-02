@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { ItemView, SessionView } from '../week/views';
 import { check } from './actions';
-import { ChevronLeft, ChevronRight, Tick } from './Icons';
+import { ChevronDown, ChevronLeft, ChevronRight, Tick } from './Icons';
+import { Collapse } from './Collapse';
 import { SetForm, type LoggerItem } from './SetLogger';
 import { formatRx } from '../week/rx';
 import { standingFor } from '../config/game';
@@ -46,6 +47,7 @@ function useWakeLock(active: boolean) {
 export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
+  const [listOpen, setListOpen] = useState(false);
   const startXp = useRef(xp);
   const startDone = useRef(0);
   const items = session ? [...session.items, ...session.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : [];
@@ -101,20 +103,33 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
           </div>
           <button type="button" className="btn btn-sm" onClick={onClose}>{finished ? 'Close' : 'End'}</button>
         </header>
-        <ol className="runner-progress" aria-label="Exercises">
+        <div className="runner-progress" aria-hidden>
           {items.map((v, i) => (
-            <li key={v.plan.key}>
-              <button
-                type="button"
-                className="runner-seg"
-                data-state={!isPending(v) ? 'done' : i === index && !finished ? 'current' : 'open'}
-                aria-label={`${v.plan.template.label} ${v.plan.rx.exercise}${!isPending(v) ? ', done' : ''}`}
-                aria-current={i === index && !finished ? 'step' : undefined}
-                onClick={() => setIndex(i)}
-              />
-            </li>
+            <span key={v.plan.key} className="runner-seg" data-state={!isPending(v) ? 'done' : i === index && !finished ? 'current' : 'open'} />
           ))}
-        </ol>
+        </div>
+        <button type="button" className="btn btn-sm runner-list-btn" aria-expanded={listOpen} aria-controls="runner-list" onClick={() => setListOpen(!listOpen)}>
+          All exercises <span className="disclose" aria-hidden><ChevronDown /></span>
+        </button>
+        <Collapse open={listOpen} id="runner-list">
+          <ol className="runner-list">
+            {items.map((v, i) => (
+              <li key={v.plan.key}>
+                <button
+                  type="button"
+                  className="runner-jump"
+                  data-state={!isPending(v) ? 'done' : i === index && !finished ? 'current' : 'open'}
+                  aria-current={i === index && !finished ? 'step' : undefined}
+                  onClick={() => { setIndex(i); setListOpen(false); }}
+                >
+                  <span className="runner-code">{v.plan.template.label}</span>
+                  <span className="runner-jump-name">{v.plan.rx.exercise.split(/[,(]/)[0]!.trim()}</span>
+                  <span className="runner-jump-state">{!isPending(v) ? 'Done' : i === index && !finished ? 'Now' : ''}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </Collapse>
 
         {finished ? (
           <div className="runner-done" role="status">

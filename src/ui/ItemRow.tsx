@@ -110,7 +110,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
               </span>
             )
           )}
-          {t.ramp_sets && !done && <span className="item-note">{t.ramp_sets} ramp sets first</span>}
+          {t.ramp_sets && !done && <span className="item-note">{t.ramp_sets} lighter warm-up sets first</span>}
           {t.cue && !open && <span className="item-cue">{firstSentence(t.cue)}</span>}
           {status && (
             <span className="item-status" data-tone={status.tone}>

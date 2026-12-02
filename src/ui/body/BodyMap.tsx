@@ -1,4 +1,4 @@
-import { REGION_NAME, muscleMap, type Region } from './regions';
+import { REGION_NAME, muscleMap, sessionMap, type Region } from './regions';
 
 /**
  * Front and back figures drawn as armour plates on a 120 x 240 grid. Each plate is the
@@ -64,6 +64,19 @@ interface Props {
   muscles: readonly string[];
   /** Hide the caption under the figures (the caller shows the muscle names itself). */
   bare?: boolean;
+}
+
+/** A small front-and-back thumbnail of everything a session trains. */
+export function SessionBody({ lists }: { lists: readonly (readonly string[])[] }) {
+  const lit = sessionMap(lists);
+  if (lit.size === 0) return null;
+  const main = [...lit].filter(([, s]) => s === 'main').map(([r]) => REGION_NAME[r]);
+  return (
+    <svg className="session-body" viewBox="0 0 250 240" role="img" aria-label={`Trains ${main.join(', ')}`}>
+      <Figure plates={FRONT} lit={lit} x={0} />
+      <Figure plates={BACK} lit={lit} x={130} />
+    </svg>
+  );
 }
 
 /** Front and back figures with the muscles an exercise works lit up: main in gold, others in a softer gold. */

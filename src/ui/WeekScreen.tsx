@@ -189,6 +189,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   return (
     <>
       <header className="wk-head">
+        <span className="head-emblem" data-god={standing.god.id} aria-hidden><Emblem god={standing.god.id} size={112} /></span>
         <p className="head-date">{fullDate(today)}</p>
         <div className="wk-row">
           <div className="wk-nav">

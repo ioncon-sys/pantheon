@@ -40,6 +40,13 @@ export function regionsFor(muscle: string): readonly Region[] {
   return RULES.find(([re]) => re.test(m))?.[1] ?? [];
 }
 
+/** A whole session: a region is main when it is any exercise's first muscle. */
+export function sessionMap(lists: readonly (readonly string[])[]): Map<Region, 'main' | 'also'> {
+  const out = new Map<Region, 'main' | 'also'>();
+  for (const muscles of lists) for (const [r, s] of muscleMap(muscles)) if (out.get(r) !== 'main') out.set(r, s);
+  return out;
+}
+
 /** The first muscle listed is the main one; the rest are secondary. */
 export function muscleMap(muscles: readonly string[]): Map<Region, 'main' | 'also'> {
   const out = new Map<Region, 'main' | 'also'>();
