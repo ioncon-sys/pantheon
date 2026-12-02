@@ -18,6 +18,7 @@ import { ProgressSection } from './ProgressSection';
 import { Celebration } from './Celebration';
 import { useAllEvents, usePref, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
+import { installUpdate, useUpdateReady } from './platform';
 import { Calendar, Gear, Grid, Summit } from './Icons';
 import { SettingsScreen } from './SettingsScreen';
 import { WeekScreen } from './WeekScreen';
@@ -75,6 +76,7 @@ export function App() {
   const [flashes, setFlashes] = usePref('flashes', true);
   const [weighIn, setWeighIn] = usePref('weighInPrompt', seed.program.notifications.weigh_in_prompt.in_app_card);
   const events = useAllEvents();
+  const updateReady = useUpdateReady();
 
   const state = useMemo(() => foldEvents(events ?? []), [events]);
   // The program with Casey's settings applied: equipment (micro-plates, office steps) and deload rhythm.
@@ -172,7 +174,6 @@ export function App() {
               <h1 className="head-title tight">The year</h1>
             </header>
             <YearReview
-              seed={seed}
               summary={summarizeYear(seed, calendar, state, game, sets, today)}
               unlocked={calendar.isYearReviewUnlocked(today)}
               daysLeft={calendar.daysUntilReview(today)}
@@ -191,6 +192,13 @@ export function App() {
           <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
         )}
       </main>
+
+      {updateReady && (
+        <div className="update-bar" role="status">
+          <p>A new version of Pantheon is ready.</p>
+          <button type="button" className="btn-primary" onClick={installUpdate}>Update now</button>
+        </div>
+      )}
 
       {gain && (
         <p key={gain.id} className="xp-gain tnum" aria-live="polite">+{gain.n} XP</p>

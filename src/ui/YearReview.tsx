@@ -1,15 +1,12 @@
-import type { Seed } from '../seed/schema';
 import type { LocalDate } from '../date/civil';
 import type { YearSummary } from '../game/yearReview';
-import { allEvents, db } from '../store/db';
-import { download, toCsv, toJson } from '../store/export';
+import { backUp } from './platform';
 import { Emblem } from './Emblem';
 
 const fmt = new Intl.NumberFormat('en-CA');
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 interface Props {
-  seed: Seed;
   summary: YearSummary;
   unlocked: boolean;
   daysLeft: number;
@@ -17,12 +14,8 @@ interface Props {
 }
 
 /** SPEC 5.7: countdown until 1 Dec 2027, then the year in full and the plan for year two. */
-export function YearReview({ seed, summary: s, unlocked, daysLeft, today }: Props) {
-  const exportAs = async (kind: 'json' | 'csv') => {
-    const events = await allEvents(db);
-    if (kind === 'json') download(`pantheon-year-1-${today}.json`, toJson(events, seed), 'application/json');
-    else download(`pantheon-year-1-${today}.csv`, toCsv(events), 'text/csv');
-  };
+export function YearReview({ summary: s, unlocked, daysLeft, today }: Props) {
+  const exportAs = (kind: 'json' | 'csv') => backUp(kind, today);
   const bw = s.bodyweight;
 
   return (

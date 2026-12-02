@@ -12,6 +12,9 @@ import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/ta
 import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
 import { HabitStrip } from './HabitStrip';
+import { backUp, isInstalled, isIos, lastBackup } from './platform';
+import { backupDue } from '../week/backup';
+import { localDateAt } from '../date/zone';
 import { PassSheet } from './PassSheet';
 import { excusedDays, longInjury, weekSaved } from '../week/pass';
 import { CheckIn } from './CheckIn';
@@ -72,6 +75,9 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [dismissed, setDismissed] = usePref<number>('reviewDismissed', 0);
   const [weighSkipped, setWeighSkipped] = usePref<string>('weighInSkipped', '');
   const [passOpen, setPassOpen] = useState(false);
+  const [installDismissed, setInstallDismissed] = usePref('installHintDismissed', false);
+  const [backupSnoozed, setBackupSnoozed] = usePref<string>('backupSnoozed', '');
+  const [backedUp, setBackedUp] = useState(lastBackup());
 
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
@@ -130,6 +136,11 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
     ...seed.sessions.map((s) => ({ f: { kind: 'session', sessionId: s.id } as Filter, label: shortName(s.name) })),
   ];
   const injury = weekNo === currentWeek ? longInjury(state, today) : undefined;
+  const showInstall = weekNo === currentWeek && !installDismissed && isIos() && !isInstalled();
+  const firstAt = events?.length ? Math.min(...events.map((e) => e.at)) : undefined;
+  const showBackup =
+    weekNo === currentWeek &&
+    backupDue(today, events?.length ?? 0, firstAt === undefined ? undefined : localDateAt(new Date(firstAt), calendar.timeZone), backedUp, (backupSnoozed || undefined) as LocalDate | undefined);
   const saved = weekNo === currentWeek && view.week.ratio === 1 && isoWeekday(today) >= 6 && weekSaved(seed, calendar, events ?? [], weekNo);
   const openCount = view.sections.flatMap((x) => x.sessions).flatMap((x) => [...x.items, ...x.collapsed]).filter((v) => ['due', 'upcoming', 'overdue'].includes(v.timing.kind)).length;
   const fridayCheck = weekNo === currentWeek && seed.program.notifications.friday_check && isoWeekday(today) === 5 && filter.kind === 'all' && view.week.ratio < 1;
@@ -196,6 +207,23 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           )}
         </div>
       </header>
+
+      {showInstall && (
+        <div className="review-card">
+          <p><strong>Install Pantheon.</strong> In Safari, tap the Share button, then <strong>Add to Home Screen</strong>. It opens full screen, works offline, and keeps your log safer.</p>
+          <div className="btn-row"><button type="button" className="btn" onClick={() => setInstallDismissed(true)}>Got it</button></div>
+        </div>
+      )}
+
+      {showBackup && (
+        <div className="review-card">
+          <p><strong>Back up your log.</strong> {backedUp ? 'It has been two weeks since your last backup.' : 'You have two weeks of training on this phone and no backup yet.'} Save it to Files so a lost phone doesn't mean lost gains.</p>
+          <div className="btn-row">
+            <button type="button" className="btn-primary" onClick={() => void backUp('json', today).then((r) => r !== 'cancelled' && setBackedUp(lastBackup()))}>Back up now</button>
+            <button type="button" className="btn" onClick={() => setBackupSnoozed(today)}>Later</button>
+          </div>
+        </div>
+      )}
 
       {saved && (
         <div className="review-card saved-card" role="status">

@@ -7,7 +7,8 @@ export default defineConfig({
     react(),
     // Offline first: precache the whole app shell, fonts included.
     VitePWA({
-      registerType: 'autoUpdate',
+      // Prompt: a new version waits for 'Update now' so it never reloads mid-workout.
+      registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Pantheon',

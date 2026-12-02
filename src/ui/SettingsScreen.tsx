@@ -1,8 +1,8 @@
 import type { Seed } from '../seed/schema';
-import { allEvents, db } from '../store/db';
-import { download, toCsv, toJson } from '../store/export';
+import { db } from '../store/db';
+import { backUp, lastBackup, protectStorage } from './platform';
 import { importEvents, parseExport } from '../store/import';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { saveEquipment, saveProgram, setArchived } from './actions';
 import { fullDate } from '../date/format';
 import type { LocalDate } from '../date/civil';
@@ -31,10 +31,12 @@ function Switch({ label, hint, on, set }: { label: string; hint: string; on: boo
 }
 
 export function SettingsScreen({ seed, today, week, prefs, archivedAt }: { seed: Seed; today: LocalDate; week: number; prefs: Prefs; archivedAt?: number }) {
+  const [backedUp, setBackedUp] = useState(lastBackup());
+  const [persisted, setPersisted] = useState<boolean>();
+  useEffect(() => void protectStorage().then(setPersisted), []);
   const exportAs = async (kind: 'json' | 'csv') => {
-    const events = await allEvents(db);
-    if (kind === 'json') download(`pantheon-${today}.json`, toJson(events, seed), 'application/json');
-    else download(`pantheon-${today}.csv`, toCsv(events), 'text/csv');
+    const r = await backUp(kind, today);
+    if (r !== 'cancelled') setBackedUp(lastBackup());
   };
   const [message, setMessage] = useState<string>();
   const importFile = async (f: File | undefined) => {
@@ -67,16 +69,20 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt }: { seed:
 
       <section className="block" aria-labelledby="data-h">
         <h2 id="data-h" className="block-h">Your data</h2>
-        <p className="block-text">Everything is stored on this device first. Nothing is ever deleted: un-checking adds a record rather than erasing one.</p>
+        <p className="block-text">Everything is stored on this phone. Nothing is ever deleted: un-checking adds a record rather than erasing one. Until sync arrives, a backup is the only other copy.</p>
+        <dl className="facts">
+          <dt>Last backup</dt><dd>{backedUp ? `${fullDate(backedUp)} ${backedUp.slice(0, 4)}` : 'Never'}</dd>
+          <dt>Storage</dt><dd>{persisted === true ? 'Protected: the browser will not clear it' : persisted === false ? 'Not protected yet. Installing the app to your home screen helps.' : 'Checking…'}</dd>
+        </dl>
         <div className="btn-row">
-          <button type="button" className="btn" onClick={() => void exportAs('json')}>Export JSON</button>
+          <button type="button" className="btn-primary" onClick={() => void exportAs('json')}>Back up (JSON)</button>
           <button type="button" className="btn" onClick={() => void exportAs('csv')}>Export CSV</button>
           <label className="btn btn-file">
             Import JSON
             <input type="file" accept="application/json,.json" onChange={(e) => void importFile(e.target.files?.[0])} />
           </label>
         </div>
-        <p className="block-text">Importing adds what isn't already here. It never removes or overwrites anything.</p>
+        <p className="block-text">On iPhone, Back up opens the share sheet: choose Save to Files (iCloud Drive keeps it safe). Importing a backup adds what isn't already here. It never removes or overwrites anything.</p>
         {message && <p className="block-text" role="status">{message}</p>}
       </section>
 
