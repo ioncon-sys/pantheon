@@ -6,7 +6,7 @@ import type { RecoveryWarning } from '../week/warnings';
 import type { ItemView, SessionView } from '../week/views';
 import { setLocation } from './actions';
 import { ItemRow, type GroupPos } from './ItemRow';
-import { ChevronDown, Play, Tick } from './Icons';
+import { ChevronDown, House, Office, Play, Tick } from './Icons';
 import type { ItemExtras } from './WeekScreen';
 import { SessionBody } from './body/BodyMap';
 
@@ -33,9 +33,9 @@ function groupPositions(items: ItemView[]): GroupPos[] {
   });
 }
 
-const LOCATIONS: { id: Location; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'office', label: 'Office' },
+const LOCATIONS: { id: Location; label: string; Icon: () => JSX.Element }[] = [
+  { id: 'home', label: 'Home', Icon: House },
+  { id: 'office', label: 'Office', Icon: Office },
 ];
 
 export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, extras, onLog, onStart, onChecked }: Props) {
@@ -93,7 +93,7 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
               className="seg-btn"
               onClick={() => plan.location !== l.id && void setLocation(plan.items[0]!.week, plan.template.id, l.id)}
             >
-              {l.label}
+              <l.Icon /> {l.label}
             </button>
           ))}
         </div>

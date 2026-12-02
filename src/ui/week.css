@@ -250,3 +250,9 @@ details.section[open] > summary::after { transform: rotate(-135deg); }
 
 .item-k { font-weight: 500; font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-right: 2px; }
 .item-pair { color: var(--text); }
+
+.seg-btn svg { flex: none; }
+.seg-btn { display: inline-flex; align-items: center; gap: 6px; }
+.habit-title { display: inline-flex; align-items: center; gap: var(--s2); }
+.habit-icon { color: var(--gold); display: inline-grid; }
+.habit[data-done] .habit-icon { color: var(--teal); }

@@ -5,7 +5,7 @@ import { habitKey, type WeekState } from '../week/events';
 import { habitsOn, habitStreak } from '../week/habits';
 import { setHabit } from './actions';
 import { Collapse } from './Collapse';
-import { ChevronDown, Tick } from './Icons';
+import { ChevronDown, Moon, Path, Sun, Tick } from './Icons';
 
 interface Props {
   seed: Seed;
@@ -51,7 +51,7 @@ export function HabitStrip({ seed, state, today, week }: Props) {
                 {done && pop?.id === h.id && <span key={`b${pop.at}`} className="check-burst" aria-hidden />}
               </button>
               <button type="button" className="habit-name" aria-expanded={open === h.id} aria-label={`${h.name}: ${open === h.id ? 'hide' : 'show'} the moves`} onClick={() => setOpen(open === h.id ? undefined : h.id)}>
-                <span className="habit-label"><span>{h.name}</span><span className="muted tnum">{h.est_minutes} min{h.required === false ? ' · optional' : ''}</span></span>
+                <span className="habit-label"><span className="habit-title"><span className="habit-icon" aria-hidden>{h.time_of_day === 'morning' ? <Sun /> : h.time_of_day === 'evening' ? <Moon /> : <Path />}</span>{h.name}</span><span className="muted tnum">{h.est_minutes} min{h.required === false ? ' · optional' : ''}</span></span>
                 <span className="disclose" aria-hidden><ChevronDown /></span>
               </button>
             </li>

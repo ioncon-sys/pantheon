@@ -23,3 +23,8 @@ export const Table = () => <svg {...base} width={16} height={16}><path d="M4 5h1
 export const Back = () => <svg {...base} width={18} height={18}><path d="M10 6l-6 6 6 6 M4 12h16" /></svg>;
 export const Options = () => <svg {...base} width={18} height={18}><path d="M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4" /></svg>;
 export const Play = () => <svg {...base} width={18} height={18}><path d="M7 4.5v15l12-7.5L7 4.5z" fill="currentColor" /></svg>;
+export const House = () => <svg {...base} width={18} height={18}><path d="M4 11l8-7 8 7 M6 9.5V20h12V9.5 M10 20v-6h4v6" /></svg>;
+export const Office = () => <svg {...base} width={18} height={18}><path d="M5 20V4h10v16 M15 9h4v11 M3 20h18 M8 7.5h1.5 M10.5 7.5H12 M8 11h1.5 M10.5 11H12 M8 14.5h1.5 M10.5 14.5H12" /></svg>;
+export const Sun = () => <svg {...base} width={18} height={18}><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z M12 2.5v2.5 M12 19v2.5 M2.5 12H5 M19 12h2.5 M5.3 5.3l1.8 1.8 M16.9 16.9l1.8 1.8 M5.3 18.7l1.8-1.8 M16.9 7.1l1.8-1.8" /></svg>;
+export const Moon = () => <svg {...base} width={18} height={18}><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" /></svg>;
+export const Path = () => <svg {...base} width={18} height={18}><path d="M8 21c0-4 8-5 8-9s-6-4-6-7 M14.5 3.5h.01 M7 7.5h.01" /></svg>;
