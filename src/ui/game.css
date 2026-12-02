@@ -344,3 +344,18 @@
 .oly-key i[data-state='done'] { background: var(--gold); }
 .oly-key i[data-state='missed'] { box-shadow: inset 0 0 0 1.5px var(--ember); }
 .oly-key i[data-state='current'] { background: var(--bolt-core); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold); }
+
+/* God seal: rims and rays behind the emblem */
+.god-seal { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seal-rim { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1; }
+.seal-rim2 { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.seal-ray { stroke: var(--line-strong); stroke-width: 1.2; stroke-linecap: round; }
+.seal-field { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.god-sheet:not([data-veiled]) .seal-rim { fill: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); stroke: var(--gold); }
+.god-sheet:not([data-veiled]) .seal-rim2 { stroke: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.god-sheet:not([data-veiled]) .seal-ray { stroke: var(--gold); }
+.god-sheet:not([data-veiled]) .seal-field { fill: color-mix(in srgb, var(--gold) 10%, var(--bg)); stroke: color-mix(in srgb, var(--gold) 60%, var(--line)); }
+.god-sheet[data-summit] .seal-rim { fill: color-mix(in srgb, var(--bolt-god-glow) 22%, var(--surface-2)); stroke: var(--bolt-god-glow); }
+.god-sheet[data-summit] .seal-ray, .god-sheet[data-summit] .seal-rim2 { stroke: var(--bolt-god-glow); }
+.god-sheet[data-summit] .seal-field { fill: color-mix(in srgb, var(--bolt-god-glow) 10%, var(--bg)); stroke: var(--bolt-god-glow); }
+.god-pace { margin-top: var(--s1); font-size: var(--text-s); color: var(--text-muted); }
