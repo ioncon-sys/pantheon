@@ -11,6 +11,7 @@ import { check, reset, setTarget } from './actions';
 import { ChevronDown, Options, Tick } from './Icons';
 import { Stepper } from './Stepper';
 import { Collapse } from './Collapse';
+import { BodyMap } from './body/BodyMap';
 import { FLAG_TAG, loggedLine, targetLine } from './targetText';
 
 export type GroupPos = 'solo' | 'first' | 'middle' | 'last';
@@ -167,8 +168,8 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
               {t.fallback && <><dt>Fallback</dt><dd>{t.fallback}</dd></>}
               {t.harder_variation && <><dt>Harder</dt><dd>{t.harder_variation}</dd></>}
               {otherName && otherName !== plan.rx.exercise && <><dt>{other === 'home' ? 'At home' : 'At the office'}</dt><dd>{otherName}</dd></>}
-              {t.muscles && <><dt>Muscles</dt><dd>{t.muscles.join(', ')}</dd></>}
             </dl>
+            {t.muscles && <BodyMap muscles={t.muscles} />}
           </div>
         </Collapse>
       </div>

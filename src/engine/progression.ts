@@ -220,16 +220,16 @@ function reps(input: ProgressionInput, sets: number, working: LoggedSession[], l
   const jump = (flags: Flag[], why: string): Target => ({ ...base, load: next, reps: fill(sets, min), why, flags });
 
   if (topHit && ready) {
-    return jump(['jump'], `Top of the range on every set at ${lb(load)}. You should manage about ${predicted} reps at ${lb(next!)}, so move up. Expect fewer reps for a couple of sessions.`);
+    return jump(['jump'], `Top of the range on every set at ${lb(load)}. You should manage about ${predicted} reps with ${lb(next!)}, so move up. Fewer reps for a couple of sessions is normal.`);
   }
-  const notYet = next !== undefined ? `${lb(next)} is still too big a jump (about ${repsWord(predicted!)} predicted, ${min - P.jumpSlack} needed)` : `${lb(load)} is the heaviest you have here`;
+  const notYet = next !== undefined ? `${lb(next)} is still too big a jump: you would likely get ${predicted! > 0 ? `about ${repsWord(predicted!)}` : 'no clean reps'} there, and you need ${min - P.jumpSlack}` : `${lb(load)} is the heaviest you have here`;
 
   if (!last.technique) {
     if (allAt(ext)) {
-      return { ...base, reps: fill(sets, mid), technique: 'tempo', why: `${ext} reps on every set at ${lb(load)}, but ${notYet}. Slow the lowering to 3 seconds and reset to ${mid} reps.`, flags: [] };
+      return { ...base, reps: fill(sets, mid), technique: 'tempo', why: `${ext} reps on every set at ${lb(load)}, but ${notYet}. Make it harder instead: lower for 3 slow seconds and reset to ${mid} reps.`, flags: [] };
     }
     if (allAt(max)) {
-      return { ...base, reps: addRep(ext), why: `Top of the range at ${lb(load)}, but ${notYet}. Stay at ${lb(load)} and push towards ${ext} reps.`, flags: [] };
+      return { ...base, reps: addRep(ext), why: `You hit the top of the range at ${lb(load)}, but ${notYet}. Stay at ${lb(load)} and build to ${ext} reps first.`, flags: [] };
     }
     return { ...base, reps: addRep(max), why: fellShort, flags: [] };
   }

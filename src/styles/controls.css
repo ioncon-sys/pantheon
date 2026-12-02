@@ -165,7 +165,7 @@ details[open] > .fold-btn svg:last-child { transform: rotate(180deg); }
 
 /* Readability */
 .item-cue, .item-status, .item-note, .ym-tag, .standing-xp, .strip-code, .sheet-hint, .tile .tile-sub { font-size: var(--text-s); }
-.ym-tag { font-size: 11px; }
+.ym-tag { font-size: 12px; }
 .chart-table summary.fold-btn { min-height: var(--tap); color: var(--text); }
 .stamp-mark .tick-path { stroke-dashoffset: 0; opacity: 1; }
 

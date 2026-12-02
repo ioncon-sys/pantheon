@@ -102,7 +102,7 @@ describe('fixed home dumbbells (SPEC case 9)', () => {
     // DB bench 40 x 10 on 4 sets: e1RM 53.3 lb, about 2 reps at 50 lb. Need 4. No jump.
     const notYet = target('ua_1a', 'home', [s(1, sets(40, 10, 10, 10, 10))]);
     expect(notYet).toMatchObject({ load: 40, reps: [11, 11, 11, 11], flags: [] });
-    expect(notYet.why).toBe('Top of the range at 40 lb, but 50 lb is still too big a jump (about 2 reps predicted, 4 needed). Stay at 40 lb and push towards 15 reps.');
+    expect(notYet.why).toBe('You hit the top of the range at 40 lb, but 50 lb is still too big a jump: you would likely get about 2 reps there, and you need 4. Stay at 40 lb and build to 15 reps first.');
     // 40 x 15: e1RM 60 lb, about 6 reps at 50 lb. Jump.
     const ready = target('ua_1a', 'home', [s(1, sets(40, 15, 15, 15, 15))]);
     expect(ready).toMatchObject({ load: 50, reps: [6, 6, 6, 6], flags: ['jump'] });

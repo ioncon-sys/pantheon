@@ -13,7 +13,7 @@ export function setsFor(item: ItemPlan, isDeload: boolean): number | undefined {
   return sets !== undefined && isDeload ? Math.ceil(sets / 2) : sets;
 }
 
-/** The prescription as one short line, e.g. "4 × 6–10 · 1–3 RIR". */
+/** The prescription as one short line, e.g. "4 × 6–10 · 1–3 left in the tank". */
 export function formatRx(item: ItemPlan, isDeload: boolean): string {
   const t = item.template;
   const side = item.rx.per_side ? ' each side' : '';
@@ -33,7 +33,7 @@ export function formatRx(item: ItemPlan, isDeload: boolean): string {
     case 'distance':
       return `${sets} × ${t.distance_m} m${side}`;
     case undefined: {
-      const rir = t.rir ? ` · ${dash(t.rir)} RIR` : '';
+      const rir = t.rir ? ` · ${dash(t.rir)} left in the tank` : '';
       return `${sets} × ${range(item.rx.reps_min, item.rx.reps_max)}${side}${rir}`;
     }
   }

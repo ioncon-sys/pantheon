@@ -31,11 +31,12 @@
   --font-display: 'Grenze Gotisch Variable', 'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif;
   --font-inscription: var(--font-display);
   --wdth-tight: 100%;
-  --text-xs: 0.75rem;   /* 12 */
-  --text-s: 0.8125rem;  /* 13 */
-  --text-m: 0.9375rem;  /* 15 */
-  --text-l: 1.0625rem;  /* 17 */
-  --text-xl: 1.375rem;  /* 22 */
+  /* Sized for reading mid-set at arm's length: nothing below 13 px. */
+  --text-xs: 0.8125rem; /* 13 */
+  --text-s: 0.875rem;   /* 14 */
+  --text-m: 1rem;       /* 16 */
+  --text-l: 1.125rem;   /* 18 */
+  --text-xl: 1.4375rem; /* 23 */
   --text-2xl: 2.5rem;   /* 40 */
 
   /* Space: 4 px grid */

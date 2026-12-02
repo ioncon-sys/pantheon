@@ -13,16 +13,16 @@ const find = (week: number, id: string, loc?: 'home' | 'office') =>
 
 describe('prescription text', () => {
   it('formats lifts, per-side work, timed and distance items', () => {
-    expect(formatRx(find(1, 'ua_1a'), false)).toBe('4 × 6–10 · 1–3 RIR');
-    expect(formatRx(find(1, 'ua_2b'), false)).toBe('3 × 8–12 each side · 1–3 RIR');
+    expect(formatRx(find(1, 'ua_1a'), false)).toBe('4 × 6–10 · 1–3 left in the tank');
+    expect(formatRx(find(1, 'ua_2b'), false)).toBe('3 × 8–12 each side · 1–3 left in the tank');
     expect(formatRx(find(1, 'sc_3'), false)).toBe('3 × 30–45 s');
     expect(formatRx(find(1, 'sc_4'), false)).toBe('3 × 30 m each side');
-    expect(formatRx(find(1, 'la_7'), false)).toBe('3 × 10 each side · 2–3 RIR');
+    expect(formatRx(find(1, 'la_7'), false)).toBe('3 × 10 each side · 2–3 left in the tank');
   });
 
   it('follows the location variant', () => {
-    expect(formatRx(find(1, 'la_1', 'home'), false)).toBe('3 × 8–12 · 1–3 RIR');
-    expect(formatRx(find(1, 'la_3a', 'home'), false)).toBe('2 × 12–15 each side · 0–2 RIR');
+    expect(formatRx(find(1, 'la_1', 'home'), false)).toBe('3 × 8–12 · 1–3 left in the tank');
+    expect(formatRx(find(1, 'la_3a', 'home'), false)).toBe('2 × 12–15 each side · 0–2 left in the tank');
   });
 
   it('picks the sprint block for the week', () => {
@@ -32,8 +32,8 @@ describe('prescription text', () => {
   });
 
   it('halves sets and sprint reps on deload weeks, rounding up', () => {
-    expect(formatRx(find(6, 'ua_1a'), true)).toBe('2 × 6–10 · 1–3 RIR');
-    expect(formatRx(find(6, 'lb_1'), true)).toBe('2 × 6–10 · 1–3 RIR');
+    expect(formatRx(find(6, 'ua_1a'), true)).toBe('2 × 6–10 · 1–3 left in the tank');
+    expect(formatRx(find(6, 'lb_1'), true)).toBe('2 × 6–10 · 1–3 left in the tank');
     expect(formatRx(find(6, 'sc_1'), true)).toBe('3–4 × 60–80 m · near max');
   });
 });

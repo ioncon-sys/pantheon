@@ -7,6 +7,7 @@ import { SetForm, type LoggerItem } from './SetLogger';
 import { formatRx } from '../week/rx';
 import { standingFor } from '../config/game';
 import { Emblem } from './Emblem';
+import { BodyMap } from './body/BodyMap';
 
 interface Props {
   session: SessionView | undefined;
@@ -83,6 +84,7 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
         <span className="runner-code">{t.label}</span> {formatRx(current.plan, isDeload)}
         {!isPending(current) && <span className="runner-badge">Done</span>}
       </p>
+      {t.muscles && <BodyMap muscles={t.muscles} />}
       {pairs && <p className="runner-pair">Superset with {next.plan.template.label}, {next.plan.rx.exercise.split(/[,(]/)[0]!.trim()}: rest 20 s between them, full rest after {next.plan.template.label}.</p>}
     </>
   );
