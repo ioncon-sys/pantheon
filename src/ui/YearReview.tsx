@@ -2,10 +2,12 @@ import type { ReactNode } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { YearSummary } from '../game/yearReview';
 import { backUp } from './platform';
+import { liftedLike } from '../game/badges';
 import { Emblem } from './Emblem';
 import { GodSeal } from './GodSeal';
 
 const fmt = new Intl.NumberFormat('en-CA');
+const compact = new Intl.NumberFormat('en-CA', { notation: 'compact', maximumFractionDigits: 1 });
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 interface Props {
@@ -43,15 +45,24 @@ export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Pro
 
       {climb}
 
-      <dl className="tiles">
-        <div className="tile"><dt>Weeks complete</dt><dd>{s.weeksComplete}<span className="tile-of"> / {s.weeksEnded}</span></dd></div>
-        <div className="tile"><dt>Work done</dt><dd>{pct(s.adherence)}</dd></div>
-        <div className="tile"><dt>Lifted</dt><dd>{fmt.format(s.tonnage)} lb</dd></div>
-        <div className="tile"><dt>Lost gains</dt><dd>{fmt.format(s.lostLb)} lb</dd></div>
-        <div className="tile"><dt>Sessions</dt><dd>{fmt.format(s.sessions)}</dd></div>
-        <div className="tile"><dt>Personal records</dt><dd>{fmt.format(s.prs)}</dd></div>
-        <div className="tile"><dt>Total XP</dt><dd>{fmt.format(s.xp)}</dd></div>
-        <div className="tile"><dt>Best streak</dt><dd>{s.bestStreak} {s.bestStreak === 1 ? 'week' : 'weeks'}</dd></div>
+      <div className="life-heads">
+        <div className="life-head">
+          <p className="life-k">Weeks complete</p>
+          <p className="life-v tnum">{s.weeksComplete}<span className="life-of"> of {s.weeksEnded}</span></p>
+          <p className="life-sub">{pct(s.adherence)} of all the work done</p>
+        </div>
+        <div className="life-head">
+          <p className="life-k">Lifted</p>
+          <p className="life-v tnum" title={`${fmt.format(s.tonnage)} lb`}>{s.tonnage >= 100_000 ? compact.format(s.tonnage) : fmt.format(s.tonnage)} lb</p>
+          {liftedLike(s.tonnage) && <p className="life-sub">{liftedLike(s.tonnage)}</p>}
+        </div>
+      </div>
+      <dl className="ledger tnum">
+        <div><dt>Lost gains</dt><dd>{fmt.format(s.lostLb)} lb</dd></div>
+        <div><dt>Sessions</dt><dd>{fmt.format(s.sessions)}</dd></div>
+        <div><dt>Personal records</dt><dd>{fmt.format(s.prs)}</dd></div>
+        <div><dt>Best streak</dt><dd>{s.bestStreak} {s.bestStreak === 1 ? 'week' : 'weeks'}</dd></div>
+        <div><dt>Total XP</dt><dd>{fmt.format(s.xp)}</dd></div>
       </dl>
 
       {s.improvements.length > 0 && (
@@ -59,7 +70,7 @@ export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Pro
           <p className="mini-h">Biggest strength gains (estimated one-rep max)</p>
           <ul className="yr-list">
             {s.improvements.map((i) => (
-              <li key={i.variant} className="tnum"><span>{i.name}</span><span>{i.from} → {i.to} lb <span className="muted">+{pct(i.gain)}</span></span></li>
+              <li key={i.variant} className="tnum"><span>{i.name}</span><span className="yr-gain">{i.from} → {i.to} lb <span className="muted">+{pct(i.gain)}</span></span></li>
             ))}
           </ul>
         </div>

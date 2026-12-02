@@ -143,3 +143,5 @@
 .ledger dt { font-size: var(--text-s); color: var(--text-muted); }
 .ledger dd { font-weight: 700; font-size: var(--text-m); text-align: right; }
 @media (max-width: 374px) { .ledger { grid-template-columns: 1fr; } }
+.life-of { font-size: var(--text-m); color: var(--text-muted); font-weight: 600; }
+.yr-gain { white-space: nowrap; }
