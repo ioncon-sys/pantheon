@@ -66,7 +66,14 @@ function Medal({ b }: { b: Badge }) {
       <Face id={b.id} earned={earned} />
       <span className="medal-title">{b.title}</span>
       <span className="medal-detail">{b.detail}</span>
-      <span className="medal-date tnum">{earned ? `Earned ${when(b.earnedOn!)}` : 'Not yet'}</span>
+      {!earned && b.progress !== undefined && b.progress > 0 ? (
+        <span className="medal-progress tnum">
+          <span className="medal-meter" aria-hidden><span style={{ width: `${b.progress * 100}%` }} /></span>
+          {Math.floor(b.progress * 100)}% there
+        </span>
+      ) : (
+        <span className="medal-date tnum">{earned ? `Earned ${when(b.earnedOn!)}` : 'Not yet'}</span>
+      )}
     </li>
   );
 }

@@ -7,6 +7,8 @@ export interface Badge {
   title: string;
   detail: string;
   earnedOn?: LocalDate;
+  /** For badges not yet earned: how far along, as a fraction from 0 to 1. */
+  progress?: number;
 }
 
 /** Round-number tonnage milestones, with a rough real-world equivalent (SPEC 10). */
@@ -42,7 +44,7 @@ export function badges(
     running += s.tonnage;
     for (const [t] of TONNAGE) if (running >= t && !crossed.has(t)) crossed.set(t, s.on);
   }
-  for (const [t, like] of TONNAGE) out.push({ id: `tonnage-${t}`, title: `${fmt.format(t)} lb lifted`, detail: `That's ${like}.`, earnedOn: crossed.get(t) });
+  for (const [t, like] of TONNAGE) out.push({ id: `tonnage-${t}`, title: `${fmt.format(t)} lb lifted`, detail: `That's ${like}.`, earnedOn: crossed.get(t), progress: Math.min(1, running / t) });
 
   const weekEnd = (week: number) => game.events.filter((e) => e.week === week && e.type === 'week')[0]?.on;
   const firstFull = game.weeks.find((w) => w.outcome === 'complete' || w.outcome === 'paused');
@@ -51,11 +53,11 @@ export function badges(
   for (const n of STREAKS) {
     // A streak of n is reached in the week whose result takes it to n.
     const w = game.weeks.find((x) => x.outcome === 'complete' && x.streakBefore + 1 === n);
-    out.push({ id: `streak-${n}`, title: `${n}-week streak`, detail: `${n} complete weeks in a row.`, earnedOn: w ? weekEnd(w.week) : undefined });
+    out.push({ id: `streak-${n}`, title: `${n}-week streak`, detail: `${n} complete weeks in a row.`, earnedOn: w ? weekEnd(w.week) : undefined, progress: Math.min(1, game.streak / n) });
   }
 
   const sessions = game.events.filter((e) => e.type === 'session');
-  out.push({ id: 'sessions-100', title: '100 sessions', detail: 'A hundred sessions finished.', earnedOn: sessions[99]?.on });
+  out.push({ id: 'sessions-100', title: '100 sessions', detail: 'A hundred sessions finished.', earnedOn: sessions[99]?.on, progress: Math.min(1, sessions.length / 100) });
 
   const fast = sprints.find((s) => s.sec < 30);
   out.push({ id: 'sprint-sub-30', title: 'Sub-30-second sprint block', detail: 'All your sprint reps in under 30 seconds of running.', earnedOn: fast?.on });

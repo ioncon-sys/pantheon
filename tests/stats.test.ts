@@ -60,3 +60,13 @@ describe('lifetime comparison', () => {
     expect(liftedLike(509_305)).toBe('More than a blue whale');
   });
 });
+
+describe('badge progress', () => {
+  it('reports how far along an unearned tonnage badge is', () => {
+    const game = { events: [], total: 0, weeks: [], streak: 0, longestStreak: 0, prs: [], lost: [] } as unknown as Parameters<typeof badges>[1];
+    const sets = [{ on: '2026-12-02', at: 1, variant: 'x@home', itemId: 'x', exercise: 'X', load: 100, reps: 25, tonnage: 2500 }] as unknown as Parameters<typeof badges>[0];
+    const b = badges(sets, game).find((x) => x.id === 'tonnage-10000')!;
+    expect(b.earnedOn).toBeUndefined();
+    expect(b.progress).toBe(0.25);
+  });
+});
