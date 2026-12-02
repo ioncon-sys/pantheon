@@ -41,7 +41,7 @@ export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Pro
 
       <dl className="tiles">
         <div className="tile"><dt>Weeks complete</dt><dd>{s.weeksComplete}<span className="tile-of"> / {s.weeksEnded}</span></dd></div>
-        <div className="tile"><dt>Adherence</dt><dd>{pct(s.adherence)}</dd></div>
+        <div className="tile"><dt>Work done</dt><dd>{pct(s.adherence)}</dd></div>
         <div className="tile"><dt>Lifted</dt><dd>{fmt.format(s.tonnage)} lb</dd></div>
         <div className="tile"><dt>Lost gains</dt><dd>{fmt.format(s.lostLb)} lb</dd></div>
         <div className="tile"><dt>Sessions</dt><dd>{fmt.format(s.sessions)}</dd></div>
@@ -52,7 +52,7 @@ export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Pro
 
       {s.improvements.length > 0 && (
         <div className="yr-block">
-          <p className="mini-h">Biggest improvements (estimated 1RM)</p>
+          <p className="mini-h">Biggest strength gains (estimated one-rep max)</p>
           <ul className="yr-list">
             {s.improvements.map((i) => (
               <li key={i.variant} className="tnum"><span>{i.name}</span><span>{i.from} → {i.to} lb <span className="muted">+{pct(i.gain)}</span></span></li>

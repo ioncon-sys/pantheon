@@ -41,8 +41,8 @@ export function ProgressSection({ seed, calendar, state, sets, today }: Props) {
     ? []
     : series.load.some((l) => l > 0)
       ? [
-          { name: 'Top load', tone: 'chart-1', values: series.load },
-          { name: 'Estimated 1RM', tone: 'chart-2', values: series.e1rm.map((v) => Math.round(v)) },
+          { name: 'Top set', tone: 'chart-1', values: series.load },
+          { name: 'Estimated max', tone: 'chart-2', values: series.e1rm.map((v) => Math.round(v)) },
         ]
       : series.seconds.some((s) => s > 0)
         ? [{ name: 'Longest hold', tone: 'chart-1', values: series.seconds }]
@@ -78,8 +78,9 @@ export function ProgressSection({ seed, calendar, state, sets, today }: Props) {
           </label>
           {series && series.dates.length > 0 && (
             <>
-              {best && <p className="block-text tnum">Best: {best.load} lb top set · estimated 1RM {compactNum(best.e1)} lb</p>}
-              <LineChart title={unit === 'lb' ? 'Load and estimated 1RM, lb' : unit === 's' ? 'Longest hold, seconds' : 'Best set, reps'} labels={series.dates.map(short)} series={lines} unit={unit} />
+              {best && <p className="block-text tnum">Heaviest set: {best.load} lb. Estimated one-rep max: {compactNum(best.e1)} lb.</p>}
+              <LineChart title={unit === 'lb' ? 'Top set and estimated max, lb' : unit === 's' ? 'Longest hold, seconds' : 'Best set, reps'} labels={series.dates.map(short)} series={lines} unit={unit} />
+              {unit === 'lb' && <p className="chart-note">Estimated max is the most you could likely lift for one rep, worked out from your weight and reps.</p>}
             </>
           )}
         </>
