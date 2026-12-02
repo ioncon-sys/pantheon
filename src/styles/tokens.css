@@ -1,26 +1,26 @@
-/* Future medieval: forged steel, parchment and brass, with a HUD edge. Contrast pairs are checked in tests/contrast.test.ts. */
+/* Bronze and marble under a night sky: warm parchment text, gold, verdigris. Contrast pairs are checked in tests/contrast.test.ts. */
 :root {
   color-scheme: dark;
 
   /* Palette */
-  --bg: #08090c;
-  --surface: #111419;
-  --surface-2: #1a1e25;
-  --line: #2c323c;
+  --bg: #0c0b10;
+  --surface: #17151c;
+  --surface-2: #221f28;
+  --line: #38333f;
   /* Control edges: at least 3:1 against surfaces (WCAG 1.4.11), so every button reads as a button. */
-  --line-strong: #5f6775;
-  --text: #ede6d6;
-  --text-muted: #a8afba;
+  --line-strong: #7c7486;
+  --text: #fbf7ee;
+  --text-muted: #d4cdbf;
   /* Inactive, non-interactive text only (days before the program starts). */
-  --text-faint: #6b717c;
+  --text-faint: #8f8898;
   /* Weekly sets per muscle: one gold hue, brighter is more (dark theme). */
   --vol-1: #5a4421;
   --vol-2: #8c6627;
   --vol-3: #c48f30;
   --vol-4: #f2c76a;
-  --gold: #d8a74a;
-  --teal: #2fbfae;
-  --ember: #e8643c;
+  --gold: #e4b352;
+  --teal: #3cc9b7;
+  --ember: #f2744c;
   /* Chart series (dataviz validator: dark band, CVD and contrast all pass on --surface). */
   --chart-1: #24a797;
   --chart-2: #c48f30;
@@ -31,8 +31,9 @@
   --bolt-god-glow: #3da9ff;
   --bolt-god-outer: #1b6bff;
 
-  /* Type: a modern blackletter for titles and god names, an angular technical face for the rest. */
-  --font: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  /* Type: blackletter for titles and god names, a humanist sans for reading, inscription capitals for labels. */
+  --font: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-label: 'Cinzel', Georgia, serif;
   --font-display: 'Grenze Gotisch Variable', 'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif;
   --font-inscription: var(--font-display);
   --wdth-tight: 100%;
@@ -54,11 +55,13 @@
   --s8: 32px;
   --s10: 40px;
   --gutter: var(--s5);
-  --radius: 0px;
-  /* Chamfered plate corners (armour and HUD), used instead of rounding. */
-  --cut: 9px;
-  --plate: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-  --plate-s: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  --radius: 14px;
+  /* Shapes are rounded now (see myth.css); the old chamfer clip-paths resolve to nothing. */
+  --plate: none;
+  --plate-s: none;
+  --pill: 999px;
+  /* A Greek key (meander) band, drawn in gold. */
+  --meander: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M0 9.25H14M11.5 9.25V.75H2.75v6h6v-3h-3' fill='none' stroke='%23e4b352' stroke-width='1.1'/%3E%3C/svg%3E");
   --tap: 44px;
   --hairline: 1px solid var(--line);
 

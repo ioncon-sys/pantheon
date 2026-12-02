@@ -1,6 +1,6 @@
 /*
- * Future medieval: blackletter titles, an angular technical face, chamfered steel plates,
- * engraved small-caps labels. Loaded last; changes shape and type only. Colour meanings stay:
+ * Blackletter titles and engraved small-caps labels. Shapes and the bronze-and-marble surfaces
+ * are in myth.css, which loads after this file. Colour meanings stay:
  * gold = achievement, teal = done, ember = overdue and lost gains, blue = Zeus only.
  */
 

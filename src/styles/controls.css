@@ -35,7 +35,9 @@
 .god-chip-text { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--text-s); }
 .god-chip-text .god-name { font-size: var(--text-l); }
 .god-chip svg:last-child { color: var(--text-muted); }
-.head-actions { margin-top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s2); }
+.head-actions { margin: var(--s3) calc(-1 * var(--gutter)) 0; padding: 2px var(--gutter); display: flex; flex-wrap: nowrap; gap: var(--s2); overflow-x: auto; scrollbar-width: none; }
+.head-actions::-webkit-scrollbar { display: none; }
+.head-actions > * { flex: none; }
 .head-actions:empty { display: none; }
 .head-links { display: none; }
 
@@ -197,3 +199,12 @@ details[open] > .fold-btn svg:last-child { transform: rotate(180deg); }
 .god-chip { position: relative; }
 .god-chip-meter { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 3px; background: var(--line); }
 .god-chip-meter > span { display: block; height: 100%; background: var(--gold); }
+
+/* Compact header: status row and the short-on-time switch as a chip */
+.head-status { margin-top: var(--s2); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.head-status .god-chip { margin-top: 0; }
+.head-status .head-streak { margin-top: 0; text-align: right; }
+.toggle-chip { gap: var(--s2); }
+.toggle-chip .switch { transform: scale(0.85); margin-left: -2px; }
+.head-meta { margin-top: 0; }
+.head-today { color: var(--text); font-weight: 600; }

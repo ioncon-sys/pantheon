@@ -397,3 +397,17 @@
 .medal-meter > span { display: block; height: 100%; background: var(--gold); }
 
 .sync-error { margin-top: var(--s2); padding: var(--s2) var(--s3); font-size: var(--text-s); color: var(--text); background: var(--surface-2); border-left: 3px solid var(--ember); }
+
+/* A habit's moves open directly under that habit */
+.habit-moves { grid-column: 1 / -1; }
+.habit-moves .habit-open { margin: 0 var(--s3) var(--s3); clip-path: none; background: var(--bg); }
+
+/* Backup reminder: one compact row */
+.backup-card { grid-template-columns: 1fr auto; align-items: center; padding: var(--s3); gap: var(--s3); }
+.backup-card .btn-row { margin: 0; flex-wrap: nowrap; }
+/* Daily habits: thinner rows */
+.habits { margin-top: var(--s3); }
+.habits .habit { grid-template-columns: 52px 1fr; }
+.habits .habit-check { width: 52px; height: 48px; }
+.habits .habit-name { min-height: 48px; }
+.habits .habits-row { margin-top: var(--s1); }

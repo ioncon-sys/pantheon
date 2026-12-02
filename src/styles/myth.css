@@ -1,0 +1,144 @@
+/*
+ * Bronze and marble: rounded, warm and lit from above, in place of chamfered steel boxes.
+ * Loaded last. Colour meanings are unchanged: gold = achievement and the main action,
+ * verdigris teal = done, ember = overdue and lost gains, blue = Zeus only.
+ */
+
+/* Night sky with a warm glow over Olympus */
+body {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(228 179 82 / 0.10), transparent 60%),
+    radial-gradient(80% 50% at 100% 100%, rgb(60 201 183 / 0.05), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  font-weight: 500;
+}
+
+/* Cards: rounded tablets lit from the top edge, no outlines */
+.group, .chart, .standing, .review-card, .countdown-card, .yr-hero, .ym-detail, .habit-open, .chart-empty,
+.tiles, .habits-row, .life-head, .welcome, .week-done, .olympus, .medal, .pr-medal, .spark, .body-map,
+.runner-pair, .backup-card, .banner, .demo-note, .item-why, .warn {
+  clip-path: none;
+  border-radius: var(--radius);
+}
+.group, .chart, .habits-row, .life-head, .medal, .pr-medal, .standing, .countdown-card, .yr-hero, .olympus {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 70%, var(--surface)), var(--surface) 140px);
+  box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.07), 0 10px 30px -18px rgb(0 0 0 / 0.8);
+}
+.group, .habits-row, .tiles { overflow: hidden; }
+
+/* A Greek key along the top of each session, the week header and sheets */
+.group { position: relative; padding-top: calc(var(--s4) + 6px); }
+.group::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px;
+  background: var(--meander) repeat-x 0 0 / 14px 10px; opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.wk-head { background: none; padding-bottom: var(--s3); }
+.wk-head::after {
+  content: ''; display: block; height: 10px; margin-top: var(--s3);
+  background: var(--meander) repeat-x 0 0 / 14px 10px; opacity: 0.5;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.sheet { clip-path: none; border-radius: 22px 22px 0 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 50%, transparent), 0 -20px 50px rgb(0 0 0 / 0.6); }
+
+/* Section headings flanked by fine gold rules, like an inscription */
+.section-h:not(.fold-btn) { gap: var(--s3); }
+.section-h:not(.fold-btn)::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, currentColor 55%, transparent), transparent); }
+
+/* Buttons: pills. Primary is polished gold; secondary is dark bronze with a visible rim. */
+.btn, .btn-primary, .sheet-btn, .sheet-close, .pick, .chip, .seg-btn, .toggle, .god-chip, .rest-btn, .text-in, .select, .item-tag, .runner-code, .tip {
+  clip-path: none;
+  border-radius: var(--pill);
+}
+.btn-primary {
+  background: linear-gradient(180deg, #f3cd73, #d49a35);
+  color: #1d1406;
+  box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), inset 0 -2px 0 rgb(120 72 10 / 0.35), 0 6px 18px -8px rgb(228 179 82 / 0.6);
+  text-transform: none; letter-spacing: 0.01em; font-size: var(--text-m); font-weight: 700;
+}
+.btn-primary:disabled { background: var(--surface-2); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn, .sheet-close, .sheet-btn, .toggle, .seg-btn, .chip, .pick {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 85%, white 3%), var(--surface-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line-strong) 85%, var(--gold)), inset 0 1px 0 rgb(255 240 210 / 0.06);
+  color: var(--text);
+}
+.chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'] {
+  background: color-mix(in srgb, var(--gold) 22%, var(--surface-2));
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+  color: var(--text);
+}
+.btn-sm { padding: 0 var(--s4); }
+.seg { gap: var(--s2); }
+
+/* Round buttons: week arrows, disclosure chevrons, steppers, set Done */
+.icon-btn, .disclose, .stepper-btn, .logger-done { clip-path: none; border-radius: 50%; }
+.icon-btn { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.disclose { background: color-mix(in srgb, var(--surface-2) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.stepper { clip-path: none; border-radius: var(--pill); }
+.stepper-input { border-radius: 10px; }
+.logger-done { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true'] { background: var(--teal); color: var(--bg); box-shadow: none; }
+
+/* The check: a bronze coin. Untouched it is a ring; done it fills with verdigris. */
+.check-box {
+  clip-path: none; border-radius: 50%;
+  width: 32px; height: 32px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--surface-2) 60%, #fff 6%), var(--surface-2) 70%);
+  box-shadow: inset 0 0 0 2px #8f7449, inset 0 0 0 3.5px var(--surface-2), inset 0 0 0 4.5px rgb(143 116 73 / 0.45);
+  color: rgb(212 205 191 / 0.45);
+}
+.check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 2px var(--teal); color: var(--teal); }
+.check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box {
+  background: radial-gradient(circle at 35% 30%, #7ff0de, var(--teal) 55%, #1f8c80);
+  box-shadow: 0 0 0 1px rgb(60 201 183 / 0.35), 0 0 14px -2px rgb(60 201 183 / 0.6);
+  color: #062420;
+}
+
+/* Small labels: less shouting, more legible */
+.block-h, .section-h, .mini-h, .sheet-label, .tile dt, .god-status, .celebrate-eyebrow, .chart-title, .life-k {
+  letter-spacing: 0.1em; color: color-mix(in srgb, var(--text-muted) 85%, var(--gold));
+}
+.muted, .item-rx, .item-cue, .group-meta, .head-meta, .block-note, .block-text { color: var(--text-muted); }
+.item-name { font-weight: 600; }
+
+/* Tab bar: a frosted band with a glowing gold mark on the current tab */
+.tabs { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -1px 0 color-mix(in srgb, var(--gold) 25%, var(--line)); }
+.tab { clip-path: none; border-radius: 14px; }
+.tab[aria-current='page'] { background: color-mix(in srgb, var(--gold) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
+
+/* Medal faces and medallions keep their octagons (struck metal), everything around them is rounded */
+.welcome, .week-done { box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.08), inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent); }
+.review-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); }
+.wd-week, .runner-jump, .ym-cell { clip-path: none; border-radius: 10px; }
+.rest { clip-path: none; border-radius: 18px; }
+.undo-bar, .pr-toast { clip-path: none; border-radius: 18px; }
+
+/* Type: lining, even-width figures for every number; inscription capitals for small labels */
+html { font-variant-numeric: lining-nums; }
+.tnum { font-variant-numeric: lining-nums tabular-nums; }
+.block-h, .section-h, .mini-h, .sheet-label, .tile dt, .god-status, .celebrate-eyebrow, .chart-title, .life-k,
+.item-k, .welcome-eyebrow, .week-done-k, .standing-eyebrow, .pr-toast-h, .body-key-h, .tab, .oly-key, .body-side, .runner-code, .stamp {
+  font-family: var(--font-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.item-k { font-size: 0.75rem; }
+body { font-size: 1.0625rem; }
+
+/* Refinements */
+.group::before { opacity: 0.38; background-size: 12px 9px; height: 9px; }
+.wk-head::after { opacity: 0.35; background-size: 12px 9px; height: 9px; }
+.god-chip-meter { left: 18px; right: 18px; bottom: 5px; border-radius: 2px; overflow: hidden; }
+.tab { box-shadow: none; background: transparent; }
+.tab:not([aria-current='page']) { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.runner-seg { border-radius: 4px; }
+.meter, .meter-fill, .medal-meter, .medal-meter > span { border-radius: 3px; }
+/* Exercise rows never grow wider than their card (charts measure the space they are given). */
+.item { grid-template-columns: 60px minmax(0, 1fr); }
+.item-body, .item-open, .item-history, .spark, .spark-plot { min-width: 0; }
+.spark-plot svg { max-width: 100%; }
+.item-main { min-width: 0; }
+@media (max-width: 374px) { .tab { font-size: 0.6875rem; letter-spacing: 0.03em; white-space: nowrap; } }

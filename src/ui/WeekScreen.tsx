@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isoWeekday, type LocalDate } from '../date/civil';
-import { dateRange, fullDate } from '../date/format';
+import { dateRange, dayOfMonth, shortMonth, shortWeekday } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
 import type { Seed } from '../seed/schema';
 import type { Standing } from '../config/game';
@@ -169,8 +169,17 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const injury = weekNo === currentWeek ? longInjury(state, today) : undefined;
   const showInstall = weekNo === currentWeek && !installDismissed && isIos() && !isInstalled();
   const firstAt = events?.length ? Math.min(...events.map((e) => e.at)) : undefined;
+  // With cloud sync done in the last two weeks, the cloud already holds a copy: no nagging.
+  const syncedRecently = (() => {
+    try {
+      return Date.now() - Number(localStorage.getItem('pantheon.sync.last') ?? 0) < 14 * 86_400_000;
+    } catch {
+      return false;
+    }
+  })();
   const showBackup =
     weekNo === currentWeek &&
+    !syncedRecently &&
     backupDue(today, events?.length ?? 0, firstAt === undefined ? undefined : localDateAt(new Date(firstAt), calendar.timeZone), backedUp, (backupSnoozed || undefined) as LocalDate | undefined);
   const saved = weekNo === currentWeek && view.week.ratio === 1 && isoWeekday(today) >= 6 && weekSaved(seed, calendar, events ?? [], weekNo);
   const openCount = view.sections.flatMap((x) => x.sessions).flatMap((x) => [...x.items, ...x.collapsed]).filter((v) => ['due', 'upcoming', 'overdue'].includes(v.timing.kind)).length;
@@ -200,7 +209,6 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
     <>
       <header className="wk-head">
         <span className="head-emblem" data-god={standing.god.id} aria-hidden><Emblem god={standing.god.id} size={112} /></span>
-        <p className="head-date">{fullDate(today)}</p>
         <div className="wk-row">
           <div className="wk-nav">
             <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => goWeek(weekNo - 1)}><ChevronLeft /></button>
@@ -215,38 +223,39 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           <Ring ratio={ring.ratio} label={shortOnTime ? 'Essentials done' : 'Week done'} />
         </div>
         <p className="head-meta tnum">
-          {dateRange(plan.week.start, plan.week.end)}
+          <span className="head-today">{shortWeekday(today)} {dayOfMonth(today)} {shortMonth(today)}</span>
+          <span> · {dateRange(plan.week.start, plan.week.end)}</span>
           {plan.week.isDeload && <> · <span className="deload-word">Deload week</span></>}
+          {!view.weekEnded && <span> · {view.minutesLeft > 0 ? `${view.minutesLeft} min left ${scope}` : `nothing left ${scope}`}</span>}
         </p>
-        <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}, ${Math.round((standing.intoLevel / standing.levelSpan) * 100)}% to level ${standing.level + 1}. Open Ascent`}>
-          <span className="god-chip-mark"><Emblem god={standing.god.id} size={20} /></span>
-          <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
-          <span className="god-chip-meter" aria-hidden><span style={{ width: `${Math.min(100, (standing.intoLevel / standing.levelSpan) * 100)}%` }} /></span>
-          <ChevronRight />
-        </button>
-        <p className="head-streak tnum" data-on={game.streak > 0 || undefined}>
-          <Flame />
-          {game.streak > 0 ? `${game.streak}-week streak` : 'No streak yet'}
-          {multiplierFor(game.streak) > 1 && <span className="mult">×{multiplierFor(game.streak)} XP</span>}
-          {game.weeks.find((w) => w.week === weekNo)?.outcome === 'paused' && <span className="muted"> · paused this week</span>}
-        </p>
-        {!view.weekEnded && (
-          <div className="wk-time">
-            <p className="tnum">{view.minutesLeft > 0 ? `${view.minutesLeft} min left ${scope}` : `Nothing left ${scope}`}</p>
-            <button type="button" className="toggle" role="switch" aria-checked={shortOnTime} onClick={() => setShortOnTime(!shortOnTime)}>
-              Short on time<span className="switch" aria-hidden />
-            </button>
-          </div>
-        )}
+        <div className="head-status">
+          <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}, ${Math.round((standing.intoLevel / standing.levelSpan) * 100)}% to level ${standing.level + 1}. Open Ascent`}>
+            <span className="god-chip-mark"><Emblem god={standing.god.id} size={20} /></span>
+            <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
+            <span className="god-chip-meter" aria-hidden><span style={{ width: `${Math.min(100, (standing.intoLevel / standing.levelSpan) * 100)}%` }} /></span>
+            <ChevronRight />
+          </button>
+          <p className="head-streak tnum" data-on={game.streak > 0 || undefined}>
+            <Flame />
+            {game.streak > 0 ? `${game.streak}-week streak` : 'No streak yet'}
+            {multiplierFor(game.streak) > 1 && <span className="mult">×{multiplierFor(game.streak)} XP</span>}
+            {game.weeks.find((w) => w.week === weekNo)?.outcome === 'paused' && <span className="muted"> · paused</span>}
+          </p>
+        </div>
         <div className="head-actions">
           {weekNo !== currentWeek && (
-            <button type="button" className="btn btn-sm" onClick={() => goWeek(currentWeek)}><Back /> Back to this week</button>
+            <button type="button" className="btn btn-sm" onClick={() => goWeek(currentWeek)}><Back /> This week</button>
+          )}
+          {!view.weekEnded && (
+            <button type="button" className="btn btn-sm toggle-chip" role="switch" aria-checked={shortOnTime} onClick={() => setShortOnTime(!shortOnTime)}>
+              <span className="switch" aria-hidden />Short on time
+            </button>
+          )}
+          {weekNo === currentWeek && !view.weekEnded && (
+            <button type="button" className="btn btn-sm" onClick={() => setPassOpen(true)}><Shield /> Sick or hurt</button>
           )}
           {reviewNo >= 1 && !mondayCard && (
             <button type="button" className="btn btn-sm" onClick={openReview}><Scroll /> Week {reviewNo} review</button>
-          )}
-          {weekNo === currentWeek && !view.weekEnded && (
-            <button type="button" className="btn btn-sm" onClick={() => setPassOpen(true)}><Shield /> I'm sick or hurt</button>
           )}
         </div>
       </header>
@@ -265,11 +274,11 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       )}
 
       {showBackup && (
-        <div className="review-card">
-          <p><strong>Back up your log.</strong> {backedUp ? 'It has been two weeks since your last backup.' : 'You have two weeks of training on this phone and no backup yet.'} Save it to Files so a lost phone doesn't mean lost gains.</p>
+        <div className="review-card backup-card">
+          <p><strong>{backedUp ? 'Two weeks since your last backup.' : 'No backup yet.'}</strong> Save your log, or turn on Sync in Settings.</p>
           <div className="btn-row">
-            <button type="button" className="btn-primary" onClick={() => void backUp('json', today).then((r) => r !== 'cancelled' && setBackedUp(lastBackup()))}>Back up now</button>
-            <button type="button" className="btn" onClick={() => setBackupSnoozed(today)}>Later</button>
+            <button type="button" className="btn-primary btn-sm" onClick={() => void backUp('json', today).then((r) => r !== 'cancelled' && setBackedUp(lastBackup()))}>Back up</button>
+            <button type="button" className="btn btn-sm" onClick={() => setBackupSnoozed(today)}>Later</button>
           </div>
         </div>
       )}

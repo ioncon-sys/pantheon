@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { Seed } from '../seed/schema';
 import { habitKey, type WeekState } from '../week/events';
@@ -20,10 +20,6 @@ export function HabitStrip({ seed, state, today, week }: Props) {
   const [pop, setPop] = useState<{ id: string; at: number }>();
   const habits = habitsOn(seed, today);
   const streak = habitStreak(seed, state, today, seed.program.start_date);
-  const shown = habits.find((h) => h.id === open);
-  // Keep the last habit's moves on screen while its drawer closes.
-  const lastShown = useRef(shown);
-  if (shown) lastShown.current = shown;
 
   return (
     <section className="habits" aria-labelledby="habits-h">
@@ -54,27 +50,22 @@ export function HabitStrip({ seed, state, today, week }: Props) {
                 <span className="habit-label"><span className="habit-title"><span className="habit-icon" aria-hidden>{h.time_of_day === 'morning' ? <Sun /> : h.time_of_day === 'evening' ? <Moon /> : <Path />}</span>{h.name}</span><span className="muted tnum">{h.est_minutes} min{h.required === false ? ' · optional' : ''}</span></span>
                 <span className="disclose" aria-hidden><ChevronDown /></span>
               </button>
+              <Collapse open={open === h.id} className="habit-moves">
+                <div className="habit-open">
+                  {h.items && (
+                    <ul>
+                      {h.items.map((m) => (
+                        <li key={m.exercise}><span>{m.exercise}</span><span className="muted">{m.dose}</span></li>
+                      ))}
+                    </ul>
+                  )}
+                  {h.note && <p className="muted">{h.note}</p>}
+                </div>
+              </Collapse>
             </li>
           );
         })}
       </ul>
-      <Collapse open={!!shown}>
-        {(shown ?? lastShown.current) && (() => {
-          const h = (shown ?? lastShown.current)!;
-          return (
-        <div className="habit-open">
-          {h.items && (
-            <ul>
-              {h.items.map((m) => (
-                <li key={m.exercise}><span>{m.exercise}</span><span className="muted">{m.dose}</span></li>
-              ))}
-            </ul>
-          )}
-          {h.note && <p className="muted">{h.note}</p>}
-        </div>
-          );
-        })()}
-      </Collapse>
     </section>
   );
 }
