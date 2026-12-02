@@ -2,7 +2,7 @@ import type { Seed } from '../seed/schema';
 import { db } from '../store/db';
 import { backUp, lastBackup, protectStorage } from './platform';
 import { importEvents, parseExport } from '../store/import';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { saveEquipment, saveProgram, setArchived } from './actions';
 import { fullDate } from '../date/format';
 import type { LocalDate } from '../date/civil';
@@ -32,7 +32,7 @@ function Switch({ label, hint, on, set }: { label: string; hint: string; on: boo
   );
 }
 
-export function SettingsScreen({ seed, today, week, prefs, archivedAt }: { seed: Seed; today: LocalDate; week: number; prefs: Prefs; archivedAt?: number }) {
+export function SettingsScreen({ seed, today, week, prefs, archivedAt, sync }: { seed: Seed; today: LocalDate; week: number; prefs: Prefs; archivedAt?: number; sync: ReactNode }) {
   const [backedUp, setBackedUp] = useState(lastBackup());
   const [persisted, setPersisted] = useState<boolean>();
   useEffect(() => void protectStorage().then(setPersisted), []);
@@ -70,9 +70,11 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt }: { seed:
 
       <EquipmentSection seed={seed} week={week} />
 
+      {sync}
+
       <section className="block" aria-labelledby="data-h">
         <h2 id="data-h" className="block-h">Your data</h2>
-        <p className="block-text">Everything is stored on this phone. Nothing is ever deleted: un-checking adds a record rather than erasing one. Until sync arrives, a backup is the only other copy.</p>
+        <p className="block-text">Everything is stored on this phone. Nothing is ever deleted: un-checking adds a record rather than erasing one. With sync on, the cloud keeps a copy too; a backup file is still worth saving now and then.</p>
         <dl className="facts">
           <dt>Last backup</dt><dd>{backedUp ? `${fullDate(backedUp)} ${backedUp.slice(0, 4)}` : 'Never'}</dd>
           <dt>Storage</dt><dd>{persisted === true ? 'Protected: the browser will not clear it' : persisted === false ? 'Not protected yet. Installing the app to your home screen helps.' : 'Checking…'}</dd>

@@ -32,6 +32,8 @@ import '../styles/theme.css';
 import '../styles/controls.css';
 import { TopLayer } from './TopLayer';
 import { Face } from './Medals';
+import { useCloudSync } from './useCloudSync';
+import { SyncSection } from './SyncSection';
 import '../styles/transitions.css';
 
 const ITEM_NAMES = new Map(seed.sessions.flatMap((x) => x.items.map((i) => [i.id, i.exercise] as const)));
@@ -82,6 +84,7 @@ export function App() {
   const [restSound, setRestSound] = usePref('restSound', true);
   const [weighIn, setWeighIn] = usePref('weighInPrompt', seed.program.notifications.weigh_in_prompt.in_app_card);
   const events = useAllEvents();
+  const sync = useCloudSync(events?.length);
   const updateReady = useUpdateReady();
 
   const state = useMemo(() => foldEvents(events ?? []), [events]);
@@ -223,7 +226,7 @@ export function App() {
           </>
         )}
         {tab === 'settings' && (
-          <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} prefs={{ restOn, setRestOn, restSound, setRestSound, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
+          <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} sync={<SyncSection state={sync.state} signIn={() => void sync.signIn()} signOut={() => void sync.signOut()} syncNow={() => void sync.syncNow()} />} prefs={{ restOn, setRestOn, restSound, setRestSound, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
         )}
       </main>
 

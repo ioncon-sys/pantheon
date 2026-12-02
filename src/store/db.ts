@@ -3,10 +3,13 @@ import type { NewEvent, PantheonEvent } from '../week/events';
 
 export class PantheonDb extends Dexie {
   events!: Table<PantheonEvent, string>;
+  /** Ids of events the cloud already holds (uploaded from here, or downloaded). Sync bookkeeping only. */
+  synced!: Table<{ id: string }, string>;
 
   constructor(name = 'pantheon') {
     super(name);
     this.version(1).stores({ events: 'id, week, at' });
+    this.version(2).stores({ events: 'id, week, at', synced: 'id' });
   }
 }
 

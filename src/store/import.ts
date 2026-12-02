@@ -26,6 +26,12 @@ const event = z.discriminatedUnion('kind', [
 
 const file = z.object({ app: z.literal('pantheon'), format: z.literal(1), exportedAt: z.string(), program: z.object({ name: z.string(), version: z.number() }), events: z.array(event) }).strict();
 
+/** One event from outside (the cloud), validated strictly. Returns undefined for anything malformed. */
+export function parseEvent(raw: unknown): PantheonEvent | undefined {
+  const r = event.safeParse(raw);
+  return r.success ? (r.data as PantheonEvent) : undefined;
+}
+
 export function parseExport(text: string): PantheonEvent[] {
   const json: unknown = JSON.parse(text);
   const r = file.safeParse(json);

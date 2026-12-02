@@ -3,12 +3,18 @@
 SPEC.md defines milestones M0 to M5; M6 finished the parts of the spec that had no milestone.
 Everything below is a proposal. Each item says what it needs from Casey before it can start.
 
-## M7: Cloud sync (SPEC 2, decided)
-Firebase Auth (Google) and Firestore. The event log is already append-only with unique ids and
-client timestamps, so sync is a two-way merge of event ids: no conflicts, nothing overwritten.
-Security rules: each user reads and writes only their own documents.
-- **Needs from Casey:** a Firebase project on the free Spark plan (web app config) with Google sign-in enabled. Firebase Hosting is free too.
-- Accept when: two devices logging offline converge on the same history once online.
+## M7: Cloud sync (built; waiting on a phone test)
+Firebase Auth (Google) and Firestore on the free Spark plan, project `project-pantheon-ad834`.
+Each event is one document at `users/{uid}/events/{eventId}`, stamped with the server time it was
+stored. A sync round downloads what is new since the last round (with a one-minute overlap), adds
+anything missing locally after strict validation, then uploads whatever the cloud lacks in batches of
+400. Events are immutable and keyed by id, so this is a set union: nothing is overwritten or deleted.
+- Runs on start, when the app comes back to the foreground or online, and 3 s after anything is logged.
+- Firebase loads only once sync is turned on (a separate, precached chunk); offline use is unchanged.
+- Security rules: `firestore.rules`, pasted into Firestore > Rules. Own documents only, no deletes.
+- Tested: two simulated devices logging offline converge; a second round moves nothing; malformed cloud
+  documents are rejected; a new account re-uploads; large histories batch under the write limit.
+- **Needs from Casey:** paste the rules, then sign in on the phone and on a second device.
 
 ## Not planned: push reminders
 Dropped by Casey: scheduled push notifications need Firebase's paid (Blaze) plan. The in-app
