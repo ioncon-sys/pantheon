@@ -249,3 +249,4 @@ details.section[open] > summary::after { transform: rotate(-135deg); }
 .setting[aria-checked='true'] .switch::after { transform: translateX(14px); background: var(--bg); }
 
 .item-k { font-weight: 500; font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-right: 2px; }
+.item-pair { color: var(--text); }

@@ -26,6 +26,8 @@ interface Props {
   today: LocalDate;
   readOnly: boolean;
   groupPos: GroupPos;
+  /** Labels of the items this one alternates with, shown on the first of a superset. */
+  pairWith?: string[];
   onMenu: (v: ItemView) => void;
   onLog: () => void;
   lostLb?: number;
@@ -57,7 +59,7 @@ function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
   }
 }
 
-export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, onMenu, onLog, lostLb, onChecked }: Props) {
+export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, pairWith, onMenu, onLog, lostLb, onChecked }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   /** Bumped on each check so the pop, burst and row flash replay. */
@@ -110,6 +112,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
               </span>
             )
           )}
+          {pairWith && pairWith.length > 0 && !done && <span className="item-note item-pair">Superset with {pairWith.join(' and ')}: alternate their sets</span>}
           {t.ramp_sets && !done && <span className="item-note">{t.ramp_sets} lighter warm-up sets first</span>}
           {t.cue && !open && <span className="item-cue">{firstSentence(t.cue)}</span>}
           {status && (

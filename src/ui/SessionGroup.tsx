@@ -124,6 +124,7 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
             today={today}
             readOnly={readOnly}
             groupPos={pos[i]!}
+            pairWith={pos[i] === 'first' ? items.slice(i + 1).filter((x, k) => pos[i + 1 + k] !== 'solo' && k < 3 && x.plan.template.group === v.plan.template.group).map((x) => x.plan.template.label) : undefined}
             onMenu={(iv) => onMenu(iv, s)}
           />
         ))}
