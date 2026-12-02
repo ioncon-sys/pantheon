@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { XP } from '../src/config/game';
-import { computeGame, multiplierFor, personalRecords, reachedOn } from '../src/game/xp';
+import { computeGame, multiplierFor, personalRecords, reachedOn, weeklyPace, type XpEvent } from '../src/game/xp';
 import { seed } from '../src/seed/load';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 import type { LoggedSession } from '../src/engine/progression';
@@ -117,5 +117,17 @@ describe('when a god was reached', () => {
     expect(reachedOn(events, 450)).toBe('2026-12-03');
     expect(reachedOn(events, 551)).toBeUndefined();
     expect(reachedOn(events, 0)).toBeUndefined();
+  });
+});
+
+describe('weekly pace', () => {
+  const ev = (week: number, amount: number) => ({ type: 'item', amount, base: amount, on: '2026-12-01', week, ref: 'x' }) as unknown as XpEvent;
+  it('averages the four weeks before the current one', () => {
+    const events = [ev(1, 100), ev(2, 200), ev(3, 300), ev(4, 400), ev(5, 500), ev(6, 9999)];
+    expect(weeklyPace(events)).toBe((200 + 300 + 400 + 500) / 4);
+  });
+  it('is zero with nothing finished yet', () => {
+    expect(weeklyPace([ev(1, 50)])).toBe(0);
+    expect(weeklyPace([])).toBe(0);
   });
 });

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { PANTHEON, xpForLevel, type God, type Standing } from '../config/game';
 import { dayOfMonth, shortMonth } from '../date/format';
-import { reachedOn, type XpEvent } from '../game/xp';
+import { reachedOn, weeklyPace, type XpEvent } from '../game/xp';
 import { Emblem } from './Emblem';
 import { ChevronLeft, ChevronRight } from './Icons';
 
@@ -16,15 +16,6 @@ interface Props {
 const fmt = new Intl.NumberFormat('en-CA');
 
 /** One god: emblem, lore, what it takes, and your progress. Gods ahead stay veiled until reached. */
-/** Average XP over the last four finished weeks. */
-function weeklyPace(events: readonly XpEvent[]): number {
-  const last = Math.max(0, ...events.map((e) => e.week));
-  const from = Math.max(1, last - 4);
-  const weeks = last - from;
-  if (weeks <= 0) return 0;
-  return events.filter((e) => e.week >= from && e.week < last).reduce((t, e) => t + e.amount, 0) / weeks;
-}
-
 /** The seal behind each god's emblem: two octagonal rims and a ring of rays. */
 function GodSeal() {
   const c = 84;

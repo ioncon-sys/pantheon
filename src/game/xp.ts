@@ -172,3 +172,12 @@ export function reachedOn(events: readonly XpEvent[], xp: number): LocalDate | u
   }
   return undefined;
 }
+
+/** Average XP over the last four finished weeks. */
+export function weeklyPace(events: readonly XpEvent[]): number {
+  const last = Math.max(0, ...events.map((e) => e.week));
+  const from = Math.max(1, last - 4);
+  const weeks = last - from;
+  if (weeks <= 0) return 0;
+  return events.filter((e) => e.week >= from && e.week < last).reduce((t, e) => t + e.amount, 0) / weeks;
+}
