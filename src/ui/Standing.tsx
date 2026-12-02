@@ -1,17 +1,21 @@
 import type { Standing as StandingT } from '../config/game';
 import { Emblem } from './Emblem';
+import { GodSeal } from './GodSeal';
 
 const fmt = new Intl.NumberFormat('en-CA');
 
-/** Current god, level and progress through the level. */
+/** Current god on its seal, the level, and progress through the level in plain words. */
 export function Standing({ s }: { s: StandingT }) {
   const pct = Math.min(100, (s.intoLevel / s.levelSpan) * 100);
+  const summit = s.god.id === 'zeus';
   return (
-    <div className="standing" style={{ viewTransitionName: 'god-standing' }} data-summit={s.god.id === 'zeus' || undefined}>
-      <span className="standing-emblem">
-        <Emblem god={s.god.id} size={28} />
+    <div className="standing standing-hero" style={{ viewTransitionName: 'god-standing' }} data-summit={summit || undefined}>
+      <span className="standing-seal" aria-hidden>
+        <GodSeal tone={summit ? 'summit' : 'gold'} />
+        <Emblem god={s.god.id} size={44} />
       </span>
       <div className="standing-body">
+        <p className="standing-eyebrow">Your god</p>
         <p className="standing-line">
           <span className="god-name">{s.god.name}</span>
           <span className="standing-level">Level {s.level}</span>
@@ -27,10 +31,8 @@ export function Standing({ s }: { s: StandingT }) {
         >
           <span className="meter-fill" style={{ width: `${pct}%` }} />
         </div>
-        <p className="standing-xp tnum">
-          {fmt.format(s.intoLevel)} / {fmt.format(s.levelSpan)} XP
-          {s.next && s.xpToNextGod !== undefined && <span> · {fmt.format(s.xpToNextGod)} to {s.next.name}</span>}
-        </p>
+        <p className="standing-xp tnum">{fmt.format(s.levelSpan - s.intoLevel)} XP to level {s.level + 1}</p>
+        {s.next && s.xpToNextGod !== undefined && <p className="standing-xp tnum">{fmt.format(s.xpToNextGod)} XP to {s.next.name}</p>}
       </div>
     </div>
   );

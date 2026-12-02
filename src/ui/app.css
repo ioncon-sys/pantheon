@@ -125,3 +125,14 @@
 .ascent-row[data-state='current'] .ascent-where { color: var(--gold); font-weight: 600; }
 .ascent-row[data-summit] .ascent-where { color: var(--bolt-god-core); }
 .ascent-row[data-state='passed'] .ascent-mark { background: color-mix(in srgb, var(--gold) 65%, var(--line)); color: var(--bolt-core); }
+
+/* Standing hero on Ascent: the seal beside the level */
+.standing-hero { grid-template-columns: 104px 1fr; align-items: center; }
+.standing-seal { position: relative; width: 104px; height: 104px; display: grid; place-items: center; color: var(--bolt-core); }
+.standing-seal > svg:last-child { position: relative; filter: drop-shadow(0 0 8px rgb(217 164 65 / 0.6)); }
+.standing[data-summit] .standing-seal { color: var(--bolt-god-core); }
+.standing[data-summit] .standing-seal > svg:last-child { filter: drop-shadow(0 0 10px var(--bolt-god-glow)); }
+.standing-eyebrow { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.standing[data-summit] .standing-eyebrow { color: var(--bolt-god-core); }
+.standing-hero .standing-xp { margin-top: 4px; }
+.standing-hero .standing-xp + .standing-xp { margin-top: 0; }

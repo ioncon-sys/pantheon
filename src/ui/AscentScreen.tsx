@@ -45,7 +45,7 @@ export function AscentScreen({ standing, life, badges, progress, events }: Props
               <dt>{t.label}</dt>
               <dd>{t.value}</dd>
               {t.label === 'Week streak' && <dd className="tile-sub">Best {life.longestStreak}</dd>}
-              {t.label === 'Lost gains' && <dd className="tile-sub">Costs 1.5× XP</dd>}
+              {t.label === 'Lost gains' && <dd className="tile-sub">Each lb costs 1.5× the XP lifting earns</dd>}
             </div>
           ))}
         </dl>
