@@ -10,6 +10,7 @@ import type { ItemView } from '../week/views';
 import { check, reset, setTarget } from './actions';
 import { ChevronDown, Options, Tick } from './Icons';
 import { Stepper } from './Stepper';
+import { Collapse } from './Collapse';
 import { FLAG_TAG, loggedLine, targetLine } from './targetText';
 
 export type GroupPos = 'solo' | 'first' | 'middle' | 'last';
@@ -118,8 +119,8 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
           <span className="disclose" aria-hidden><ChevronDown /></span>
         </button>
 
-        {open && (
-          <div className="item-open" id={detailsId}>
+        <Collapse open={open} id={detailsId}>
+          <div className="item-open">
             {target && !done && <p className="item-why">{target.why}</p>}
 
             {!readOnly && (
@@ -167,7 +168,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
               {t.muscles && <><dt>Muscles</dt><dd>{t.muscles.join(', ')}</dd></>}
             </dl>
           </div>
-        )}
+        </Collapse>
       </div>
 
     </li>

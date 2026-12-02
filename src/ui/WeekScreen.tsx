@@ -12,6 +12,9 @@ import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/ta
 import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
 import { HabitStrip } from './HabitStrip';
+import { Collapse } from './Collapse';
+import { WeekDrawer } from './WeekDrawer';
+import { transition } from './transition';
 import { backUp, isInstalled, isIos, lastBackup } from './platform';
 import { backupDue } from '../week/backup';
 import { localDateAt } from '../date/zone';
@@ -75,6 +78,17 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [dismissed, setDismissed] = usePref<number>('reviewDismissed', 0);
   const [weighSkipped, setWeighSkipped] = usePref<string>('weighInSkipped', '');
   const [passOpen, setPassOpen] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [doneOpen, setDoneOpen] = useState(false);
+  /** The week slides sideways to its neighbour; the drawer closes as you go. */
+  const goWeek = (n: number) => {
+    if (n === weekNo) return setDrawer(false);
+    void transition(n > weekNo ? 'next' : 'prev', () => {
+      setWeekNo(n);
+      setDrawer(false);
+    });
+  };
+  const calendarWeeks = Array.from({ length: lastWeek }, (_, i) => calendar.week(i + 1));
   const [installDismissed, setInstallDismissed] = usePref('installHintDismissed', false);
   const [backupSnoozed, setBackupSnoozed] = usePref<string>('backupSnoozed', '');
   const [backedUp, setBackedUp] = useState(lastBackup());
@@ -166,9 +180,14 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         <p className="head-date">{fullDate(today)}</p>
         <div className="wk-row">
           <div className="wk-nav">
-            <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => setWeekNo(weekNo - 1)}><ChevronLeft /></button>
-            <h1 className="head-title tight">Week {weekNo}</h1>
-            <button type="button" className="icon-btn" aria-label="Next week" disabled={weekNo >= lastWeek} onClick={() => setWeekNo(weekNo + 1)}><ChevronRight /></button>
+            <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => goWeek(weekNo - 1)}><ChevronLeft /></button>
+            <h1 className="head-title tight">
+              <button type="button" className="week-title-btn" aria-expanded={drawer} aria-controls="week-drawer" onClick={() => setDrawer(!drawer)}>
+                Week {weekNo}
+                <span className="disclose" aria-hidden><ChevronDown /></span>
+              </button>
+            </h1>
+            <button type="button" className="icon-btn" aria-label="Next week" disabled={weekNo >= lastWeek} onClick={() => goWeek(weekNo + 1)}><ChevronRight /></button>
           </div>
           <Ring ratio={ring.ratio} label={shortOnTime ? 'Essentials done' : 'Week done'} />
         </div>
@@ -176,7 +195,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           {dateRange(plan.week.start, plan.week.end)}
           {plan.week.isDeload && <> · <span className="deload-word">Deload week</span></>}
         </p>
-        <button type="button" className="god-chip" onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}. Open Ascent`}>
+        <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}. Open Ascent`}>
           <span className="god-chip-mark"><Emblem god={standing.god.id} size={20} /></span>
           <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
           <ChevronRight />
@@ -197,7 +216,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         )}
         <div className="head-actions">
           {weekNo !== currentWeek && (
-            <button type="button" className="btn btn-sm" onClick={() => setWeekNo(currentWeek)}><Back /> Back to this week</button>
+            <button type="button" className="btn btn-sm" onClick={() => goWeek(currentWeek)}><Back /> Back to this week</button>
           )}
           {reviewNo >= 1 && !mondayCard && (
             <button type="button" className="btn btn-sm" onClick={openReview}><Scroll /> Week {reviewNo} review</button>
@@ -207,6 +226,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           )}
         </div>
       </header>
+
+      <Collapse open={drawer} id="week-drawer" className="week-drawer">
+        <WeekDrawer weeks={calendarWeeks} current={currentWeek} selected={weekNo} outcomes={game.weeks} onPick={(n) => goWeek(n)} />
+      </Collapse>
 
       {showInstall && (
         <div className="review-card">
@@ -294,15 +317,14 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
               />
             ));
             return sec.id === 'done' && filter.kind === 'all' && !view.weekEnded ? (
-              <details key={sec.id} className="section">
-                <summary className="section-h fold-btn">
+              <section key={sec.id} className="section">
+                <button type="button" className="section-h fold-btn" aria-expanded={doneOpen} aria-controls="done-list" onClick={() => setDoneOpen(!doneOpen)}>
                   <span>{SECTION_TITLE[sec.id]} <span className="tnum">({sec.sessions.length})</span></span>
-                  <span className="fold-label">Show</span>
-                  <span className="fold-label-open">Hide</span>
-                  <ChevronDown />
-                </summary>
-                {body}
-              </details>
+                  <span className="fold-label">{doneOpen ? 'Hide' : 'Show'}</span>
+                  <span className="disclose" aria-hidden><ChevronDown /></span>
+                </button>
+                <Collapse open={doneOpen} id="done-list">{body}</Collapse>
+              </section>
             ) : (
               <section key={sec.id} className="section" data-id={sec.id}>
                 <h2 className="section-h">{SECTION_TITLE[sec.id]}</h2>

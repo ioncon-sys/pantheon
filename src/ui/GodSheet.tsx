@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { PANTHEON, xpForLevel, type God, type Standing } from '../config/game';
 import { dayOfMonth, shortMonth } from '../date/format';
 import { reachedOn, type XpEvent } from '../game/xp';
@@ -18,7 +18,8 @@ const fmt = new Intl.NumberFormat('en-CA');
 /** One god: emblem, lore, what it takes, and your progress. Gods ahead stay veiled until reached. */
 export function GodSheet({ god, standing, events, onPick, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Layout effect: the dialog must be open in the same frame, so a view transition can capture it.
+  useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (god && !d.open) d.showModal();
@@ -48,7 +49,7 @@ export function GodSheet({ god, standing, events, onPick, onClose }: Props) {
           <button type="button" className="icon-btn" aria-label={above ? `Next: ${above.name}` : 'No god above'} disabled={!above} onClick={() => above && onPick(above)}><ChevronRight /></button>
         </div>
 
-        <div className="god-medallion" aria-hidden>
+        <div className="god-medallion" aria-hidden style={{ viewTransitionName: 'god-emblem' }}>
           <span className="god-ring" />
           <span className="god-mark"><Emblem god={god.id} size={96} /></span>
         </div>

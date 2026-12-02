@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { Seed } from '../seed/schema';
 import { habitKey, type WeekState } from '../week/events';
 import { habitsOn, habitStreak } from '../week/habits';
 import { setHabit } from './actions';
+import { Collapse } from './Collapse';
 import { ChevronDown, Tick } from './Icons';
 
 interface Props {
@@ -20,6 +21,9 @@ export function HabitStrip({ seed, state, today, week }: Props) {
   const habits = habitsOn(seed, today);
   const streak = habitStreak(seed, state, today, seed.program.start_date);
   const shown = habits.find((h) => h.id === open);
+  // Keep the last habit's moves on screen while its drawer closes.
+  const lastShown = useRef(shown);
+  if (shown) lastShown.current = shown;
 
   return (
     <section className="habits" aria-labelledby="habits-h">
@@ -54,18 +58,23 @@ export function HabitStrip({ seed, state, today, week }: Props) {
           );
         })}
       </ul>
-      {shown && (
+      <Collapse open={!!shown}>
+        {(shown ?? lastShown.current) && (() => {
+          const h = (shown ?? lastShown.current)!;
+          return (
         <div className="habit-open">
-          {shown.items && (
+          {h.items && (
             <ul>
-              {shown.items.map((m) => (
+              {h.items.map((m) => (
                 <li key={m.exercise}><span>{m.exercise}</span><span className="muted">{m.dose}</span></li>
               ))}
             </ul>
           )}
-          {shown.note && <p className="muted">{shown.note}</p>}
+          {h.note && <p className="muted">{h.note}</p>}
         </div>
-      )}
+          );
+        })()}
+      </Collapse>
     </section>
   );
 }

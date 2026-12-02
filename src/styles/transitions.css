@@ -1,0 +1,76 @@
+/*
+ * Navigation animations (View Transitions API) and push-down drawers.
+ * drop: tabs drop in from above while the old page sinks. next / prev: weeks slide sideways.
+ * morph: shared elements (god chip to god card, ladder emblem to god page) morph in place.
+ * Everything is off with reduced motion; without the API, navigation is simply instant.
+ */
+
+/* Push-down drawer: height animates from 0 to the content's height, pushing everything below. */
+.collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.collapse[data-open] { grid-template-rows: 1fr; }
+.collapse-inner { min-height: 0; overflow: hidden; visibility: visible; transition: visibility 0s 0s; }
+/* Once closed, the content is hidden outright (after the closing animation), not just squashed. */
+.collapse:not([data-open]) > .collapse-inner { visibility: hidden; transition: visibility 0s 420ms; }
+.collapse > .collapse-inner > * { transition: opacity 300ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.collapse:not([data-open]) > .collapse-inner > * { opacity: 0; transform: translateY(-12px); }
+
+/* The tab bar stays put while pages change beneath it. */
+.tabs { view-transition-name: tabbar; }
+.update-bar { view-transition-name: updatebar; }
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse, .collapse > .collapse-inner, .collapse > .collapse-inner > * { transition: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  /* Page drop: the old page sinks back, the new one drops in from above and settles. */
+  html[data-nav='drop']::view-transition-old(root) { animation: nav-sink 240ms cubic-bezier(0.4, 0, 1, 1) both; }
+  html[data-nav='drop']::view-transition-new(root) { animation: nav-drop 520ms cubic-bezier(0.2, 1.25, 0.35, 1) both; }
+
+  /* Weeks slide: next comes in from the right, previous from the left. */
+  html[data-nav='next']::view-transition-old(root) { animation: slide-out-left 280ms cubic-bezier(0.4, 0, 1, 1) both; }
+  html[data-nav='next']::view-transition-new(root) { animation: slide-in-right 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  html[data-nav='prev']::view-transition-old(root) { animation: slide-out-right 280ms cubic-bezier(0.4, 0, 1, 1) both; }
+  html[data-nav='prev']::view-transition-new(root) { animation: slide-in-left 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  /* Morph: the page itself cross-fades quickly while named elements fly between positions. */
+  html[data-nav='morph']::view-transition-old(root) { animation: fade-out 200ms ease both; }
+  html[data-nav='morph']::view-transition-new(root) { animation: fade-in 320ms 80ms ease both; }
+  ::view-transition-group(god-standing), ::view-transition-group(god-emblem) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.3, 1.2, 0.4, 1); }
+  ::view-transition-old(god-standing), ::view-transition-new(god-standing),
+  ::view-transition-old(god-emblem), ::view-transition-new(god-emblem) { height: 100%; object-fit: contain; }
+
+  /* Week drawer: each week drops into place, one after another. */
+  .week-drawer[data-open] .wd-week { animation: drawer-item 380ms both cubic-bezier(0.2, 1.2, 0.35, 1); animation-delay: calc(min(var(--i), 60) * 6ms); }
+}
+
+@keyframes nav-sink { to { opacity: 0; transform: translateY(24px) scale(0.97); } }
+@keyframes nav-drop { from { opacity: 0; transform: translateY(-48px); } }
+@keyframes slide-out-left { to { opacity: 0; transform: translateX(-28%); } }
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(28%); } }
+@keyframes slide-out-right { to { opacity: 0; transform: translateX(28%); } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-28%); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes drawer-item { from { opacity: 0; transform: translateY(-14px) scale(0.92); } }
+
+/* Week title opens the drawer: it reads as a button with a chevron. */
+.week-title-btn { display: inline-flex; align-items: center; gap: var(--s2); font: inherit; color: inherit; min-height: var(--tap); }
+.week-title-btn .disclose { width: 30px; height: 30px; }
+
+/* Week drawer contents */
+.wd { margin-top: var(--s3); padding: var(--s3); background: var(--surface); clip-path: var(--plate); display: grid; gap: var(--s2); }
+.wd-hint { font-size: var(--text-s); color: var(--text-muted); }
+.wd-row { display: grid; grid-template-columns: 56px 1fr; gap: var(--s2); align-items: center; }
+.wd-month { font-size: var(--text-s); }
+.wd-weeks { display: flex; flex-wrap: wrap; gap: 4px; }
+.wd-week { position: relative; min-width: var(--tap); height: var(--tap); padding: 0 6px; display: grid; place-items: center; background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); font-weight: 600; font-size: var(--text-s); }
+.wd-week small { position: absolute; top: 2px; right: 4px; font-size: 10px; color: var(--text-muted); }
+.wd-week[data-outcome='complete'], .wd-week[data-outcome='paused'] { box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 -4px 0 var(--teal); }
+.wd-week[data-current] { box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold); }
+.wd-week[aria-current='page'] { background: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); }
+
+/* Done list button: the chevron turns when open */
+.fold-btn[aria-expanded='true'] .disclose { transform: rotate(180deg); }

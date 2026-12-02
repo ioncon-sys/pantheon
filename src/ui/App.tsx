@@ -19,6 +19,7 @@ import { Celebration } from './Celebration';
 import { useAllEvents, usePref, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
 import { installUpdate, useUpdateReady } from './platform';
+import { transition, type NavKind } from './transition';
 import { Calendar, Gear, Grid, Summit } from './Icons';
 import { SettingsScreen } from './SettingsScreen';
 import { WeekScreen } from './WeekScreen';
@@ -28,6 +29,7 @@ import './week.css';
 import './game.css';
 import '../styles/theme.css';
 import '../styles/controls.css';
+import '../styles/transitions.css';
 
 const ITEM_NAMES = new Map(seed.sessions.flatMap((x) => x.items.map((i) => [i.id, i.exercise] as const)));
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];
@@ -128,10 +130,14 @@ export function App() {
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, []);
-  const go = (t: Tab) => {
+  /** Tabs drop in from above; the god chip morphs into the Ascent card. */
+  const go = (t: Tab, kind: NavKind = 'drop') => {
+    if (t === tab) return scrollTo({ top: 0, behavior: 'smooth' });
     history.replaceState(null, '', t === 'week' ? location.pathname + location.search : `#${hashOf(TABS.find((x) => x.id === t)!)}`);
-    setTab(t);
-    scrollTo(0, 0);
+    void transition(kind, () => {
+      setTab(t);
+      scrollTo(0, 0);
+    });
   };
 
   return (
@@ -151,7 +157,7 @@ export function App() {
             sets={sets}
             weighIn={weighIn}
             lastWeek={year.length}
-            onOpenAscent={() => go('ascent')}
+            onOpenAscent={() => go('ascent', 'morph')}
           />
         )}
         {tab === 'ascent' && (

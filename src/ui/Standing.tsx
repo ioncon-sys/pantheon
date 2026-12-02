@@ -7,7 +7,7 @@ const fmt = new Intl.NumberFormat('en-CA');
 export function Standing({ s }: { s: StandingT }) {
   const pct = Math.min(100, (s.intoLevel / s.levelSpan) * 100);
   return (
-    <div className="standing" data-summit={s.god.id === 'zeus' || undefined}>
+    <div className="standing" style={{ viewTransitionName: 'god-standing' }} data-summit={s.god.id === 'zeus' || undefined}>
       <span className="standing-emblem">
         <Emblem god={s.god.id} size={28} />
       </span>
