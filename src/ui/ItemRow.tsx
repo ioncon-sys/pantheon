@@ -12,6 +12,8 @@ import { ChevronDown, Options, Tick } from './Icons';
 import { Stepper } from './Stepper';
 import { Collapse } from './Collapse';
 import { BodyMap } from './body/BodyMap';
+import { Sparkline } from './charts/Sparkline';
+import { sessionTrend } from '../game/progress';
 import { FLAG_TAG, loggedLine, targetLine } from './targetText';
 
 export type GroupPos = 'solo' | 'first' | 'middle' | 'last';
@@ -153,6 +155,11 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
             {history.length > 0 && (
               <div className="item-history">
                 <p className="mini-h">Recent</p>
+                {!sprint && info.mode !== 'none' && (() => {
+                  const recent = history.slice(-12);
+                  const trend = sessionTrend(recent, info.mode);
+                  return <Sparkline label={trend.label} unit={trend.unit} values={trend.values} labels={trend.kept.map((k) => date(recent[k]!.on))} />;
+                })()}
                 <ul>
                   {history.slice(-4).reverse().map((h) => (
                     <li key={h.at} className="tnum">

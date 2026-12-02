@@ -46,3 +46,22 @@ export function exerciseSeries(state: WeekState, variant: string, calendar: Prog
     seconds: h.map((s) => Math.max(0, ...s.sets.map((x) => x.seconds ?? 0))),
   };
 }
+
+/**
+ * One number per logged session for a trend line: estimated max for loaded lifts, otherwise the best set.
+ * Bodyweight moves only compare sessions at the latest added load, so adding weight never reads as a drop.
+ */
+export function sessionTrend(
+  sessions: readonly { sets: readonly { load?: number; reps?: number; seconds?: number; distance_m?: number }[] }[],
+  mode: string,
+): { values: number[]; unit: string; label: string; kept: number[] } {
+  const all = sessions.map((_, i) => i);
+  const best = (i: number, f: (x: { load?: number; reps?: number; seconds?: number }) => number) => Math.max(...sessions[i]!.sets.map(f));
+  if (mode === 'load') return { values: all.map((i) => Math.round(best(i, (x) => epley(x.load ?? 0, x.reps ?? 0)))), unit: 'lb', label: 'Estimated max', kept: all };
+  if (mode === 'timed') return { values: all.map((i) => best(i, (x) => x.seconds ?? 0)), unit: 's', label: 'Longest hold', kept: all };
+  if (mode === 'carry') return { values: all.map((i) => best(i, (x) => x.load ?? 0)), unit: 'lb', label: 'Carry load', kept: all };
+  const loadOf = (i: number) => best(i, (x) => x.load ?? 0);
+  const latest = sessions.length ? loadOf(sessions.length - 1) : 0;
+  const kept = all.filter((i) => loadOf(i) === latest);
+  return { values: kept.map((i) => best(i, (x) => x.reps ?? 0)), unit: 'reps', label: latest ? `Best set at +${latest} lb` : 'Best set', kept };
+}

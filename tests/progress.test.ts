@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
-import { exerciseSeries, weeklyCompletion, weeklyTonnage } from '../src/game/progress';
+import { exerciseSeries, sessionTrend, weeklyCompletion, weeklyTonnage } from '../src/game/progress';
 import { loggedSets } from '../src/game/stats';
 import { seed } from '../src/seed/load';
 import { niceTicks, tightTicks } from '../src/ui/charts/useWidth';
@@ -39,5 +39,22 @@ describe('progress data', () => {
     expect(niceTicks(0)).toEqual([0, 1]);
     expect(tightTicks(160.9, 164.8)).toEqual([158, 162, 166]);
     expect(tightTicks(165, 165)).toEqual([164, 166, 168]);
+  });
+});
+
+describe('session trend', () => {
+  it('uses the estimated max for loaded lifts', () => {
+    const t = sessionTrend([{ sets: [{ load: 30, reps: 10 }, { load: 30, reps: 8 }] }, { sets: [{ load: 30, reps: 12 }] }], 'load');
+    expect(t.values).toEqual([40, 42]);
+    expect(t.label).toBe('Estimated max');
+  });
+  it('uses the best set for bodyweight moves', () => {
+    expect(sessionTrend([{ sets: [{ reps: 8 }, { reps: 10 }] }], 'reps').values).toEqual([10]);
+  });
+  it('compares bodyweight sessions only at the latest added load', () => {
+    const t = sessionTrend([{ sets: [{ reps: 10 }] }, { sets: [{ load: 2.5, reps: 6 }] }, { sets: [{ load: 2.5, reps: 8 }] }], 'reps');
+    expect(t.values).toEqual([6, 8]);
+    expect(t.kept).toEqual([1, 2]);
+    expect(t.label).toBe('Best set at +2.5 lb');
   });
 });
