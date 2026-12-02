@@ -86,17 +86,20 @@ export function reviewWeek(seed: Seed, calendar: ProgramCalendar, state: WeekSta
     xp,
     outcome,
     streak,
-    insight: insight({ late, missed, skipped, prs, outcome, streak, nextDeload: next?.isDeload ?? false }),
+    insight: insight({ late, missed, skipped, prs, outcome, streak, nextDeload: next?.isDeload ?? false, done: view.week.done }),
     next,
   };
 }
 
 /** One honest sentence, most useful first. Never shaming. */
-export function insight(r: { late: { session: string; days: number }[]; missed: { session: string }[]; skipped: unknown[]; prs: number; outcome: WeekOutcome; streak: number; nextDeload: boolean }): string {
+export function insight(r: { late: { session: string; days: number }[]; missed: { session: string }[]; skipped: unknown[]; prs: number; outcome: WeekOutcome; streak: number; nextDeload: boolean; done?: number }): string {
   const worstLate = [...r.late].sort((a, b) => b.days - a.days)[0];
   if (r.outcome === 'complete' && r.prs > 0) return `Every item done and ${r.prs} personal ${r.prs === 1 ? 'record' : 'records'}. Streak: ${r.streak} ${r.streak === 1 ? 'week' : 'weeks'}.`;
   if (r.outcome === 'complete') return `Every item done. Streak: ${r.streak} ${r.streak === 1 ? 'week' : 'weeks'}.${r.nextDeload ? ' Next week is a deload: recover and come back stronger.' : ''}`;
   if (r.outcome === 'paused') return 'Everything else done around the time off. Your streak is paused, not broken.';
+  if (r.missed.length && r.done === 0 && r.outcome !== 'open') {
+    return 'Nothing logged this week. It happens: one session early next week gets the streak going again.';
+  }
   if (r.missed.length) {
     const counts = new Map<string, number>();
     for (const m of r.missed) counts.set(m.session, (counts.get(m.session) ?? 0) + 1);

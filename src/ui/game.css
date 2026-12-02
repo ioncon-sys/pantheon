@@ -290,7 +290,7 @@
 .pr-list li { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; border-top: var(--hairline); font-size: var(--text-s); }
 
 /* Sets per muscle: a one-hue gold ramp, brighter is more (dark theme) */
-.muscle-week { --vol-1: #5a4421; --vol-2: #8c6627; --vol-3: #c48f30; --vol-4: #f2c76a; }
+
 .muscle-week-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .muscle-week .seg { margin: 0; }
 .muscle-week-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); align-items: center; margin-top: var(--s3); }
@@ -312,3 +312,10 @@
 .muscle-key > span { display: inline-flex; align-items: center; gap: 6px; }
 .muscle-week-empty { font-size: var(--text-s); color: var(--text-muted); }
 .chart-note { margin-top: var(--s2); font-size: var(--text-xs); color: var(--text-muted); line-height: 1.45; }
+
+/* Weekly review */
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
+.review-seal .medal-face { margin: 0; }
+.review-body { margin-top: var(--s4); }
+.review-list .review-by-session li { display: grid; gap: 2px; padding: var(--s2) 0; }
+.review-session { font-weight: 600; font-size: var(--text-s); }

@@ -13,6 +13,11 @@
   --text-muted: #a8afba;
   /* Inactive, non-interactive text only (days before the program starts). */
   --text-faint: #6b717c;
+  /* Weekly sets per muscle: one gold hue, brighter is more (dark theme). */
+  --vol-1: #5a4421;
+  --vol-2: #8c6627;
+  --vol-3: #c48f30;
+  --vol-4: #f2c76a;
   --gold: #d8a74a;
   --teal: #2fbfae;
   --ember: #e8643c;

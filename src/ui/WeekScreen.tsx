@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isoWeekday, type LocalDate } from '../date/civil';
 import { dateRange, fullDate } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
@@ -32,6 +32,7 @@ import type { GameState } from '../game/xp';
 import { multiplierFor } from '../game/xp';
 import { Back, ChevronDown, ChevronLeft, ChevronRight, Flame, Scroll, Shield, Tick } from './Icons';
 import { reset } from './actions';
+import { regionSets } from './body/regions';
 import type { ItemPlan } from '../week/plan';
 import { Emblem } from './Emblem';
 import { ItemSheet } from './ItemSheet';
@@ -173,6 +174,11 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
   // The review covers the week on screen once it has ended, otherwise the week before it.
   const reviewNo = view.weekEnded ? weekNo : weekNo - 1;
+  const reviewCounts = useMemo(() => {
+    if (!review) return undefined;
+    const musclesOf = new Map(seed.sessions.flatMap((s) => s.items.map((i) => [i.id, i.muscles ?? []] as const)));
+    return regionSets(sets.filter((x) => calendar.weekNumberOf(x.on) === review.week), musclesOf);
+  }, [review, seed, sets, calendar]);
   const openReview = () => reviewNo >= 1 && setReview(reviewWeek(seed, calendar, state, game, sets, reviewNo, today));
   const mondayCard = weekNo === currentWeek && isoWeekday(today) === 1 && currentWeek > 1 && dismissed !== currentWeek - 1;
   const pick = (f: Filter) => {
@@ -391,7 +397,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         onClose={() => void transition('drop', () => setRunnerId(undefined))}
       />
       <PassSheet open={passOpen} seed={seed} calendar={calendar} state={state} today={today} excusedSoFar={excusedDays(seed, calendar, state)} onClose={() => setPassOpen(false)} />
-      <ReviewSheet review={review} onClose={() => setReview(undefined)} />
+      <ReviewSheet review={review} counts={reviewCounts} onClose={() => setReview(undefined)} />
       <SetLogger item={logging} today={today} onClose={() => setLogging(undefined)} />
 
       <ItemSheet

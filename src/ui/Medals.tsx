@@ -40,7 +40,7 @@ function engraving(id: string): string | undefined {
 }
 
 /** An octagonal medal: a rim, a struck face and the family glyph, drawn as one SVG. */
-function Face({ id, earned }: { id: string; earned: boolean }) {
+export function Face({ id, earned }: { id: string; earned: boolean }) {
   const num = engraving(id);
   return (
     <span className="medal-face" data-earned={earned || undefined} aria-hidden>

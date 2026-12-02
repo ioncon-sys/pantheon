@@ -5,7 +5,7 @@ import { loggedSets } from '../src/game/stats';
 import { computeGame } from '../src/game/xp';
 import { seed } from '../src/seed/load';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
-import { reviewWeek } from '../src/week/review';
+import { insight, reviewWeek } from '../src/week/review';
 
 const cal = createCalendar(seed);
 let n = 0;
@@ -42,5 +42,11 @@ describe('weekly review', () => {
     const r = review([{ kind: 'sets', week: 1, key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 100, reps: 10 }] }], 1, '2026-12-07');
     expect(r.tonnage).toBe(1000);
     expect(r.xp).toBe(25 + 10); // set 10 + exercise 15 + 1,000 lb lifted 10
+  });
+});
+
+describe('insight when nothing was done', () => {
+  it('says so plainly instead of naming a session', () => {
+    expect(insight({ late: [], missed: [{ session: 'Upper A' }, { session: 'Upper B' }], skipped: [], prs: 0, outcome: 'broken', streak: 0, nextDeload: false, done: 0 })).toMatch(/^Nothing logged this week/);
   });
 });
