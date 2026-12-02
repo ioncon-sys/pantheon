@@ -23,6 +23,11 @@ Note: changing the deload rhythm recalculates which past weeks count as deloads 
 GitHub Pages deploys on every push to main (free). One-time step for Casey: repository
 Settings > Pages > Source: GitHub Actions. The app is then at https://ioncon-sys.github.io/pantheon/.
 
+## Phone readiness (done)
+Persistent storage request, share-sheet backups with a 14-day reminder, updates that wait for
+"Update now", an install hint on iPhone Safari, and a clarity pass (every control framed, 44 px,
+check-off animations; `npm run audit:buttons`).
+
 ## M9: Structured equipment in the seed
 Equipment for each variant is read from exercise names today (covered by a snapshot test). A
 `variants.<location>.equipment` field would remove the guesswork.
