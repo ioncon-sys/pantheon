@@ -9,6 +9,7 @@ import { formatRx } from '../week/rx';
 import { standingFor } from '../config/game';
 import { Emblem } from './Emblem';
 import { BodyMap } from './body/BodyMap';
+import { GodSeal } from './GodSeal';
 
 interface Props {
   session: SessionView | undefined;
@@ -112,9 +113,9 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
             <span key={v.plan.key} className="runner-seg" data-state={!isPending(v) ? 'done' : i === index && !finished ? 'current' : 'open'} />
           ))}
         </div>
-        <button type="button" className="btn btn-sm runner-list-btn" aria-expanded={listOpen} aria-controls="runner-list" onClick={() => setListOpen(!listOpen)}>
+        {!finished && <button type="button" className="btn btn-sm runner-list-btn" aria-expanded={listOpen} aria-controls="runner-list" onClick={() => setListOpen(!listOpen)}>
           All exercises <span className="disclose" aria-hidden><ChevronDown /></span>
-        </button>
+        </button>}
         <Collapse open={listOpen} id="runner-list">
           <ol className="runner-list">
             {items.map((v, i) => (
@@ -137,9 +138,9 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
 
         {finished ? (
           <div className="runner-done" role="status">
-            <div className="god-medallion runner-medallion" aria-hidden>
-              <span className="god-ring" />
-              <span className="god-mark"><Emblem god={standing.god.id} size={72} /></span>
+            <div className="standing-seal runner-medallion" aria-hidden>
+              <GodSeal tone={standing.god.id === 'zeus' ? 'summit' : 'gold'} />
+              <Emblem god={standing.god.id} size={60} />
             </div>
             <p className="stamp" data-fresh=""><span className="stamp-mark"><Tick /></span> Session complete</p>
             <h2 id="runner-h" className="runner-done-title">{session.plan.template.name} is done.</h2>

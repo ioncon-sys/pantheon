@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Celebration as Kind, God } from '../config/game';
 import { bolt, mulberry32, TIMELINES, type Segment } from '../game/lightning';
 import { haptic } from './actions';
@@ -58,6 +58,15 @@ function drawStrike(ctx: CanvasRenderingContext2D, segs: Segment[], width: numbe
 /** Full-screen lightning for level-ups, ascensions and the summit (SPEC 10). Tap or Escape to skip. */
 export function Celebration({ kind, level, god, flashes, onDone, frameAt }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  // In the top layer, so the lightning plays above an open dialog such as workout mode.
+  const layer = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    try {
+      (layer.current as (HTMLDivElement & { showPopover?: () => void }) | null)?.showPopover?.();
+    } catch {
+      // Unsupported: the fixed overlay still covers the page.
+    }
+  }, []);
   const tl = TIMELINES[kind];
   const calm = !flashes || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const colors = kind === 'summit' ? PALETTE.god : PALETTE.gold;
@@ -128,7 +137,7 @@ export function Celebration({ kind, level, god, flashes, onDone, frameAt }: Prop
     : { eyebrow: 'The summit', main: god.name, sub: `${god.epithet} · Level ${level}` };
 
   return (
-    <div className="celebrate" data-kind={kind} data-calm={calm || undefined} role="status" aria-live="assertive" onClick={onDone}>
+    <div ref={layer} className="layer celebrate" {...({ popover: 'manual' } as Record<string, string>)} data-kind={kind} data-calm={calm || undefined} role="status" aria-live="assertive" onClick={onDone}>
       {!calm && <canvas ref={canvas} className="celebrate-canvas" aria-hidden />}
       <div className="celebrate-glow" aria-hidden />
       <div className="celebrate-card">
