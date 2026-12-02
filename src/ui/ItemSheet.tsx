@@ -71,7 +71,7 @@ export function ItemSheet({ view, sessionPending, today, onClose }: Props) {
                   <button key={s.reason} type="button" className="sheet-btn" onClick={() => run(skip(view.plan, today, s.reason))}>{s.label}</button>
                 ))}
               </div>
-              <p className="sheet-hint">A skip still counts against the week.</p>
+              <p className="sheet-hint">A skip still counts against the week, and its target weight is added to lost gains.</p>
               {swappable.length > 0 && (
                 <>
                   <p className="sheet-label">Swap for other cardio</p>

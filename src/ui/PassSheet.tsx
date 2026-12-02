@@ -61,7 +61,7 @@ export function PassSheet({ open, seed, calendar, state, today, excusedSoFar, on
           {reason === 'injury_or_pain' && <p className="sheet-hint">If pain spreads down a leg, causes numbness, or isn't improving, see a physiotherapist or doctor.</p>}
           <div className="logger-actions">
             <button type="button" className="sheet-close" onClick={onClose}>Cancel</button>
-            <button type="button" className="btn-primary" disabled={!items.length} onClick={() => void excuse(items, today, reason).then(onClose)}>Excuse {items.length || ''}</button>
+            <button type="button" className="btn-primary" disabled={!items.length} onClick={() => void excuse(items, today, reason).then(onClose)}>{items.length ? `Excuse ${items.length} ${items.length === 1 ? 'item' : 'items'}` : 'Nothing to excuse'}</button>
           </div>
         </div>
       )}
