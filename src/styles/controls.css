@@ -176,3 +176,7 @@ details[open] > .fold-btn svg:last-child { transform: rotate(180deg); }
 .stepper-input::placeholder { color: var(--text-muted); font-size: var(--text-s); font-weight: 500; }
 .stepper-btn { background: var(--surface); font-weight: 400; }
 .logger-head span:last-child { text-align: center; }
+/* The inline rest bar sits in the flow of the logger; only the floating bar is lifted clear of the tabs. */
+.rest.rest-inline { bottom: auto; }
+.runner .rest-inline { padding-top: var(--s3); padding-bottom: var(--s3); }
+.runner .rest-inline .rest-time { font-size: 2rem; line-height: 1; }
