@@ -3,7 +3,7 @@ import { allEvents, db } from '../store/db';
 import { download, toCsv, toJson } from '../store/export';
 import { importEvents, parseExport } from '../store/import';
 import { useState } from 'react';
-import { saveEquipment } from './actions';
+import { saveEquipment, saveProgram, setArchived } from './actions';
 import { fullDate } from '../date/format';
 import type { LocalDate } from '../date/civil';
 
@@ -30,7 +30,7 @@ function Switch({ label, hint, on, set }: { label: string; hint: string; on: boo
   );
 }
 
-export function SettingsScreen({ seed, today, week, prefs }: { seed: Seed; today: LocalDate; week: number; prefs: Prefs }) {
+export function SettingsScreen({ seed, today, week, prefs, archivedAt }: { seed: Seed; today: LocalDate; week: number; prefs: Prefs; archivedAt?: number }) {
   const exportAs = async (kind: 'json' | 'csv') => {
     const events = await allEvents(db);
     if (kind === 'json') download(`pantheon-${today}.json`, toJson(events, seed), 'application/json');
@@ -87,9 +87,16 @@ export function SettingsScreen({ seed, today, week, prefs }: { seed: Seed; today
           <dt>Started</dt><dd>{fullDate(p.start_date)} {p.start_date.slice(0, 4)}</dd>
           <dt>Year review</dt><dd>{fullDate(p.review_date)} {p.review_date.slice(0, 4)}</dd>
           <dt>Time zone</dt><dd>{p.timezone.replace('_', ' ')}</dd>
-          <dt>Deload</dt><dd>Every {p.deload.every_n_weeks} weeks</dd>
         </dl>
+        <label className="eq-field">
+          <span className="setting-text"><span>Deload every</span><span className="muted">Half the sets and lighter loads that week</span></span>
+          <select id="deload-every" className="select" value={p.deload.every_n_weeks} onChange={(e) => void saveProgram(week, Number(e.target.value))}>
+            {[4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} weeks</option>)}
+          </select>
+        </label>
       </section>
+
+      <StartOver week={week} archivedAt={archivedAt} />
 
       <section className="block" aria-labelledby="health-h">
         <h2 id="health-h" className="block-h">Your back</h2>
@@ -148,6 +155,36 @@ function EquipmentSection({ seed, week }: { seed: Seed; week: number }) {
         <button type="button" className="btn-primary" onClick={save}>Save equipment</button>
       </div>
       {saved && <p className="block-text" role="status">Saved. Targets now use this equipment.</p>}
+    </section>
+  );
+}
+
+/** Archive everything logged so far (for clearing test taps), with an on-page confirmation. Undoable. */
+function StartOver({ week, archivedAt }: { week: number; archivedAt?: number }) {
+  const [confirming, setConfirming] = useState(false);
+  const when = archivedAt ? new Date(archivedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : undefined;
+  return (
+    <section className="block" aria-labelledby="reset-h">
+      <h2 id="reset-h" className="block-h">Start over</h2>
+      {archivedAt ? (
+        <>
+          <p className="block-text">Your history from before {when} is archived. It is still stored and still in every export.</p>
+          <div className="btn-row"><button type="button" className="btn" onClick={() => void setArchived(week, false)}>Restore archived history</button></div>
+        </>
+      ) : confirming ? (
+        <>
+          <p className="block-text">Everything logged so far will be hidden: checks, sets, habits, XP and streaks. Equipment and program settings stay. You can restore it from here at any time.</p>
+          <div className="btn-row">
+            <button type="button" className="btn-primary" onClick={() => void setArchived(week, true).then(() => setConfirming(false))}>Archive and start over</button>
+            <button type="button" className="btn" onClick={() => setConfirming(false)}>Keep everything</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="block-text">Clear test taps and begin with a clean log. Nothing is deleted.</p>
+          <div className="btn-row"><button type="button" className="btn" onClick={() => setConfirming(true)}>Start over…</button></div>
+        </>
+      )}
     </section>
   );
 }

@@ -19,6 +19,8 @@ const event = z.discriminatedUnion('kind', [
   z.object({ ...base, kind: z.literal('substitute'), key: z.string(), on: date, activity: z.string(), minutes: z.number(), effort: z.number().optional(), notes: z.string().optional() }).strict(),
   z.object({ ...base, kind: z.literal('habit'), on: date, habitId: z.string(), done: z.boolean() }).strict(),
   z.object({ ...base, kind: z.literal('equipment'), homeDumbbells: z.array(z.number().positive()).optional(), homeMicroPlates: z.array(z.number().positive()).optional(), officeDumbbellStep: z.number().positive().optional(), officeDumbbellMax: z.number().positive().optional(), smithEmptyBar: z.number().nonnegative().optional(), machineStep: z.number().positive().optional() }).strict(),
+  z.object({ ...base, kind: z.literal('program'), deloadEvery: z.number().int().min(2).max(52).optional() }).strict(),
+  z.object({ ...base, kind: z.literal('archive'), archived: z.boolean() }).strict(),
   z.object({ ...base, kind: z.literal('checkin'), on: date, bodyweight_lb: z.number().positive() }).strict(),
 ]);
 

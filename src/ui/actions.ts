@@ -74,3 +74,8 @@ export const checkIn = (week: number, on: LocalDate, lb: number) => {
 };
 
 export const saveEquipment = (week: number, settings: EquipmentSettings) => record(db, { kind: 'equipment', week, ...settings });
+
+export const saveProgram = (week: number, deloadEvery: number) => record(db, { kind: 'program', week, deloadEvery });
+
+/** Start over (archived: true) or restore (false). Nothing is deleted either way. */
+export const setArchived = (week: number, archived: boolean) => record(db, { kind: 'archive', week, archived });

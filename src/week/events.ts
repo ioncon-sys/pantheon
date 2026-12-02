@@ -31,6 +31,13 @@ export type PantheonEvent =
   | (Base & { kind: 'substitute'; key: string; on: LocalDate; activity: string; minutes: number; effort?: number; notes?: string })
   /** Casey's equipment, from Settings (SPEC 6.6). The latest wins; omitted fields keep the seed's value. */
   | (Base & { kind: 'equipment'; homeDumbbells?: number[]; homeMicroPlates?: number[]; officeDumbbellStep?: number; officeDumbbellMax?: number; smithEmptyBar?: number; machineStep?: number })
+  /** Program settings from Settings. The latest wins. */
+  | (Base & { kind: 'program'; deloadEvery?: number })
+  /**
+   * Start over: everything recorded before this is archived (hidden, never deleted; exports keep it).
+   * archived: false restores it. Settings (equipment, program) are never archived.
+   */
+  | (Base & { kind: 'archive'; archived: boolean })
   /** A body-weight check-in (SPEC 9). */
   | (Base & { kind: 'checkin'; on: LocalDate; bodyweight_lb: number })
   /** A daily habit ticked or unticked for a date. */
@@ -74,6 +81,10 @@ export interface WeekState {
   overrides: Map<string, TargetOverride>;
   /** Latest equipment settings, if any. */
   equipment?: EquipmentSettings;
+  /** Latest program settings, if any. */
+  program?: { deloadEvery?: number };
+  /** When the log was last archived (Start over), if it still is. */
+  archivedAt?: number;
   /** Body-weight check-ins in time order (latest per day wins). */
   checkins: Map<LocalDate, { lb: number; at: number }>;
   /** Habits done, keyed by habitKey(date, habitId). */
@@ -87,15 +98,21 @@ export type EquipmentSettings = Omit<Extract<PantheonEvent, { kind: 'equipment' 
 export const locationKey = (week: number, sessionId: string) => `w${week}:${sessionId}`;
 
 const byTime = (a: PantheonEvent, b: PantheonEvent) => a.at - b.at || a.id.localeCompare(b.id);
+const SETTINGS = new Set<PantheonEvent['kind']>(['equipment', 'program', 'archive']);
 
 /** Replays events into the current state. The latest event for an item wins. */
-export function foldEvents(events: readonly PantheonEvent[]): WeekState {
+export function foldEvents(all: readonly PantheonEvent[]): WeekState {
+  // Start over: the latest archive marker hides everything before it, settings excepted.
+  const marker = [...all].filter((e) => e.kind === 'archive').sort(byTime).at(-1);
+  const archivedAt = marker?.kind === 'archive' && marker.archived ? marker.at : undefined;
+  const events = archivedAt === undefined ? all : all.filter((e) => SETTINGS.has(e.kind) || e.at > archivedAt);
   const items = new Map<string, ItemRecord>();
   const locations = new Map<string, Location>();
   const overrides = new Map<string, TargetOverride>();
   const habits: WeekState['habits'] = new Map();
   const checkins: WeekState['checkins'] = new Map();
   let equipment: EquipmentSettings | undefined;
+  let program: WeekState['program'];
   for (const e of [...events].sort(byTime)) {
     switch (e.kind) {
       case 'done':
@@ -138,6 +155,11 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
         equipment = rest;
         break;
       }
+      case 'program':
+        program = { deloadEvery: e.deloadEvery };
+        break;
+      case 'archive':
+        break;
       case 'checkin':
         checkins.set(e.on, { lb: e.bodyweight_lb, at: e.at });
         break;
@@ -146,7 +168,7 @@ export function foldEvents(events: readonly PantheonEvent[]): WeekState {
         break;
     }
   }
-  return { items, locations, overrides, habits, checkins, equipment };
+  return { items, locations, overrides, habits, checkins, equipment, program, archivedAt };
 }
 
 export const PENDING: ItemRecord = { status: 'pending' };

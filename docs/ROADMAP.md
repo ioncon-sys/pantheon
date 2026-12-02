@@ -14,10 +14,14 @@ Security rules: each user reads and writes only their own documents.
 Dropped by Casey: scheduled push notifications need Firebase's paid (Blaze) plan. The in-app
 Friday check and Sunday weigh-in cards cover the same moments while the app is open.
 
-## M8: Units and theme tweaks (SPEC 5.9)
-kg display option (stored values stay lb), adjustable deload cadence and program start date in Settings,
-and a "start over" that archives rather than deletes (a marker event; exports keep everything).
-- **Needs from Casey:** nothing. Confirm kg is wanted at all.
+## M8: Settings (done)
+Deload rhythm (every 4 to 8 weeks) and a reversible Start over that archives, never deletes.
+The kg display was left out: Casey trains in lb on lb equipment.
+Note: changing the deload rhythm recalculates which past weeks count as deloads too.
+
+## Shipping (done)
+GitHub Pages deploys on every push to main (free). One-time step for Casey: repository
+Settings > Pages > Source: GitHub Actions. The app is then at https://ioncon-sys.github.io/pantheon/.
 
 ## M9: Structured equipment in the seed
 Equipment for each variant is read from exercise names today (covered by a snapshot test). A

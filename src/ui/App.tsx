@@ -7,7 +7,7 @@ import { computeGame } from '../game/xp';
 import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { foldEvents } from '../week/events';
-import { withEquipment } from '../seed/equipment';
+import { withEquipment, withProgram } from '../seed/equipment';
 import { AscentScreen } from './AscentScreen';
 import { YearReview } from './YearReview';
 import { CheckIn } from './CheckIn';
@@ -26,9 +26,7 @@ import './week.css';
 import './game.css';
 import '../styles/theme.css';
 
-const calendar = createCalendar(seed);
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];
-const year = yearMap(calendar, sprintBlocks);
 
 const TABS = [
   { id: 'week', label: 'This week' },
@@ -48,25 +46,26 @@ const previewCelebration = (['level_up', 'ascension', 'summit'] as const).find((
 /** `?frame=ms` holds one frame of the previewed celebration. */
 const previewFrame = params.has('frame') ? Number(params.get('frame')) : undefined;
 
-const CELEBRATED = 'pantheon.celebratedLevel';
-const readCelebrated = () => {
+/** Highest level celebrated on this device, per archive, so a fresh start celebrates again. */
+const celebratedKey = (archivedAt?: number) => (archivedAt ? `pantheon.celebratedLevel.${archivedAt}` : 'pantheon.celebratedLevel');
+const readCelebrated = (key: string) => {
   try {
-    const v = Number(localStorage.getItem(CELEBRATED));
+    const v = Number(localStorage.getItem(key));
     return Number.isFinite(v) && v > 0 ? v : undefined;
   } catch {
     return undefined;
   }
 };
-const writeCelebrated = (v: number) => {
+const writeCelebrated = (key: string, v: number) => {
   try {
-    localStorage.setItem(CELEBRATED, String(v));
+    localStorage.setItem(key, String(v));
   } catch {
     /* no storage: celebrations may repeat */
   }
 };
 
 export function App() {
-  const today = useToday(calendar.timeZone);
+  const today = useToday(seed.program.timezone);
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const [restOn, setRestOn] = usePref('restTimer', seed.program.rest_timer_default);
   const [hapticsOn, setHapticsOn] = usePref('haptics', seed.program.haptics_default);
@@ -75,8 +74,10 @@ export function App() {
   const events = useAllEvents();
 
   const state = useMemo(() => foldEvents(events ?? []), [events]);
-  // The program with Casey's equipment applied (micro-plates, confirmed office steps).
-  const program = useMemo(() => withEquipment(seed, state.equipment), [state.equipment]);
+  // The program with Casey's settings applied: equipment (micro-plates, office steps) and deload rhythm.
+  const program = useMemo(() => withProgram(withEquipment(seed, state.equipment), state.program), [state.equipment, state.program]);
+  const calendar = useMemo(() => createCalendar(program), [program]);
+  const year = useMemo(() => yearMap(calendar, sprintBlocks), [calendar]);
   const game = useMemo(() => computeGame(program, calendar, state, today), [program, state, today]);
   const sets = useMemo(() => loggedSets(seed, state), [state]);
   const xp = previewXp ?? game.total;
@@ -106,14 +107,15 @@ export function App() {
       setCelebration({ kind: previewCelebration, level });
       return;
     }
-    const seen = readCelebrated();
-    if (seen === undefined) return writeCelebrated(standing.level);
+    const key = celebratedKey(state.archivedAt);
+    const seen = readCelebrated(key) ?? (state.archivedAt ? 1 : undefined);
+    if (seen === undefined) return writeCelebrated(key, standing.level);
     if (standing.level > seen) {
       const kind = celebrationFor(seen, standing.level);
       if (kind !== 'none') setCelebration({ kind, level: standing.level });
-      writeCelebrated(standing.level);
+      writeCelebrated(key, standing.level);
     }
-  }, [standing.level, events]);
+  }, [standing.level, events, state.archivedAt]);
   const endCelebration = useCallback(() => setCelebration(undefined), []);
 
   useEffect(() => {
@@ -183,7 +185,7 @@ export function App() {
           </>
         )}
         {tab === 'settings' && (
-          <SettingsScreen seed={program} today={today} week={weekNo} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
+          <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
         )}
       </main>
 
