@@ -1,17 +1,17 @@
-/* Obsidian and Gold. SPEC section 11. Contrast pairs are checked in tests/contrast.test.ts. */
+/* Future medieval: forged steel, parchment and brass, with a HUD edge. Contrast pairs are checked in tests/contrast.test.ts. */
 :root {
   color-scheme: dark;
 
   /* Palette */
-  --bg: #0c0d10;
-  --surface: #15171c;
-  --surface-2: #1d2027;
-  --line: #2a2e37;
-  --text: #f3efe6;
-  --text-muted: #9aa0ab;
+  --bg: #08090c;
+  --surface: #111419;
+  --surface-2: #1a1e25;
+  --line: #2c323c;
+  --text: #ede6d6;
+  --text-muted: #9aa1ad;
   /* Inactive, non-interactive text only (days before the program starts). */
   --text-faint: #6b717c;
-  --gold: #d9a441;
+  --gold: #d8a74a;
   --teal: #2fbfae;
   --ember: #e8643c;
   /* Chart series (dataviz validator: dark band, CVD and contrast all pass on --surface). */
@@ -24,11 +24,11 @@
   --bolt-god-glow: #3da9ff;
   --bolt-god-outer: #1b6bff;
 
-  /* Type: one family. Width does the work a second typeface usually does. */
-  --font: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --wdth-tight: 78%;
-  /* Inscriptions: god names only. */
-  --font-inscription: 'Cinzel Variable', 'Trajan Pro', Georgia, serif;
+  /* Type: a modern blackletter for titles and god names, an angular technical face for the rest. */
+  --font: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Grenze Gotisch Variable', 'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif;
+  --font-inscription: var(--font-display);
+  --wdth-tight: 100%;
   --text-xs: 0.75rem;   /* 12 */
   --text-s: 0.8125rem;  /* 13 */
   --text-m: 0.9375rem;  /* 15 */
@@ -46,7 +46,11 @@
   --s8: 32px;
   --s10: 40px;
   --gutter: var(--s5);
-  --radius: 6px;
+  --radius: 0px;
+  /* Chamfered plate corners (armour and HUD), used instead of rounding. */
+  --cut: 9px;
+  --plate: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --plate-s: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
   --tap: 44px;
   --hairline: 1px solid var(--line);
 

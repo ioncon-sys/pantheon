@@ -31,6 +31,7 @@ export function AscentScreen({ standing, life, badges, progress, events }: Props
     { label: 'Week streak', value: `${life.streak}`, title: `Best ${life.longestStreak}` },
     { label: 'Reps', value: fmt.format(life.reps) },
     { label: 'Sets', value: fmt.format(life.sets) },
+    { label: 'Total XP', value: fmt.format(standing.xp) },
   ];
   return (
     <>

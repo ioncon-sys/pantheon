@@ -286,7 +286,10 @@ Bar: premium, calm, confident. It must look designed, not generated. Avoid defau
 
 **Use all installed Claude Code skills, especially `frontend-design` for the visual language and `dataviz` for charts and stat tiles.**
 
-### Palette: "Obsidian and Gold" (proposal, open question 8)
+### Theme: "Future medieval" (Casey, replacing Obsidian and Gold's look)
+Blackletter titles and god names (Grenze Gotisch), an angular technical face for everything else (Chakra Petch), cooler steel neutrals, parchment text, brass gold, chamfered plate corners instead of rounding, octagonal medallions, engraved small-caps labels. Colour meanings are unchanged. Implemented in `src/styles/theme.css` and the tokens.
+
+### Palette (tokens; meanings from Obsidian and Gold)
 | Token | Hex | Use |
 |---|---|---|
 | `--bg` | `#0C0D10` | App background (near black, slightly warm) |

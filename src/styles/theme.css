@@ -1,0 +1,79 @@
+/*
+ * Future medieval: blackletter titles, an angular technical face, chamfered steel plates,
+ * engraved small-caps labels. Loaded last; changes shape and type only. Colour meanings stay:
+ * gold = achievement, teal = done, ember = overdue and lost gains, blue = Zeus only.
+ */
+
+/* Titles and god names in blackletter, mixed case (all-caps blackletter is hard to read). */
+.head-title, .review-title, .yr-title, .empty-h, .saved-title,
+.celebrate-main, .countdown-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.head-title { font-size: 2.75rem; line-height: 1; }
+.god-name { font-family: var(--font-display); text-transform: none; letter-spacing: 0.01em; font-weight: 700; }
+.standing-line .god-name { font-size: var(--text-xl); }
+.ascent-row .god-name { font-size: var(--text-l); }
+.god-title { font-size: 3rem; }
+.celebrate-main.god-name { font-size: 3.5rem; }
+.celebrate[data-kind='summit'] .celebrate-main { font-size: 4.25rem; }
+.session-name, .group-name { font-weight: 600; letter-spacing: 0.01em; }
+
+/* Numbers read like an instrument panel. */
+.tile dd, .ring-text, .rest-time, .countdown-num, .group-frac b, .stepper-input { font-family: var(--font); font-weight: 700; }
+.countdown-card .countdown-num { font-size: 4.5rem; letter-spacing: -0.02em; }
+
+/* Engraved labels: small capitals with tracking. */
+.block-h, .section-h, .mini-h, .sheet-label, .tile dt, .head-date, .god-status, .celebrate-eyebrow, .chart-title {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.section-h, .block-h { display: flex; align-items: center; gap: var(--s2); }
+.block-h::before, .section-h::before { content: ''; width: 6px; height: 6px; transform: rotate(45deg); background: currentColor; opacity: 0.7; flex: none; }
+.chart-title { color: var(--text-muted); }
+
+/* Steel plates with cut corners instead of rounded cards. */
+.group, .chart, .tile:first-child, .tile:nth-child(2), .tile:nth-last-child(2), .tile:last-child,
+.standing, .review-card, .countdown-card, .yr-hero, .banner, .habit-open, .chart-empty, .ym-detail, .demo-note {
+  border-radius: 0;
+}
+.group, .chart, .standing, .review-card, .countdown-card, .yr-hero, .ym-detail, .habit-open, .chart-empty { clip-path: var(--plate); }
+.tiles { clip-path: var(--plate); }
+.habits-row { clip-path: var(--plate); }
+.habit:first-child, .habit:last-child { border-radius: 0; }
+.review-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+
+/* Controls: small chamfers. */
+.btn, .btn-primary, .sheet-btn, .sheet-close, .pick, .seg, .seg-btn, .chip, .stepper, .logger-done, .text-in, .select, .item-tag, .rest, .xp-gain, .tip {
+  border-radius: 0;
+  clip-path: var(--plate-s);
+}
+.btn-primary { letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.8125rem; }
+.check-box { border-radius: 0; clip-path: var(--plate-s); }
+.chip[aria-pressed='true'] { box-shadow: inset 0 -2px 0 var(--gold), inset 0 0 0 1px var(--line); }
+
+/* Sheets: a plate with a brass rule along the top edge. */
+.sheet { border-radius: 0; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent); }
+
+/* Medallions become faceted octagons: an outer octagon in the line colour, an inner one inset 1px. */
+.standing-emblem, .ascent-mark, .god-ring { --oct: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); border-radius: 0; clip-path: var(--oct); box-shadow: none; background: var(--line); }
+.standing-emblem, .ascent-mark { position: relative; isolation: isolate; }
+.standing-emblem::before, .ascent-mark::before, .god-ring::before { content: ''; position: absolute; inset: 1px; clip-path: var(--oct); background: var(--surface); z-index: -1; }
+.ascent-mark::before { background: var(--bg); }
+.ascent-row[data-state='current'] .ascent-mark, .standing:not([data-summit]) .standing-emblem { background: var(--gold); box-shadow: none; }
+.ascent-row[data-summit] .ascent-mark, .standing[data-summit] .standing-emblem { background: var(--bolt-god-glow); box-shadow: none; }
+.god-ring { box-shadow: none; background: var(--line); }
+.god-ring::before { inset: 1px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 65%), var(--surface); }
+.god-sheet[data-summit] .god-ring { background: var(--bolt-god-glow); }
+.god-sheet[data-summit] .god-ring::before { background: radial-gradient(circle at 50% 40%, rgb(61 169 255 / 0.22), transparent 65%), var(--surface); }
+.god-sheet[data-veiled] .god-ring::before { background: var(--surface); }
+
+/* Header: an engraved double rule under the week title block. */
+.wk-head { padding-bottom: var(--s3); background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) bottom 3px left 0 / 100% 1px no-repeat; }
+
+/* Tab bar: engraved capitals, a brass marker for the current tab. */
+.tab { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.6875rem; font-weight: 600; }
+.tab[aria-current='page']::before { background: var(--gold); left: 38%; right: 38%; }

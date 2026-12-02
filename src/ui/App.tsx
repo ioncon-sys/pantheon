@@ -24,6 +24,7 @@ import { YearMap } from './YearMap';
 import './app.css';
 import './week.css';
 import './game.css';
+import '../styles/theme.css';
 
 const calendar = createCalendar(seed);
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];

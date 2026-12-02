@@ -88,7 +88,8 @@ export function ColumnChart({ title, data, max, tickFormat = compactNum, tableHe
               ) : null,
             )}
             {data[last] && data[last].value > 0 && active === undefined && (
-              <text x={AXIS_Y + last * band + band / 2} y={y(data[last].value) - 6} textAnchor="end" className="cap">{data[last].valueText}</text>
+              // Sit above the taller of the last two columns, so the label never covers a bar.
+              <text x={AXIS_Y + last * band + band / 2} y={Math.min(y(data[last].value), y(data[last - 1]?.value ?? 0)) - 6} textAnchor="end" className="cap">{data[last].valueText}</text>
             )}
           </g>
         </svg>
