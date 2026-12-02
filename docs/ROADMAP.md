@@ -28,6 +28,20 @@ Persistent storage request, share-sheet backups with a 14-day reminder, updates 
 "Update now", an install hint on iPhone Safari, and a clarity pass (every control framed, 44 px,
 check-off animations; `npm run audit:buttons`).
 
+## Training and imagery (done)
+- **Workout mode:** Start session opens one exercise at a time with its target, cue and muscle
+  map. The screen stays awake, saving moves to the next exercise, and it ends on a session-complete
+  screen. Level-ups, PRs, +XP and Undo appear above it (top-layer popovers).
+- **Undo** for five seconds after a one-tap check or skip; a **rest chime** (Settings switch).
+- **Muscle maps** from the seed's `muscles`: per exercise, per session (thumbnail), and weekly sets
+  per muscle as a heat map (Progress and the weekly review).
+- **Medals** for badges, **seals** for the gods (pages, ascension, standing card, year review),
+  the god ladder drawn as a climb, and the year drawn as a switchback path up Olympus.
+- **PR notice** naming the exercise, and a **trend line** in each exercise's history.
+- **Clearer text:** a larger type scale (nothing under 13 px), "left in the tank" for RIR,
+  "estimated max" for 1RM, labelled targets, "Bodyweight + 2.5 lb", reps per side, plain
+  progression reasons, a first-week welcome card, and set rows that wrap on 320 px phones.
+
 ## M9: Structured equipment in the seed
 Equipment for each variant is read from exercise names today (covered by a snapshot test). A
 `variants.<location>.equipment` field would remove the guesswork.
