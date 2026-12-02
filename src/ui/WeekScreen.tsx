@@ -33,6 +33,7 @@ import { multiplierFor } from '../game/xp';
 import { Back, ChevronDown, ChevronLeft, ChevronRight, Flame, Scroll, Shield, Tick } from './Icons';
 import { reset } from './actions';
 import { Welcome } from './Welcome';
+import { Face } from './Medals';
 import { TopLayer } from './TopLayer';
 import { regionSets } from './body/regions';
 import type { ItemPlan } from '../week/plan';
@@ -327,6 +328,19 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       {events !== undefined && (
         <div className="sections">
+          {view.week.ratio === 1 && view.week.total > 0 && (
+            <div className="week-done" role="status">
+              <span className="week-done-seal" aria-hidden><Face id="first-week" earned /></span>
+              <div>
+                <p className="week-done-k">Week {weekNo} complete</p>
+                <p className="week-done-h">Every session is done.</p>
+                <p className="week-done-sub tnum">
+                  {game.streak > 0 ? `${game.streak}-week streak` : 'Streak starts when the week ends'}
+                  {multiplierFor(game.streak) > 1 ? ` · ×${multiplierFor(game.streak)} XP` : ''}
+                </p>
+              </div>
+            </div>
+          )}
           {view.sections.map((sec) => {
             const body = sec.sessions.map((s) => (
               <SessionGroup
@@ -360,11 +374,8 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             );
           })}
 
-          {view.sections.length === 0 && filter.kind === 'today' && (
+          {view.sections.length === 0 && filter.kind === 'today' && view.week.ratio !== 1 && (
             <div className="empty">
-              {view.week.ratio === 1 ? (
-                <p className="empty-h">Every session this week is done.</p>
-              ) : (
                 <>
                   <p className="empty-h">Rest day.</p>
                   {restNote && <p className="muted">{restNote}</p>}
@@ -381,7 +392,6 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
                     </>
                   )}
                 </>
-              )}
             </div>
           )}
         </div>
