@@ -58,17 +58,12 @@
 .sheet { border-radius: 0; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent); }
 
 /* Medallions become faceted octagons: an outer octagon in the line colour, an inner one inset 1px. */
-.standing-emblem, .ascent-mark, .god-ring { --oct: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); border-radius: 0; clip-path: var(--oct); box-shadow: none; background: var(--line); }
-.standing-emblem, .ascent-mark { position: relative; isolation: isolate; }
-.standing-emblem::before, .ascent-mark::before, .god-ring::before { content: ''; position: absolute; inset: 1px; clip-path: var(--oct); background: var(--surface); z-index: -1; }
+.ascent-mark { --oct: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); border-radius: 0; clip-path: var(--oct); box-shadow: none; background: var(--line); }
+.ascent-mark { position: relative; isolation: isolate; }
+.ascent-mark::before { content: ''; position: absolute; inset: 1px; clip-path: var(--oct); background: var(--surface); z-index: -1; }
 .ascent-mark::before { background: var(--bg); }
-.ascent-row[data-state='current'] .ascent-mark, .standing:not([data-summit]) .standing-emblem { background: var(--gold); box-shadow: none; }
-.ascent-row[data-summit] .ascent-mark, .standing[data-summit] .standing-emblem { background: var(--bolt-god-glow); box-shadow: none; }
-.god-ring { box-shadow: none; background: var(--line); }
-.god-ring::before { inset: 1px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 65%), var(--surface); }
-.god-sheet[data-summit] .god-ring { background: var(--bolt-god-glow); }
-.god-sheet[data-summit] .god-ring::before { background: radial-gradient(circle at 50% 40%, rgb(61 169 255 / 0.22), transparent 65%), var(--surface); }
-.god-sheet[data-veiled] .god-ring::before { background: var(--surface); }
+.ascent-row[data-state='current'] .ascent-mark { background: var(--gold); box-shadow: none; }
+.ascent-row[data-summit] .ascent-mark { background: var(--bolt-god-glow); box-shadow: none; }
 
 /* Header: an engraved double rule under the week title block. */
 .wk-head { padding-bottom: var(--s3); background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) bottom 3px left 0 / 100% 1px no-repeat; }

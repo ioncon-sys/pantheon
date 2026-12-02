@@ -29,14 +29,6 @@
 .tile .tile-sub { margin-top: 0; font-size: var(--text-xs); font-weight: 500; font-stretch: 100%; color: var(--text-muted); }
 
 /* Badges */
-.badges { margin-top: var(--s3); border-top: var(--hairline); }
-.badge { display: grid; grid-template-columns: 14px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3) 0; border-bottom: var(--hairline); }
-.badge-mark { width: 10px; height: 10px; transform: rotate(45deg); box-shadow: inset 0 0 0 1.5px var(--line); }
-.badge[data-earned] .badge-mark { background: var(--gold); box-shadow: none; }
-.badge-text { display: grid; gap: 1px; font-size: var(--text-s); }
-.badge-text .muted { font-size: var(--text-xs); }
-.badge:not([data-earned]) .badge-text > span:first-child { color: var(--text-muted); }
-.badge-date { font-size: var(--text-xs); color: var(--text-muted); }
 
 /* Celebration */
 .celebrate { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgb(6 7 9 / 0.9); cursor: pointer; animation: cel-in 180ms ease-out; }
@@ -179,12 +171,9 @@
 .god-nav { width: 100%; display: flex; justify-content: space-between; align-items: center; }
 .god-count { font-size: var(--text-xs); color: var(--text-muted); }
 .god-medallion { position: relative; width: 168px; height: 168px; display: grid; place-items: center; margin: var(--s2) 0 var(--s3); }
-.god-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line), inset 0 0 0 10px var(--surface-2), inset 0 0 0 11px var(--line); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 65%); }
 .god-mark { position: relative; color: var(--bolt-core); filter: drop-shadow(0 0 14px rgb(217 164 65 / 0.55)); }
-.god-sheet[data-summit] .god-ring { background: radial-gradient(circle at 50% 40%, rgb(61 169 255 / 0.22), transparent 65%); box-shadow: inset 0 0 0 1px var(--bolt-god-glow), inset 0 0 0 10px var(--surface-2), inset 0 0 0 11px var(--bolt-god-outer); }
 .god-sheet[data-summit] .god-mark { color: var(--bolt-god-core); filter: drop-shadow(0 0 16px var(--bolt-god-glow)); }
 /* Veiled: gods not yet reached stay in shadow */
-.god-sheet[data-veiled] .god-ring { background: radial-gradient(circle at 50% 45%, rgb(255 255 255 / 0.03), transparent 65%); }
 .god-sheet[data-veiled] .god-mark { color: var(--text-faint); filter: blur(2.5px); opacity: 0.7; }
 .god-status { font-size: var(--text-xs); letter-spacing: 0.04em; color: var(--text-muted); }
 .god-sheet:not([data-veiled]) .god-status { color: var(--gold); }
