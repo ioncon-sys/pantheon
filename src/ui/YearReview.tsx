@@ -3,6 +3,7 @@ import type { LocalDate } from '../date/civil';
 import type { YearSummary } from '../game/yearReview';
 import { backUp } from './platform';
 import { Emblem } from './Emblem';
+import { GodSeal } from './GodSeal';
 
 const fmt = new Intl.NumberFormat('en-CA');
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -31,7 +32,10 @@ export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Pro
         </div>
       ) : (
         <div className="yr-hero">
-          <span className="yr-emblem" data-summit={s.god.id === 'zeus' || undefined}><Emblem god={s.god.id} size={44} /></span>
+          <span className="yr-emblem standing-seal" data-summit={s.god.id === 'zeus' || undefined} aria-hidden>
+            <GodSeal tone={s.god.id === 'zeus' ? 'summit' : 'gold'} />
+            <Emblem god={s.god.id} size={44} />
+          </span>
           <h2 id="yr-h" className="yr-title tight">Year one</h2>
           <p className="yr-god"><span className="god-name">{s.god.name}</span> · level {s.level}</p>
         </div>

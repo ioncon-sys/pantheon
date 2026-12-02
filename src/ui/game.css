@@ -144,9 +144,9 @@
 .countdown-card .countdown-num { font-size: 4rem; font-weight: 800; line-height: 0.95; color: var(--text); }
 .countdown-card .countdown-label { font-size: var(--text-l); font-weight: 600; }
 .countdown-card .muted { font-size: var(--text-s); }
-.yr-hero { padding: var(--s5) var(--s4); border-radius: var(--radius); background: var(--surface); display: grid; justify-items: start; gap: var(--s1); }
-.yr-emblem { color: var(--gold); }
-.yr-emblem[data-summit] { color: var(--bolt-god-core); filter: drop-shadow(0 0 10px var(--bolt-god-glow)); }
+.yr-hero { padding: var(--s5) var(--s4); border-radius: var(--radius); background: var(--surface); display: grid; justify-items: center; text-align: center; gap: var(--s1); }
+.yr-emblem { color: var(--bolt-core); margin-bottom: var(--s2); }
+.yr-emblem[data-summit] { color: var(--bolt-god-core); }
 .yr-title { font-size: var(--text-2xl); font-weight: 800; }
 .yr-god .god-name { font-size: var(--text-l); }
 .year-review .tiles { margin-top: var(--s2); }
