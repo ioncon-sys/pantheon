@@ -109,3 +109,19 @@
 .standing[data-summit] .meter-fill { background: var(--bolt-god-glow); }
 .ascent-row[data-summit] .ascent-mark { color: var(--bolt-god-core); box-shadow: inset 0 0 0 1px var(--bolt-god-glow), 0 0 14px -2px var(--bolt-god-glow); }
 .ascent-row[data-summit]::before { background: var(--bolt-god-glow); }
+
+/* The climb: a spine through the emblems, lit from Hermes up to where you stand */
+.ascent-btn { position: relative; z-index: 1; }
+.ascent-row::after { content: ''; position: absolute; z-index: 0; left: 21px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(var(--line-strong) 0 4px, transparent 4px 8px); }
+.ascent-row:first-child::after { top: 50%; }
+.ascent-row:last-child::after { bottom: 50%; }
+.ascent-row[data-state='passed']::after { background: var(--gold); }
+.ascent-row[data-state='current']::after { background: linear-gradient(transparent 50%, var(--gold) 50%), repeating-linear-gradient(var(--line-strong) 0 4px, transparent 4px 8px); }
+.ascent-row[data-summit]::after { background: var(--bolt-god-glow); }
+/* The current god's rim fills with progress towards the next god */
+.ascent-row[data-state='current']:not([data-summit]) .ascent-mark { background: conic-gradient(var(--gold) calc(var(--p, 0) * 1turn), var(--line-strong) 0); }
+.ascent-row[data-state='current'] .ascent-mark::before { inset: 3px; }
+.ascent-where { color: var(--text-muted); }
+.ascent-row[data-state='current'] .ascent-where { color: var(--gold); font-weight: 600; }
+.ascent-row[data-summit] .ascent-where { color: var(--bolt-god-core); }
+.ascent-row[data-state='passed'] .ascent-mark { background: color-mix(in srgb, var(--gold) 65%, var(--line)); color: var(--bolt-core); }
