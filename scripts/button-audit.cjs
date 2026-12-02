@@ -14,6 +14,7 @@ const screens = [
   ['Set logger', `/?date=${date}`, async (p) => { await p.locator('.item-head:visible').first().click(); await p.getByRole('button', { name: /Log sets/ }).first().click(); }],
   ['Item options', `/?date=${date}`, async (p) => { await p.locator('.item-head:visible').first().click(); await p.getByRole('button', { name: /Skip or excuse/ }).first().click(); }],
   ['Time off', `/?date=${date}`, async (p) => p.getByRole('button', { name: /sick or hurt/i }).click()],
+  ['Workout mode', `/?date=${date}`, async (p) => p.getByRole('button', { name: /Start session|Continue session/ }).first().click()],
   ['Ascent', `/?date=${date}#ascent`, null],
   ['God page', `/?date=${date}#ascent`, async (p) => p.locator('.ascent-btn').nth(5).click()],
   ['Year', `/?date=${date}#year`, null],

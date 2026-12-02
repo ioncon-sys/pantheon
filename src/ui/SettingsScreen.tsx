@@ -10,6 +10,8 @@ import type { LocalDate } from '../date/civil';
 interface Prefs {
   restOn: boolean;
   setRestOn: (v: boolean) => void;
+  restSound: boolean;
+  setRestSound: (v: boolean) => void;
   hapticsOn: boolean;
   setHapticsOn: (v: boolean) => void;
   flashes: boolean;
@@ -59,6 +61,7 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt }: { seed:
         <h2 id="training-h" className="block-h">Training</h2>
         <div className="settings-list">
           <Switch label="Rest timer" hint="Starts when you tick off a set" on={prefs.restOn} set={prefs.setRestOn} />
+          <Switch label="Rest chime" hint="Two soft tones when rest is over" on={prefs.restSound} set={prefs.setRestSound} />
           <Switch label="Haptics" hint="A light tap when you check things off" on={prefs.hapticsOn} set={prefs.setHapticsOn} />
           <Switch label="Sunday weigh-in" hint="A card on Sunday mornings to log body weight" on={prefs.weighIn} set={prefs.setWeighIn} />
           <Switch label="Lightning flashes" hint="Off shows a soft glow instead of bolts and flashes" on={prefs.flashes} set={prefs.setFlashes} />

@@ -76,6 +76,7 @@ export function App() {
   const [restOn, setRestOn] = usePref('restTimer', seed.program.rest_timer_default);
   const [hapticsOn, setHapticsOn] = usePref('haptics', seed.program.haptics_default);
   const [flashes, setFlashes] = usePref('flashes', true);
+  const [restSound, setRestSound] = usePref('restSound', true);
   const [weighIn, setWeighIn] = usePref('weighInPrompt', seed.program.notifications.weigh_in_prompt.in_app_card);
   const events = useAllEvents();
   const updateReady = useUpdateReady();
@@ -141,7 +142,7 @@ export function App() {
   };
 
   return (
-    <RestTimerProvider enabled={restOn}>
+    <RestTimerProvider enabled={restOn} sound={restSound}>
       <main className="shell">
         {import.meta.env.VITE_DEMO && (
           <p className="demo-note">Demo with sample history, pinned to Wednesday 24 February 2027. Nothing here is your real data.</p>
@@ -195,7 +196,7 @@ export function App() {
           </>
         )}
         {tab === 'settings' && (
-          <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} prefs={{ restOn, setRestOn, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
+          <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} prefs={{ restOn, setRestOn, restSound, setRestSound, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn }} />
         )}
       </main>
 

@@ -45,7 +45,35 @@ const mmss = (ms: number) => {
  * Rest timer. It counts to a fixed end time, so it stays right while the screen is locked
  * or the app is in the background, and it survives a reload.
  */
-export function RestTimerProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+/** Two soft rising tones. The audio context is created on the tap that starts the rest (browsers require a gesture). */
+let audio: AudioContext | undefined;
+function primeAudio() {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') void audio.resume();
+  } catch {
+    audio = undefined;
+  }
+}
+function chime() {
+  if (!audio) return;
+  const now = audio.currentTime;
+  [880, 1320].forEach((hz, i) => {
+    const osc = audio!.createOscillator();
+    const gain = audio!.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = hz;
+    const t = now + i * 0.16;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    osc.connect(gain).connect(audio!.destination);
+    osc.start(t);
+    osc.stop(t + 0.32);
+  });
+}
+
+export function RestTimerProvider({ enabled, sound, children }: { enabled: boolean; sound: boolean; children: ReactNode }) {
   const [rest, setRest] = useState<Rest | undefined>(load);
   const [now, setNow] = useState(Date.now());
 
@@ -56,12 +84,13 @@ export function RestTimerProvider({ enabled, children }: { enabled: boolean; chi
       setNow(n);
       if (n >= rest.endsAt) {
         haptic([60, 80, 60]);
+        if (sound) chime();
         setRest(undefined);
         save(undefined);
       }
     }, 250);
     return () => clearInterval(t);
-  }, [rest]);
+  }, [rest, sound]);
 
   const set = (r?: Rest) => {
     setRest(r);
@@ -70,7 +99,11 @@ export function RestTimerProvider({ enabled, children }: { enabled: boolean; chi
   };
   const left = rest ? rest.endsAt - now : 0;
   const api: RestApi = {
-    start: (seconds, label) => enabled && seconds > 0 && set({ endsAt: Date.now() + seconds * 1000, total: seconds, label }),
+    start: (seconds, label) => {
+      if (!enabled || seconds <= 0) return;
+      if (sound) primeAudio();
+      set({ endsAt: Date.now() + seconds * 1000, total: seconds, label });
+    },
     current: rest ? { label: rest.label, left, total: rest.total * 1000 } : undefined,
     addTime: () => rest && set({ ...rest, endsAt: rest.endsAt + 30_000, total: rest.total + 30 }),
     skip: () => set(undefined),

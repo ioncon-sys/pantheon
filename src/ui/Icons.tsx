@@ -22,3 +22,4 @@ export const Minus = () => <svg {...base} width={18} height={18}><path d="M5 12h
 export const Table = () => <svg {...base} width={16} height={16}><path d="M4 5h16v14H4z M4 10h16 M4 15h16 M10 5v14" /></svg>;
 export const Back = () => <svg {...base} width={18} height={18}><path d="M10 6l-6 6 6 6 M4 12h16" /></svg>;
 export const Options = () => <svg {...base} width={18} height={18}><path d="M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4" /></svg>;
+export const Play = () => <svg {...base} width={18} height={18}><path d="M7 4.5v15l12-7.5L7 4.5z" fill="currentColor" /></svg>;

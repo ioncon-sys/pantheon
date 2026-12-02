@@ -28,6 +28,8 @@ interface Props {
   onMenu: (v: ItemView) => void;
   onLog: () => void;
   lostLb?: number;
+  /** Called after a one-tap check, so the screen can offer Undo. */
+  onChecked?: (plan: ItemView['plan']) => void;
 }
 
 const SKIP_LABEL = { time: 'No time', equipment: 'No equipment', travel: 'Travel', other: 'Other' } as const;
@@ -54,7 +56,7 @@ function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
   }
 }
 
-export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, onMenu, onLog, lostLb }: Props) {
+export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, onMenu, onLog, lostLb, onChecked }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   /** Bumped on each check so the pop, burst and row flash replay. */
@@ -76,7 +78,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
     if (readOnly) return;
     if (done || settled) return void reset(plan, today);
     setPop(Date.now());
-    void check(plan, today, info.variant, target);
+    void check(plan, today, info.variant, target).then(() => onChecked?.(plan));
   };
 
   return (

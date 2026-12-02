@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { SetLog, Target } from '../engine/progression';
 import { SUPERSET_PAIR_REST_SEC } from '../config/rest';
@@ -9,6 +9,7 @@ import { RestBar, useRest } from './RestTimer';
 import { Stepper } from './Stepper';
 import { Minus, Plus } from './Icons';
 import { loggedLine, techniqueLabel } from './targetText';
+import { sprintBlockFor } from '../program/yearMap';
 
 export interface LoggerItem {
   plan: ItemPlan;
@@ -26,10 +27,17 @@ interface Row extends SetLog {
   done: boolean;
 }
 
-interface Props {
-  item: LoggerItem | undefined;
+interface FormProps {
+  item: LoggerItem;
   today: LocalDate;
-  onClose: () => void;
+  /** After a successful save. */
+  onSaved: () => void;
+  onCancel: () => void;
+  cancelLabel?: string;
+  /** Heading level id, so a surrounding dialog can name itself after the exercise. */
+  titleId?: string;
+  /** Shown right under the exercise name (workout mode puts the prescription here). */
+  subtitle?: ReactNode;
 }
 
 /** Drafts survive closing the sheet until saved (in memory, this visit only). */
@@ -39,7 +47,12 @@ function initialRows(item: LoggerItem): Row[] {
   if (item.existing?.length) return item.existing.map((s) => ({ ...s, done: true }));
   const t = item.target;
   const n = t?.sets ?? item.plan.rx.sets ?? 1;
-  if (item.plan.template.type === 'sprint') return [{ reps: undefined, distance_m: undefined, seconds: undefined, done: false }];
+  if (item.plan.template.type === 'sprint') {
+    // Prefill this block's distance and the short end of its rest; only the reps run are left to enter.
+    const block = sprintBlockFor(item.plan.template.blocks ?? [], item.plan.week);
+    const dist = typeof block?.distance_m === 'number' ? block.distance_m : Number.parseInt(String(block?.distance_m ?? ''), 10) || undefined;
+    return [{ reps: undefined, distance_m: dist, seconds: block?.rest_sec_range[0], done: false }];
+  }
   return Array.from({ length: n }, (_, i) => ({
     load: t?.status === 'set' ? t.load : item.info.mode === 'reps' || item.info.mode === 'timed' ? 0 : undefined,
     reps: t?.reps?.[i],
@@ -49,33 +62,19 @@ function initialRows(item: LoggerItem): Row[] {
   }));
 }
 
-export function SetLogger({ item, today, onClose }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
+/** The logging form: one row per set, last-set RIR or sprint effort, and Save. */
+export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close', titleId, subtitle }: FormProps) {
   const rest = useRest();
-  const key = item?.plan.key ?? '';
-  const [rows, setRows] = useState<Row[]>([]);
-  const [rir, setRir] = useState<number>();
-  const [effort, setEffort] = useState<number>();
-  const [notes, setNotes] = useState('');
+  const key = item.plan.key;
+  const draft = drafts.get(key);
+  const [rows, setRows] = useState<Row[]>(() => draft?.rows ?? initialRows(item));
+  const [rir, setRir] = useState<number | undefined>(draft?.rir);
+  const [effort, setEffort] = useState<number | undefined>(draft?.effort);
+  const [notes, setNotes] = useState(draft?.notes ?? '');
 
   useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (item) {
-      const draft = drafts.get(item.plan.key);
-      setRows(draft?.rows ?? initialRows(item));
-      setRir(draft?.rir);
-      setEffort(draft?.effort);
-      setNotes(draft?.notes ?? '');
-      if (!d.open) d.showModal();
-    } else if (d.open) d.close();
-  }, [item]);
-
-  useEffect(() => {
-    if (item && rows.length) drafts.set(key, { rows, rir, effort, notes });
-  }, [item, key, rows, rir, effort, notes]);
-
-  if (!item) return <dialog ref={ref} className="sheet" />;
+    if (rows.length) drafts.set(key, { rows, rir, effort, notes });
+  }, [key, rows, rir, effort, notes]);
 
   const { plan, info, target } = item;
   const t = plan.template;
@@ -118,14 +117,14 @@ export function SetLogger({ item, today, onClose }: Props) {
     }));
     void logSets(plan, today, info.variant, sets, { technique: target?.technique, effort, notes: notes.trim() || undefined }).then(() => {
       drafts.delete(key);
-      onClose();
+      onSaved();
     });
   };
 
   return (
-    <dialog ref={ref} className="sheet logger" onClose={onClose} aria-labelledby="logger-h">
-      <div className="sheet-body">
-        <p id="logger-h" className="sheet-title">{plan.rx.exercise}</p>
+    <>
+        <p id={titleId} className="sheet-title">{plan.rx.exercise}</p>
+        {subtitle}
         {target && (
           <p className="logger-why">
             {target.technique && <strong>{techniqueLabel(target.technique)}. </strong>}
@@ -218,11 +217,28 @@ export function SetLogger({ item, today, onClose }: Props) {
         <RestBar inline />
 
         <div className="logger-actions">
-          <button type="button" className="sheet-close" onClick={onClose}>Close</button>
+          <button type="button" className="sheet-close" onClick={onCancel}>{cancelLabel}</button>
           <button type="button" className="btn-primary" disabled={!canSave} onClick={save}>
-            {canSave ? `Save ${!sprint ? `${valid.length} ${valid.length === 1 ? 'set' : 'sets'}` : ''}` : missingLoad ? 'Add a weight to save' : 'Add reps to save'}
+            {canSave ? `Save ${sprint ? 'sprints' : `${valid.length} ${valid.length === 1 ? 'set' : 'sets'}`}` : missingLoad ? 'Add a weight to save' : sprint ? 'Add reps run to save' : timed ? 'Add seconds to save' : 'Add reps to save'}
           </button>
         </div>
+    </>
+  );
+}
+
+/** The set logger as a bottom sheet (from an exercise row). */
+export function SetLogger({ item, today, onClose }: { item: LoggerItem | undefined; today: LocalDate; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (item && !d.open) d.showModal();
+    if (!item && d.open) d.close();
+  }, [item]);
+  return (
+    <dialog ref={ref} className="sheet logger" onClose={onClose} aria-labelledby="logger-h">
+      <div className="sheet-body">
+        {item && <SetForm key={item.plan.key} item={item} today={today} onSaved={onClose} onCancel={onClose} titleId="logger-h" />}
       </div>
     </dialog>
   );

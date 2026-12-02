@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isoWeekday, type LocalDate } from '../date/civil';
 import { dateRange, fullDate } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
@@ -13,6 +13,7 @@ import type { LoggedSession, Target } from '../engine/progression';
 import { SetLogger, type LoggerItem } from './SetLogger';
 import { HabitStrip } from './HabitStrip';
 import { Collapse } from './Collapse';
+import { SessionRunner } from './SessionRunner';
 import { WeekDrawer } from './WeekDrawer';
 import { transition } from './transition';
 import { backUp, isInstalled, isIos, lastBackup } from './platform';
@@ -29,7 +30,9 @@ import { usePref } from './hooks';
 import type { PantheonEvent } from '../week/events';
 import type { GameState } from '../game/xp';
 import { multiplierFor } from '../game/xp';
-import { Back, ChevronDown, ChevronLeft, ChevronRight, Flame, Scroll, Shield } from './Icons';
+import { Back, ChevronDown, ChevronLeft, ChevronRight, Flame, Scroll, Shield, Tick } from './Icons';
+import { reset } from './actions';
+import type { ItemPlan } from '../week/plan';
 import { Emblem } from './Emblem';
 import { ItemSheet } from './ItemSheet';
 import { Ring } from './Ring';
@@ -74,6 +77,13 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
   const [menu, setMenu] = useState<{ item: ItemView; session: SessionView }>();
   const [logging, setLogging] = useState<LoggerItem>();
+  const [runnerId, setRunnerId] = useState<string>();
+  const [undo, setUndo] = useState<{ plan: ItemPlan; at: number }>();
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(undefined), 5000);
+    return () => clearTimeout(t);
+  }, [undo]);
   const [review, setReview] = useState<WeekReview>();
   const [dismissed, setDismissed] = usePref<number>('reviewDismissed', 0);
   const [weighSkipped, setWeighSkipped] = usePref<string>('weighInSkipped', '');
@@ -136,12 +146,14 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
     extrasCache.set(v.plan.key, e);
     return e;
   };
-  const openLogger = (v: ItemView, pairsWithNext: boolean) => {
+  const loggerItem = (v: ItemView, pairsWithNext: boolean): LoggerItem => {
     const e = extras(v);
-    const existing = v.record.log?.sets;
     const before = e.history.filter((h) => h.week < v.plan.week);
-    setLogging({ plan: v.plan, info: e.info, target: e.target, pairsWithNext, previous: before.at(-1)?.sets, existing });
+    return { plan: v.plan, info: e.info, target: e.target, pairsWithNext, previous: before.at(-1)?.sets, existing: v.record.log?.sets };
   };
+  const openLogger = (v: ItemView, pairsWithNext: boolean) => setLogging(loggerItem(v, pairsWithNext));
+  // Workout mode follows the live session, so checks made in it show straight away.
+  const running = runnerId ? view.sections.flatMap((x) => x.sessions).find((x) => x.plan.template.id === runnerId) ?? computed.sections.flatMap((x) => x.sessions).find((x) => x.plan.template.id === runnerId) : undefined;
   const ring = shortOnTime ? view.essentials : view.week;
 
   const filters: { f: Filter; label: string }[] = [
@@ -314,6 +326,8 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
                 onMenu={(item, session) => setMenu({ item, session })}
                 extras={extras}
                 onLog={openLogger}
+                onStart={() => void transition('drop', () => setRunnerId(s.plan.template.id))}
+                onChecked={(p) => setUndo({ plan: p, at: Date.now() })}
               />
             ));
             return sec.id === 'done' && filter.kind === 'all' && !view.weekEnded ? (
@@ -360,6 +374,21 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         </div>
       )}
 
+      {undo && (
+        <div key={undo.at} className="undo-bar" role="status">
+          <p><span className="undo-tick" aria-hidden><Tick /></span> Done: {undo.plan.rx.exercise.split(/[,(]/)[0]!.trim()}</p>
+          <button type="button" className="btn btn-sm" onClick={() => void reset(undo.plan, today).then(() => setUndo(undefined))}>Undo</button>
+        </div>
+      )}
+
+      <SessionRunner
+        session={running}
+        isDeload={plan.week.isDeload}
+        today={today}
+        xp={game.total}
+        loggerItem={loggerItem}
+        onClose={() => void transition('drop', () => setRunnerId(undefined))}
+      />
       <PassSheet open={passOpen} seed={seed} calendar={calendar} state={state} today={today} excusedSoFar={excusedDays(seed, calendar, state)} onClose={() => setPassOpen(false)} />
       <ReviewSheet review={review} onClose={() => setReview(undefined)} />
       <SetLogger item={logging} today={today} onClose={() => setLogging(undefined)} />

@@ -6,7 +6,7 @@ import type { RecoveryWarning } from '../week/warnings';
 import type { ItemView, SessionView } from '../week/views';
 import { setLocation } from './actions';
 import { ItemRow, type GroupPos } from './ItemRow';
-import { ChevronDown, Tick } from './Icons';
+import { ChevronDown, Play, Tick } from './Icons';
 import type { ItemExtras } from './WeekScreen';
 
 interface Props {
@@ -18,6 +18,8 @@ interface Props {
   onMenu: (v: ItemView, session: SessionView) => void;
   extras: (v: ItemView) => ItemExtras;
   onLog: (v: ItemView, pairsWithNext: boolean) => void;
+  onStart: () => void;
+  onChecked: (plan: ItemView['plan']) => void;
 }
 
 /** Superset halves (1A, 1B) share a bracket. */
@@ -35,7 +37,7 @@ const LOCATIONS: { id: Location; label: string }[] = [
   { id: 'office', label: 'Office' },
 ];
 
-export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, extras, onLog }: Props) {
+export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, extras, onLog, onStart, onChecked }: Props) {
   const [showCollapsed, setShowCollapsed] = useState(false);
   const { plan } = s;
   const items = showCollapsed ? [...s.items, ...s.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : s.items;
@@ -71,6 +73,12 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
           {s.minutesLeft > 0 && <small>{s.minutesLeft} min</small>}
         </p>
       </header>
+
+      {!readOnly && !complete && (
+        <div className="group-start">
+          <button type="button" className="btn-primary" onClick={onStart}><Play /> {s.doneCount > 0 ? 'Continue session' : 'Start session'}</button>
+        </div>
+      )}
 
       {hasVariants && !readOnly && (
         <div className="seg" role="radiogroup" aria-label={`${plan.template.name} location`}>
@@ -108,6 +116,7 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
             view={v}
             {...extras(v)}
             onLog={() => onLog(v, pos[i] === 'first' || pos[i] === 'middle')}
+            onChecked={onChecked}
             location={plan.location}
             isDeload={isDeload}
             today={today}
