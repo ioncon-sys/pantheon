@@ -32,6 +32,7 @@ import type { GameState } from '../game/xp';
 import { multiplierFor } from '../game/xp';
 import { Back, ChevronDown, ChevronLeft, ChevronRight, Flame, Scroll, Shield, Tick } from './Icons';
 import { reset } from './actions';
+import { Welcome } from './Welcome';
 import { regionSets } from './body/regions';
 import type { ItemPlan } from '../week/plan';
 import { Emblem } from './Emblem';
@@ -101,6 +102,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   };
   const calendarWeeks = Array.from({ length: lastWeek }, (_, i) => calendar.week(i + 1));
   const [installDismissed, setInstallDismissed] = usePref('installHintDismissed', false);
+  const [welcomed, setWelcomed] = usePref('welcomed', false);
   const [backupSnoozed, setBackupSnoozed] = usePref<string>('backupSnoozed', '');
   const [backedUp, setBackedUp] = useState(lastBackup());
 
@@ -249,6 +251,8 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       <Collapse open={drawer} id="week-drawer" className="week-drawer">
         <WeekDrawer weeks={calendarWeeks} current={currentWeek} selected={weekNo} outcomes={game.weeks} onPick={(n) => goWeek(n)} />
       </Collapse>
+
+      {!welcomed && currentWeek <= 2 && weekNo === currentWeek && <Welcome onDismiss={() => setWelcomed(true)} />}
 
       {showInstall && (
         <div className="review-card">
