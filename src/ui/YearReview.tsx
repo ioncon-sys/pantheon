@@ -73,7 +73,7 @@ export function YearReview({ summary: s, unlocked, daysLeft, today }: Props) {
           <p className="block-text">Save everything first. Your full history is yours to keep.</p>
           <div className="btn-row">
             <button type="button" className="btn-primary" onClick={() => void exportAs('json')}>Export JSON</button>
-            <button type="button" className="btn" onClick={() => void exportAs('csv')}>Export CSV</button>
+            <button type="button" className="btn" onClick={() => void exportAs('csv')}>Spreadsheet (CSV)</button>
           </div>
         </div>
       )}

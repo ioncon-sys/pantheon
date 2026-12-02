@@ -9,6 +9,7 @@ import type { WeekState } from '../week/events';
 import { ColumnChart } from './charts/ColumnChart';
 import { LineChart, type Series } from './charts/LineChart';
 import { compactNum } from './charts/useWidth';
+import { MuscleWeek } from './body/MuscleWeek';
 
 interface Props {
   seed: Seed;
@@ -56,6 +57,7 @@ export function ProgressSection({ seed, calendar, state, sets, today }: Props) {
         <p className="chart-empty">Log your first sets and your weekly totals, completion and each exercise's history appear here.</p>
       ) : (
         <>
+          <MuscleWeek seed={seed} calendar={calendar} sets={sets} today={today} />
           <ColumnChart
             title="Lifted per week, lb"
             data={tonnage.map((t) => ({ key: `w${t.week}`, label: `Week ${t.week}`, tick: `W${t.week}`, value: t.value, valueText: `${fmt.format(t.value)} lb` }))}

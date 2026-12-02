@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seed } from '../src/seed/load';
-import { muscleMap, regionsFor } from '../src/ui/body/regions';
+import { muscleMap, regionSets, regionsFor, volumeStep } from '../src/ui/body/regions';
 
 describe('muscle regions', () => {
   it('maps every muscle named in the seed to at least one region', () => {
@@ -18,5 +18,17 @@ describe('muscle regions', () => {
     const m = muscleMap(['chest', 'triceps', 'front delts']);
     expect(m.get('chest')).toBe('main');
     expect(m.get('triceps')).toBe('also');
+  });
+});
+
+describe('weekly sets per muscle', () => {
+  it('counts main muscles in full and others at half', () => {
+    const musclesOf = new Map([['bench', ['chest', 'triceps']]]);
+    const m = regionSets([{ itemId: 'bench' }, { itemId: 'bench' }, { itemId: 'unknown' }], musclesOf);
+    expect(m.get('chest')).toBe(2);
+    expect(m.get('triceps')).toBe(1);
+  });
+  it('steps volume into the ramp', () => {
+    expect([0, 1, 4, 5, 9, 10, 14, 15, 30].map(volumeStep)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
 });

@@ -78,14 +78,14 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt }: { seed:
           <dt>Storage</dt><dd>{persisted === true ? 'Protected: the browser will not clear it' : persisted === false ? 'Not protected yet. Installing the app to your home screen helps.' : 'Checking…'}</dd>
         </dl>
         <div className="btn-row">
-          <button type="button" className="btn-primary" onClick={() => void exportAs('json')}>Back up (JSON)</button>
-          <button type="button" className="btn" onClick={() => void exportAs('csv')}>Export CSV</button>
+          <button type="button" className="btn-primary" onClick={() => void exportAs('json')}>Back up now</button>
+          <button type="button" className="btn" onClick={() => void exportAs('csv')}>Spreadsheet (CSV)</button>
           <label className="btn btn-file">
-            Import JSON
+            Restore a backup
             <input type="file" accept="application/json,.json" onChange={(e) => void importFile(e.target.files?.[0])} />
           </label>
         </div>
-        <p className="block-text">On iPhone, Back up opens the share sheet: choose Save to Files (iCloud Drive keeps it safe). Importing a backup adds what isn't already here. It never removes or overwrites anything.</p>
+        <p className="block-text">On iPhone, Back up now opens the share sheet: choose Save to Files (iCloud Drive keeps it safe). Restoring a backup only adds what isn't already here; it never removes or overwrites anything. The spreadsheet file is for looking at your sets in Numbers or Excel.</p>
         {message && <p className="block-text" role="status">{message}</p>}
       </section>
 

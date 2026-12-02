@@ -55,3 +55,20 @@ export function muscleMap(muscles: readonly string[]): Map<Region, 'main' | 'als
   });
   return out;
 }
+
+/** Working sets per region: a set counts in full for an exercise's main muscle and half for the others. */
+export function regionSets(sets: readonly { itemId: string }[], musclesOf: ReadonlyMap<string, readonly string[]>): Map<Region, number> {
+  const out = new Map<Region, number>();
+  for (const s of sets) {
+    for (const [r, kind] of muscleMap(musclesOf.get(s.itemId) ?? [])) out.set(r, (out.get(r) ?? 0) + (kind === 'main' ? 1 : 0.5));
+  }
+  return out;
+}
+
+/** Steps of the weekly-volume ramp: upper bounds of each step, in sets. */
+export const VOLUME_STEPS = [4, 9, 14] as const;
+export function volumeStep(sets: number): 0 | 1 | 2 | 3 | 4 {
+  if (sets <= 0) return 0;
+  const i = VOLUME_STEPS.findIndex((max) => sets <= max);
+  return (i < 0 ? 4 : i + 1) as 1 | 2 | 3 | 4;
+}

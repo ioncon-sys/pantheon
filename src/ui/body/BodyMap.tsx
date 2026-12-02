@@ -43,20 +43,39 @@ const BACK: readonly Plate[] = [
   [null, '41,229 50,229 50,235 37,235'],
 ];
 
-function Figure({ plates, lit, x }: { plates: readonly Plate[]; lit: Map<Region, 'main' | 'also'>; x: number }) {
+type Paint = (region: Region) => { lit?: string; step?: number; title?: string };
+
+function Figure({ plates, paint, x }: { plates: readonly Plate[]; paint: Paint; x: number }) {
   return (
     <g transform={`translate(${x} 0)`}>
       <path className="body-head" d="M60 5 l8 3.5 3.5 8 -3.5 8 -8 3.5 -8 -3.5 -3.5 -8 3.5 -8z" />
       {plates.map(([region, points], i) => {
-        const state = region ? lit.get(region) : undefined;
+        const p = region ? paint(region) : {};
         return (
-          <g key={i} className="body-plate" data-region={region ?? undefined} data-lit={state}>
+          <g key={i} className="body-plate" data-region={region ?? undefined} data-lit={p.lit} data-step={p.step}>
+            {p.title && <title>{p.title}</title>}
             <polygon points={points} />
             <polygon points={points} transform="matrix(-1 0 0 1 120 0)" />
           </g>
         );
       })}
     </g>
+  );
+}
+
+/** Both figures side by side, optionally labelled Front and Back. */
+export function Figures({ paint, labels, className, label }: { paint: Paint; labels?: boolean; className?: string; label: string }) {
+  return (
+    <svg className={className} viewBox={`0 0 250 ${labels ? 256 : 240}`} role="img" aria-label={label}>
+      <Figure plates={FRONT} paint={paint} x={0} />
+      <Figure plates={BACK} paint={paint} x={130} />
+      {labels && (
+        <>
+          <text className="body-side" x="60" y="254" textAnchor="middle">Front</text>
+          <text className="body-side" x="190" y="254" textAnchor="middle">Back</text>
+        </>
+      )}
+    </svg>
   );
 }
 
@@ -72,10 +91,7 @@ export function SessionBody({ lists }: { lists: readonly (readonly string[])[] }
   if (lit.size === 0) return null;
   const main = [...lit].filter(([, s]) => s === 'main').map(([r]) => REGION_NAME[r]);
   return (
-    <svg className="session-body" viewBox="0 0 250 240" role="img" aria-label={`Trains ${main.join(', ')}`}>
-      <Figure plates={FRONT} lit={lit} x={0} />
-      <Figure plates={BACK} lit={lit} x={130} />
-    </svg>
+    <Figures className="session-body" paint={(r) => ({ lit: lit.get(r) })} label={`Trains ${main.join(', ')}`} />
   );
 }
 
@@ -88,12 +104,7 @@ export function BodyMap({ muscles, bare }: Props) {
   const label = `Works ${main.join(', ')}${also.length ? `; also ${also.join(', ')}` : ''}`;
   return (
     <figure className="body-map" data-bare={bare || undefined}>
-      <svg viewBox="0 0 250 256" role="img" aria-label={label}>
-        <Figure plates={FRONT} lit={lit} x={0} />
-        <Figure plates={BACK} lit={lit} x={130} />
-        <text className="body-side" x="60" y="254" textAnchor="middle">Front</text>
-        <text className="body-side" x="190" y="254" textAnchor="middle">Back</text>
-      </svg>
+      <Figures paint={(r) => ({ lit: lit.get(r) })} labels label={label} />
       {!bare && (
         <figcaption>
           <span className="body-key" data-lit="main"><span className="body-key-h">Main</span>{main.join(', ')}</span>
