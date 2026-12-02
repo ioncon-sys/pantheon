@@ -217,9 +217,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           {dateRange(plan.week.start, plan.week.end)}
           {plan.week.isDeload && <> · <span className="deload-word">Deload week</span></>}
         </p>
-        <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}. Open Ascent`}>
+        <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}, ${Math.round((standing.intoLevel / standing.levelSpan) * 100)}% to level ${standing.level + 1}. Open Ascent`}>
           <span className="god-chip-mark"><Emblem god={standing.god.id} size={20} /></span>
           <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
+          <span className="god-chip-meter" aria-hidden><span style={{ width: `${Math.min(100, (standing.intoLevel / standing.levelSpan) * 100)}%` }} /></span>
           <ChevronRight />
         </button>
         <p className="head-streak tnum" data-on={game.streak > 0 || undefined}>
