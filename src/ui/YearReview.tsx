@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { YearSummary } from '../game/yearReview';
 import { backUp } from './platform';
@@ -7,6 +8,8 @@ const fmt = new Intl.NumberFormat('en-CA');
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 interface Props {
+  /** The climb picture, shown under the countdown or the year-one header. */
+  climb?: ReactNode;
   summary: YearSummary;
   unlocked: boolean;
   daysLeft: number;
@@ -14,7 +17,7 @@ interface Props {
 }
 
 /** SPEC 5.7: countdown until 1 Dec 2027, then the year in full and the plan for year two. */
-export function YearReview({ summary: s, unlocked, daysLeft, today }: Props) {
+export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Props) {
   const exportAs = (kind: 'json' | 'csv') => backUp(kind, today);
   const bw = s.bodyweight;
 
@@ -33,6 +36,8 @@ export function YearReview({ summary: s, unlocked, daysLeft, today }: Props) {
           <p className="yr-god"><span className="god-name">{s.god.name}</span> · level {s.level}</p>
         </div>
       )}
+
+      {climb}
 
       <dl className="tiles">
         <div className="tile"><dt>Weeks complete</dt><dd>{s.weeksComplete}<span className="tile-of"> / {s.weeksEnded}</span></dd></div>

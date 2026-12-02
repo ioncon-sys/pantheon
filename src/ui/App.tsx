@@ -24,6 +24,7 @@ import { Calendar, Gear, Grid, Summit } from './Icons';
 import { SettingsScreen } from './SettingsScreen';
 import { WeekScreen } from './WeekScreen';
 import { YearMap } from './YearMap';
+import { Olympus } from './Olympus';
 import './app.css';
 import './week.css';
 import './game.css';
@@ -185,6 +186,7 @@ export function App() {
               unlocked={calendar.isYearReviewUnlocked(today)}
               daysLeft={calendar.daysUntilReview(today)}
               today={today}
+              climb={<Olympus total={year.length} current={Math.min(weekNo, year.length)} outcomes={new Map(game.weeks.map((w) => [w.week, w.outcome]))} />}
             />
             <YearMap
               weeks={year}

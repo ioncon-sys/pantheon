@@ -319,3 +319,28 @@
 .review-body { margin-top: var(--s4); }
 .review-list .review-by-session li { display: grid; gap: 2px; padding: var(--s2) 0; }
 .review-session { font-weight: 600; font-size: var(--text-s); }
+
+/* Olympus: the year as a climb */
+.olympus { margin: var(--s3) 0 0; padding: var(--s3) var(--s3) var(--s2); background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gold) 8%, var(--surface)), var(--surface) 70%); clip-path: var(--plate); }
+.olympus svg { width: 100%; height: auto; display: block; }
+.oly-star { fill: var(--text-muted); opacity: 0.6; }
+.oly-rock { stroke: var(--line-strong); stroke-width: 1; stroke-linejoin: round; }
+.oly-snow { fill: color-mix(in srgb, var(--text) 16%, transparent); }
+.oly-trail { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 3; }
+.oly-climbed { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.oly-temple path { fill: none; stroke: var(--bolt-core); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgb(217 164 65 / 0.7)); }
+.oly-step { fill: var(--line-strong); }
+.oly-step[data-state='done'] { fill: var(--gold); }
+.oly-step[data-state='missed'] { fill: var(--bg); stroke: var(--ember); stroke-width: 1.2; }
+.oly-step[data-state='open'] { fill: var(--text-muted); }
+.oly-step[data-state='current'] { fill: none; }
+.oly-here { fill: var(--bolt-core); }
+.oly-here-ring { fill: none; stroke: var(--gold); stroke-width: 1; opacity: 0.8; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) { .oly-here-ring { animation: oly-pulse 2.4s ease-out infinite; } @keyframes oly-pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } } }
+.oly-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s2); font-size: var(--text-xs); color: var(--text-muted); }
+.oly-key span { display: inline-flex; align-items: center; gap: 6px; }
+.oly-key b { color: var(--text); font-weight: 600; }
+.oly-key i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.oly-key i[data-state='done'] { background: var(--gold); }
+.oly-key i[data-state='missed'] { box-shadow: inset 0 0 0 1.5px var(--ember); }
+.oly-key i[data-state='current'] { background: var(--bolt-core); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold); }
