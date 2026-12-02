@@ -10,12 +10,14 @@ interface Props {
   min?: number;
   max?: number;
   placeholder?: string;
+  /** Unit shown beside the value where the row is too narrow for column headings. */
+  unit?: string;
 }
 
 const round = (v: number) => Math.round(v * 10) / 10;
 
 /** Minus, a typed value, plus. Typed values snap to what the equipment allows. */
-export function Stepper({ label, value, onChange, options, step = 1, min = 0, max = Infinity, placeholder = '' }: Props) {
+export function Stepper({ label, value, onChange, options, step = 1, min = 0, max = Infinity, placeholder = '', unit }: Props) {
   const [text, setText] = useState(value === undefined ? '' : String(value));
   useEffect(() => setText(value === undefined ? '' : String(value)), [value]);
 
@@ -44,6 +46,7 @@ export function Stepper({ label, value, onChange, options, step = 1, min = 0, ma
   return (
     <div className="stepper" role="group" aria-label={label}>
       <button type="button" className="stepper-btn" aria-label={`Less ${label}`} onClick={() => move(-1)}>−</button>
+      <span className="stepper-field">
       <input
         className="stepper-input tnum"
         inputMode="decimal"
@@ -55,6 +58,8 @@ export function Stepper({ label, value, onChange, options, step = 1, min = 0, ma
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         onFocus={(e) => e.target.select()}
       />
+      {unit && <span className="stepper-unit" aria-hidden>{unit}</span>}
+      </span>
       <button type="button" className="stepper-btn" aria-label={`More ${label}`} onClick={() => move(1)}>+</button>
     </div>
   );

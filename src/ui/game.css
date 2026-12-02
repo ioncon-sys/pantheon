@@ -379,3 +379,4 @@
 .welcome .btn { justify-self: start; }
 .eq-field[data-wide] { grid-template-columns: 1fr; gap: var(--s2); }
 .eq-field[data-wide] .text-in { text-align: left; }
+.runner-body { grid-template-columns: minmax(0, 1fr); }
