@@ -81,7 +81,7 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
   const sprint = t.type === 'sprint';
   const scale = info.scale;
   const options = scale?.kind === 'discrete' ? scale.loads : undefined;
-  const loadLabel = info.mode === 'reps' || info.mode === 'timed' ? 'Added lb' : info.equipment === 'dumbbell' ? 'lb each' : 'lb';
+  const loadLabel = info.mode === 'reps' || info.mode === 'timed' ? 'Added lb' : info.equipment === 'dumbbell' ? 'lb per dumbbell' : 'lb';
   const showLoad = !sprint && info.mode !== 'none' && (info.mode !== 'reps' || scale !== undefined);
   const timed = info.mode === 'timed';
   const carry = info.mode === 'carry';
@@ -146,7 +146,7 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
             <div className="logger-head" aria-hidden>
               <span>Set</span>
               {showLoad && <span>{loadLabel}</span>}
-              <span>{timed ? 'Seconds' : carry ? 'Metres' : 'Reps'}</span>
+              <span>{timed ? 'Seconds' : carry ? 'Metres' : plan.rx.per_side ? 'Reps per side' : 'Reps'}</span>
               <span>Done</span>
             </div>
             {rows.map((r, i) => (
