@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Standing as StandingT } from '../config/game';
-import type { Badge } from '../game/badges';
+import { liftedLike, type Badge } from '../game/badges';
 import type { Lifetime } from '../game/stats';
 import { Ascent } from './Ascent';
 import { Medals } from './Medals';
@@ -45,6 +45,7 @@ export function AscentScreen({ standing, life, badges, progress, events }: Props
               <dt>{t.label}</dt>
               <dd>{t.value}</dd>
               {t.label === 'Week streak' && <dd className="tile-sub">Best {life.longestStreak}</dd>}
+              {t.label === 'Total lifted' && liftedLike(life.tonnage) && <dd className="tile-sub">{liftedLike(life.tonnage)}</dd>}
               {t.label === 'Lost gains' && <dd className="tile-sub">Each lb costs 1.5× the XP lifting earns</dd>}
             </div>
           ))}

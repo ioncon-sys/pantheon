@@ -18,6 +18,12 @@ const TONNAGE: [number, string][] = [
   [1_000_000, 'about a fully loaded Boeing 747'],
 ];
 const STREAKS = [4, 8, 12, 26, 52];
+
+/** A real-world comparison for a lifetime total: the biggest milestone passed, e.g. "more than ten pickup trucks". */
+export function liftedLike(lb: number): string | undefined {
+  const passed = TONNAGE.filter(([t]) => lb >= t).at(-1);
+  return passed ? `More than ${passed[1].replace(/^about /, '').replace(/^more than /, '')}` : undefined;
+}
 const fmt = new Intl.NumberFormat('en-CA');
 
 /** Every badge, earned or not, in display order. Only measurable badges are listed. */

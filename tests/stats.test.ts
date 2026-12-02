@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
-import { badges } from '../src/game/badges';
+import { badges, liftedLike } from '../src/game/badges';
 import { lifetime, loggedSets, sprintTimes } from '../src/game/stats';
 import { computeGame } from '../src/game/xp';
 import { seed } from '../src/seed/load';
@@ -50,5 +50,13 @@ describe('sprint time', () => {
     ]);
     const b = badges(loggedSets(seed, st), computeGame(seed, cal, st, d('2026-12-13')), sprintTimes(st));
     expect(b.find((x) => x.id === 'sprint-sub-30')?.earnedOn).toBe('2026-12-12');
+  });
+});
+
+describe('lifetime comparison', () => {
+  it('names the biggest milestone passed', () => {
+    expect(liftedLike(9_999)).toBeUndefined();
+    expect(liftedLike(12_000)).toBe('More than two pickup trucks');
+    expect(liftedLike(509_305)).toBe('More than a blue whale');
   });
 });
