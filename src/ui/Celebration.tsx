@@ -3,6 +3,7 @@ import type { Celebration as Kind, God } from '../config/game';
 import { bolt, mulberry32, TIMELINES, type Segment } from '../game/lightning';
 import { haptic } from './actions';
 import { Emblem } from './Emblem';
+import { GodSeal } from './GodSeal';
 
 interface Props {
   kind: Exclude<Kind, 'none'>;
@@ -131,7 +132,12 @@ export function Celebration({ kind, level, god, flashes, onDone, frameAt }: Prop
       {!calm && <canvas ref={canvas} className="celebrate-canvas" aria-hidden />}
       <div className="celebrate-glow" aria-hidden />
       <div className="celebrate-card">
-        {kind !== 'level_up' && <span className="celebrate-emblem"><Emblem god={god.id} size={kind === 'summit' ? 72 : 56} /></span>}
+        {kind !== 'level_up' && (
+          <span className="celebrate-emblem">
+            <GodSeal tone={kind === 'summit' ? 'summit' : 'gold'} />
+            <Emblem god={god.id} size={kind === 'summit' ? 76 : 68} />
+          </span>
+        )}
         <p className="celebrate-eyebrow">{title.eyebrow}</p>
         <p className={kind === 'level_up' ? 'celebrate-main tight' : 'celebrate-main god-name'}>{title.main}</p>
         <p className="celebrate-sub">{title.sub}</p>

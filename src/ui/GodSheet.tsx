@@ -3,6 +3,7 @@ import { PANTHEON, xpForLevel, type God, type Standing } from '../config/game';
 import { dayOfMonth, shortMonth } from '../date/format';
 import { reachedOn, weeklyPace, type XpEvent } from '../game/xp';
 import { Emblem } from './Emblem';
+import { GodSeal } from './GodSeal';
 import { ChevronLeft, ChevronRight } from './Icons';
 
 interface Props {
@@ -16,27 +17,6 @@ interface Props {
 const fmt = new Intl.NumberFormat('en-CA');
 
 /** One god: emblem, lore, what it takes, and your progress. Gods ahead stay veiled until reached. */
-/** The seal behind each god's emblem: two octagonal rims and a ring of rays. */
-function GodSeal() {
-  const c = 84;
-  const oct = (r: number) => Array.from({ length: 8 }, (_, k) => {
-    const a = (Math.PI / 8) * (2 * k + 1);
-    return `${(c + r * Math.cos(a)).toFixed(1)},${(c + r * Math.sin(a)).toFixed(1)}`;
-  }).join(' ');
-  return (
-    <svg className="god-seal" viewBox="0 0 168 168" aria-hidden>
-      <polygon className="seal-rim" points={oct(82)} />
-      <polygon className="seal-rim2" points={oct(74)} />
-      {Array.from({ length: 32 }, (_, k) => {
-        const a = (Math.PI * 2 * k) / 32;
-        const r1 = k % 4 === 0 ? 50 : 54;
-        return <line key={k} className="seal-ray" x1={c + r1 * Math.cos(a)} y1={c + r1 * Math.sin(a)} x2={c + 64 * Math.cos(a)} y2={c + 64 * Math.sin(a)} />;
-      })}
-      <circle className="seal-field" cx={c} cy={c} r="46" />
-    </svg>
-  );
-}
-
 export function GodSheet({ god, standing, events, onPick, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   // Layout effect: the dialog must be open in the same frame, so a view transition can capture it.
@@ -73,7 +53,7 @@ export function GodSheet({ god, standing, events, onPick, onClose }: Props) {
         </div>
 
         <div className="god-medallion" aria-hidden style={{ viewTransitionName: 'god-emblem' }}>
-          <GodSeal />
+          <GodSeal tone={!reached ? 'veiled' : summit ? 'summit' : 'gold'} />
           <span className="god-mark"><Emblem god={god.id} size={96} /></span>
         </div>
 

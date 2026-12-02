@@ -46,8 +46,11 @@
 .celebrate[data-kind='summit'] .celebrate-glow { background: radial-gradient(70% 50% at 50% 50%, rgb(61 169 255 / 0.32), rgb(27 107 255 / 0.08) 45%, transparent 75%); }
 .celebrate-card { position: relative; text-align: center; display: grid; justify-items: center; gap: var(--s2); padding: var(--s6); animation: card-in 600ms 200ms var(--ease-out) both; }
 @keyframes card-in { from { opacity: 0; transform: scale(0.94); } }
-.celebrate-emblem { color: var(--bolt-core); filter: drop-shadow(0 0 12px rgb(217 164 65 / 0.7)); margin-bottom: var(--s2); }
-.celebrate[data-kind='summit'] .celebrate-emblem { color: var(--bolt-god-core); filter: drop-shadow(0 0 16px var(--bolt-god-glow)) drop-shadow(0 0 40px var(--bolt-god-outer)); }
+.celebrate-emblem { position: relative; width: 150px; height: 150px; display: grid; place-items: center; color: var(--bolt-core); margin-bottom: var(--s3); }
+.celebrate-emblem > svg:last-child { position: relative; filter: drop-shadow(0 0 12px rgb(217 164 65 / 0.7)); }
+@media (prefers-reduced-motion: no-preference) { .celebrate-emblem { animation: medal-rise 800ms cubic-bezier(0.2, 1.1, 0.3, 1) both; } }
+.celebrate[data-kind='summit'] .celebrate-emblem { color: var(--bolt-god-core); }
+.celebrate[data-kind='summit'] .celebrate-emblem > svg:last-child { filter: drop-shadow(0 0 16px var(--bolt-god-glow)) drop-shadow(0 0 40px var(--bolt-god-outer)); }
 .celebrate-eyebrow { font-size: var(--text-s); color: var(--text-muted); letter-spacing: 0.04em; }
 .celebrate-main { font-size: 3rem; line-height: 1; color: var(--bolt-core); text-shadow: 0 0 24px rgb(217 164 65 / 0.55); }
 .celebrate-main.tight { font-weight: 800; }
@@ -351,13 +354,13 @@
 .seal-rim2 { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
 .seal-ray { stroke: var(--line-strong); stroke-width: 1.2; stroke-linecap: round; }
 .seal-field { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
-.god-sheet:not([data-veiled]) .seal-rim { fill: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); stroke: var(--gold); }
-.god-sheet:not([data-veiled]) .seal-rim2 { stroke: color-mix(in srgb, var(--gold) 55%, var(--line)); }
-.god-sheet:not([data-veiled]) .seal-ray { stroke: var(--gold); }
-.god-sheet:not([data-veiled]) .seal-field { fill: color-mix(in srgb, var(--gold) 10%, var(--bg)); stroke: color-mix(in srgb, var(--gold) 60%, var(--line)); }
-.god-sheet[data-summit] .seal-rim { fill: color-mix(in srgb, var(--bolt-god-glow) 22%, var(--surface-2)); stroke: var(--bolt-god-glow); }
-.god-sheet[data-summit] .seal-ray, .god-sheet[data-summit] .seal-rim2 { stroke: var(--bolt-god-glow); }
-.god-sheet[data-summit] .seal-field { fill: color-mix(in srgb, var(--bolt-god-glow) 10%, var(--bg)); stroke: var(--bolt-god-glow); }
+.god-seal[data-tone='gold'] .seal-rim { fill: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); stroke: var(--gold); }
+.god-seal[data-tone='gold'] .seal-rim2 { stroke: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.god-seal[data-tone='gold'] .seal-ray { stroke: var(--gold); }
+.god-seal[data-tone='gold'] .seal-field { fill: color-mix(in srgb, var(--gold) 10%, var(--bg)); stroke: color-mix(in srgb, var(--gold) 60%, var(--line)); }
+.god-seal[data-tone='summit'] .seal-rim { fill: color-mix(in srgb, var(--bolt-god-glow) 22%, var(--surface-2)); stroke: var(--bolt-god-glow); }
+.god-seal[data-tone='summit'] .seal-ray, .god-seal[data-tone='summit'] .seal-rim2 { stroke: var(--bolt-god-glow); }
+.god-seal[data-tone='summit'] .seal-field { fill: color-mix(in srgb, var(--bolt-god-glow) 10%, var(--bg)); stroke: var(--bolt-god-glow); }
 .god-pace { margin-top: var(--s1); font-size: var(--text-s); color: var(--text-muted); }
 
 /* First-week welcome */
