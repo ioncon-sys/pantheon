@@ -51,6 +51,7 @@ export function YearMap({ weeks, currentWeek, deload, reviewDate, completion }: 
         <p className="block-note tnum">{weeks.length} weeks, {deloads} deloads</p>
       </div>
 
+      <p className="block-text">Each square is a week. Tap one to see its plan below.</p>
       <div className="ym" role="group" aria-label="Program weeks by month">
         {rows.map((row, i) => (
           <div className="ym-row" key={row.key}>

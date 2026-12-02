@@ -4,6 +4,7 @@ import { dayOfMonth, shortMonth } from '../date/format';
 import type { Badge } from '../game/badges';
 import type { Lifetime } from '../game/stats';
 import { Ascent } from './Ascent';
+import { Lock, Medal } from './Icons';
 import type { XpEvent } from '../game/xp';
 import { Standing } from './Standing';
 
@@ -63,16 +64,16 @@ export function AscentScreen({ standing, life, badges, progress, events }: Props
         <ul className="badges">
           {earned.map((b) => (
             <li key={b.id} className="badge" data-earned>
-              <span className="badge-mark" aria-hidden />
+              <span className="badge-mark" aria-hidden><Medal /></span>
               <span className="badge-text"><span>{b.title}</span><span className="muted">{b.detail}</span></span>
-              <span className="badge-date tnum">{dayOfMonth(b.earnedOn!)} {shortMonth(b.earnedOn!)}</span>
+              <span className="badge-date tnum">Earned {dayOfMonth(b.earnedOn!)} {shortMonth(b.earnedOn!)}</span>
             </li>
           ))}
           {next.map((b) => (
             <li key={b.id} className="badge">
-              <span className="badge-mark" aria-hidden />
+              <span className="badge-mark" aria-hidden><Lock /></span>
               <span className="badge-text"><span>{b.title}</span><span className="muted">{b.detail}</span></span>
-              <span className="badge-date muted">Ahead</span>
+              <span className="badge-date muted">Not yet</span>
             </li>
           ))}
         </ul>

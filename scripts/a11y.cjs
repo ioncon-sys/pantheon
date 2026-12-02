@@ -13,7 +13,7 @@ const pages = [
   ['Item details', `/?date=${date}`, async (p) => p.locator('.item-head:visible').first().click()],
   ['Set logger', `/?date=${date}`, async (p) => { await p.locator('.item-head:visible').first().click(); await p.getByRole('button', { name: 'Log sets' }).click(); }],
   ['Time off sheet', `/?date=${date}`, async (p) => p.getByRole('button', { name: "I'm sick or hurt" }).click()],
-  ['Item menu', `/?date=${date}`, async (p) => p.locator('.item-more:visible').first().click()],
+  ['Item menu', `/?date=${date}`, async (p) => { await p.locator('.item-head:visible').first().click(); await p.getByRole('button', { name: /Skip or excuse/ }).first().click(); }],
   ['Ascent', `/?date=${date}#ascent`, null],
   ['Year', `/?date=${date}#year`, null],
   ['Settings', `/?date=${date}#prefs`, null],

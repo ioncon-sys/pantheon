@@ -18,6 +18,7 @@ import { ProgressSection } from './ProgressSection';
 import { Celebration } from './Celebration';
 import { useAllEvents, usePref, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
+import { Calendar, Gear, Grid, Summit } from './Icons';
 import { SettingsScreen } from './SettingsScreen';
 import { WeekScreen } from './WeekScreen';
 import { YearMap } from './YearMap';
@@ -25,14 +26,16 @@ import './app.css';
 import './week.css';
 import './game.css';
 import '../styles/theme.css';
+import '../styles/controls.css';
 
+const ITEM_NAMES = new Map(seed.sessions.flatMap((x) => x.items.map((i) => [i.id, i.exercise] as const)));
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];
 
 const TABS = [
-  { id: 'week', label: 'This week' },
-  { id: 'ascent', label: 'Ascent' },
-  { id: 'year', label: 'Year' },
-  { id: 'settings', label: 'Settings', hash: 'prefs' },
+  { id: 'week', label: 'This week', icon: Calendar },
+  { id: 'ascent', label: 'Ascent', icon: Summit },
+  { id: 'year', label: 'Year', icon: Grid },
+  { id: 'settings', label: 'Settings', hash: 'prefs', icon: Gear },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
@@ -153,7 +156,7 @@ export function App() {
           <AscentScreen
             standing={standing}
             life={lifetime(sets, game)}
-            badges={allBadges(sets, game, sprintTimes(state))}
+            badges={allBadges(sets, game, sprintTimes(state), ITEM_NAMES)}
             events={game.events}
             progress={
               <>
@@ -200,7 +203,8 @@ export function App() {
       <nav className="tabs" aria-label="Sections">
         {TABS.map((t) => (
           <button key={t.id} type="button" className="tab" aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>
-            {t.label}
+            <t.icon />
+            <span>{t.label}</span>
           </button>
         ))}
       </nav>

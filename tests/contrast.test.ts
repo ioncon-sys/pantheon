@@ -30,6 +30,9 @@ const pairs: [string, string, number][] = [
     ['ember', bg, 4.5],
   ]),
   ['text-faint', 'bg', 3], // inactive text only
+  ['line-strong', 'surface', 3], // control edges (WCAG 1.4.11)
+  ['line-strong', 'bg', 3],
+  ['line-strong', 'surface-2', 2.6], // inner edge on raised controls; the fill already differs from the page
   ['bg', 'gold', 4.5], // label on a gold button
   ['bg', 'teal', 4.5], // tick on a teal checkbox
 ];

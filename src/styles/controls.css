@@ -1,0 +1,178 @@
+/*
+ * Controls: every tappable thing looks tappable. A visible plate (fill plus a 3:1 edge),
+ * at least 44 x 44 px, an icon where words alone would read as plain text.
+ * Checked by `npm run audit:buttons`. Loaded last.
+ */
+
+/* Buttons */
+.btn, .btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--tap); padding: 0 var(--s4);
+  font-weight: 600; font-size: var(--text-s);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast);
+}
+.btn { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn:hover { background: color-mix(in srgb, var(--surface-2) 80%, var(--text)); }
+.btn:active, .btn-primary:active, .chip:active, .icon-btn:active, .sheet-btn:active, .pick:active { transform: scale(0.97); }
+.btn-sm { padding: 0 var(--s3); font-size: var(--text-s); }
+.btn svg, .btn-primary svg { flex: none; }
+.btn-primary { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, white); }
+.btn-primary:disabled { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Icon buttons (week arrows, god page arrows) */
+.icon-btn { width: var(--tap); height: var(--tap); display: grid; place-items: center; background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); border-radius: 0; }
+.icon-btn:disabled { opacity: 0.35; }
+.wk-nav { margin-left: 0; gap: var(--s2); }
+.wk-nav .head-title { min-width: 0; }
+
+/* Header: god chip and the action row */
+.god-chip {
+  margin-top: var(--s3); display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap);
+  padding: 0 var(--s3) 0 var(--s2); background: var(--surface); color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, var(--line-strong)); clip-path: var(--plate-s);
+}
+.god-chip-mark { color: var(--gold); display: grid; place-items: center; width: 28px; }
+.god-chip-text { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--text-s); }
+.god-chip-text .god-name { font-size: var(--text-l); }
+.god-chip svg:last-child { color: var(--text-muted); }
+.head-actions { margin-top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s2); }
+.head-actions:empty { display: none; }
+.head-links { display: none; }
+
+/* Filter chips and the Home/Office switch */
+.chip { min-height: var(--tap); padding: 0 var(--s4); background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; }
+.chip::after { display: none; }
+.chip[aria-pressed='true'] { background: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); box-shadow: inset 0 0 0 1px var(--gold), inset 0 -3px 0 var(--gold); }
+.filters-scroll { gap: var(--s2); padding-block: 2px; }
+.seg { gap: 2px; padding: 0; background: transparent; }
+.seg-btn { min-height: var(--tap); padding: 0 var(--s4); background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; }
+.seg-btn::after { display: none; }
+.seg-btn[aria-checked='true'] { background: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); box-shadow: inset 0 0 0 1px var(--gold); }
+.toggle { padding: 0 var(--s3); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); color: var(--text); }
+
+/* Disclosure: a framed chevron that turns when open */
+.disclose { width: 36px; height: 36px; flex: none; display: grid; place-items: center; background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); transition: transform var(--dur-base) var(--ease-out); }
+[aria-expanded='true'] > .disclose { transform: rotate(180deg); }
+.disclose-side { width: 32px; height: 32px; }
+
+/* Exercise rows */
+.item { grid-template-columns: 60px 1fr; }
+.item-head { display: grid; grid-template-columns: 1fr auto; gap: var(--s3); align-items: start; padding-right: var(--s3); }
+.item-text { display: grid; gap: 2px; min-width: 0; }
+.item[data-open] { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
+.item-open { padding-right: var(--s4); }
+.item-actions { gap: var(--s2); }
+
+/* The check: a framed button with a faint tick, so it reads as "tap to complete" */
+.check, .habit-check { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
+.check-box {
+  width: 34px; height: 34px; display: grid; place-items: center; border-radius: 0;
+  background: var(--surface-2); color: var(--text-faint);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong); clip-path: var(--plate-s);
+}
+.check-box svg { width: 20px; height: 20px; }
+.check-box .tick-path { stroke-dasharray: 22; stroke-dashoffset: 0; opacity: 0.5; }
+.check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 1.5px var(--teal); color: var(--teal); }
+.check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box { background: var(--teal); color: var(--bg); box-shadow: none; }
+.check[aria-checked='true'] .tick-path, .habit-check[aria-checked='true'] .tick-path { opacity: 1; }
+.item[data-settled] .check-box { background: transparent; }
+.item[data-group] .check[aria-checked='true'] .check-box { background: var(--teal); }
+
+/* Check-off animation: press and pop, the tick draws, a ring bursts, the row glows teal and fades */
+@media (prefers-reduced-motion: no-preference) {
+  .check-box[data-pop] { animation: check-pop 460ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .check-box[data-pop] .tick-path { animation: tick-draw 380ms 120ms var(--ease-out) both; }
+  .check-burst { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; box-shadow: 0 0 0 2px var(--teal); clip-path: none; pointer-events: none; animation: burst 650ms var(--ease-out) forwards; }
+  .row-flash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--teal) 28%, transparent), transparent 75%); animation: row-flash 900ms var(--ease-out) forwards; }
+  .item .item-name { transition: color 400ms var(--ease-out); }
+}
+@keyframes check-pop { 0% { transform: scale(0.78); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes tick-draw { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+@keyframes burst { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.3); opacity: 0; } }
+@keyframes row-flash { from { opacity: 1; } to { opacity: 0; } }
+.check-burst, .row-flash { display: none; }
+@media (prefers-reduced-motion: no-preference) { .check-burst, .row-flash { display: block; } }
+
+/* Session complete: a stamp at the top of the card */
+.group[data-complete] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 55%, transparent); }
+.stamp { display: flex; align-items: center; gap: var(--s2); margin: 0 var(--s4) var(--s3); padding: var(--s2) var(--s3); width: fit-content; color: var(--teal); font-size: var(--text-s); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: inset 0 0 0 1.5px var(--teal); clip-path: var(--plate-s); }
+.stamp-mark { width: 20px; height: 20px; display: grid; place-items: center; background: var(--teal); color: var(--bg); }
+.stamp-mark svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .stamp[data-fresh] { animation: stamp-in 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+}
+@keyframes stamp-in { 0% { opacity: 0; transform: scale(1.5) rotate(-6deg); } 60% { opacity: 1; transform: scale(0.96) rotate(1deg); } 100% { transform: scale(1) rotate(0); } }
+
+/* Habits */
+.habit { grid-template-columns: 60px 1fr; }
+.habit-name { display: grid; grid-template-columns: 1fr auto; gap: var(--s3); align-items: center; padding-right: var(--s3); }
+.habit-label { display: flex; justify-content: space-between; gap: var(--s2); align-items: baseline; }
+
+/* Folds: "Done" sessions, "more if time allows", chart tables */
+.fold-btn { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s3) 0 var(--s4); background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); cursor: pointer; list-style: none; }
+.fold-btn::-webkit-details-marker { display: none; }
+.fold-btn::after { display: none !important; }
+.fold-btn > span:first-child { flex: 1; }
+.fold-label, .fold-label-open { font-size: var(--text-xs); color: var(--text-muted); letter-spacing: 0.06em; }
+.fold-label-open { display: none; }
+details[open] > .fold-btn .fold-label { display: none; }
+details[open] > .fold-btn .fold-label-open { display: inline; }
+details[open] > .fold-btn svg:last-child { transform: rotate(180deg); }
+.fold-sm { min-height: var(--tap); margin-top: var(--s2); font-size: var(--text-xs); text-transform: none; letter-spacing: 0; }
+.fold-sm > span { flex: 1; }
+.more-items { width: calc(100% - 2 * var(--s4)); margin: var(--s2) var(--s4) var(--s3); border-top: 0; }
+
+/* Steppers, picks, sheet buttons */
+.stepper { background: transparent; gap: 2px; grid-template-columns: var(--tap) minmax(44px, 1fr) var(--tap); }
+.stepper-btn { width: var(--tap); height: var(--tap); background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); font-size: 22px; }
+.stepper-input { height: var(--tap); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.logger-head, .logger-row { grid-template-columns: 22px 1fr 1fr 44px; gap: var(--s1); }
+.pick, .sheet-btn { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'] { background: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.sheet-close { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; }
+.text-in, .select { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.logger-sets { gap: var(--s2); flex-wrap: wrap; }
+
+/* Rest timer and celebration controls */
+.rest-btn { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); }
+.celebrate-skip { background: rgb(8 9 12 / 0.7); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); padding: 0 var(--s5); font-weight: 600; }
+
+/* Tabs: icon, label, a framed active state */
+.tabs { padding-top: 6px; padding-bottom: calc(env(safe-area-inset-bottom) + 6px); gap: 4px; }
+.tab { min-height: 56px; display: grid; justify-items: center; align-content: center; gap: 3px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); clip-path: var(--plate-s); color: var(--text-muted); }
+.tab[aria-current='page'] { background: color-mix(in srgb, var(--gold) 16%, var(--surface-2)); color: var(--text); box-shadow: inset 0 0 0 1px var(--gold); }
+.tab[aria-current='page']::before { display: none; }
+.tab[aria-current='page'] svg { color: var(--gold); }
+.shell { padding-bottom: calc(env(safe-area-inset-bottom) + 110px); }
+.rest { bottom: calc(env(safe-area-inset-bottom) + 80px); }
+.xp-gain { bottom: calc(env(safe-area-inset-bottom) + 150px); }
+
+/* Lists you tap: the gods ladder, the year map */
+.ascent-btn { grid-template-columns: 44px 1fr auto 32px; }
+.ym-cell { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ym-cell[data-deload] { box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 0 0 3px var(--bg); background: transparent; }
+.ym-cell[data-current] { box-shadow: inset 0 0 0 1px var(--gold); }
+.ym-cell[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: -2px; }
+
+/* Badges: a medal when earned, a lock while ahead */
+.badge { grid-template-columns: 28px 1fr auto; }
+.badge-mark { width: 28px; height: 28px; transform: none; box-shadow: none; display: grid; place-items: center; color: var(--text-muted); }
+.badge[data-earned] .badge-mark { background: none; color: var(--gold); }
+
+/* Settings rows: the whole row is the switch, with a visible frame */
+.setting { padding: 0 var(--s3); margin-top: var(--s2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); border-bottom: 0; }
+.settings-list { border-top: 0; }
+
+/* Readability */
+.item-cue, .item-status, .item-note, .ym-tag, .standing-xp, .strip-code, .sheet-hint, .tile .tile-sub { font-size: var(--text-s); }
+.ym-tag { font-size: 11px; }
+.chart-table summary.fold-btn { min-height: var(--tap); color: var(--text); }
+.stamp-mark .tick-path { stroke-dashoffset: 0; opacity: 1; }
+
+/* Logger numbers: an entry field, not another box. Bold value on a brass underline, buttons either side. */
+.logger-row .stepper-input, .logger-sprint .stepper-input, .editor .stepper-input {
+  background: transparent; box-shadow: inset 0 -2px 0 var(--gold); font-size: var(--text-xl);
+}
+.stepper-input::placeholder { color: var(--text-muted); font-size: var(--text-s); font-weight: 500; }
+.stepper-btn { background: var(--surface); font-weight: 400; }
+.logger-head span:last-child { text-align: center; }

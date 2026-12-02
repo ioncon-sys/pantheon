@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { ChevronDown, Table } from '../Icons';
 import { compactNum, niceTicks, useWidth } from './useWidth';
 
 export interface Column {
@@ -101,7 +102,7 @@ export function ColumnChart({ title, data, max, tickFormat = compactNum, tableHe
         )}
       </div>
       <details className="chart-table">
-        <summary>Table</summary>
+        <summary className="fold-btn fold-sm"><Table /> <span>Show as a table</span><ChevronDown /></summary>
         <table>
           <thead><tr><th scope="col">{tableHead[0]}</th><th scope="col">{tableHead[1]}</th></tr></thead>
           <tbody>{data.map((d) => <tr key={d.key}><td>{d.label}</td><td className="tnum">{d.valueText}</td></tr>)}</tbody>

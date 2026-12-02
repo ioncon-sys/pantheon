@@ -47,7 +47,7 @@ export function CheckIn({ points, today, week, variant, onDismiss }: Props) {
         <p><strong>Sunday weigh-in.</strong> One number, morning, before food. The trend matters, not the day.</p>
         {form}
         {saved && <p className="muted" role="status">Saved. 7-day average {points.find((p) => p.on === today)?.avg7 ?? value} lb.</p>}
-        {onDismiss && <button type="button" className="link" onClick={onDismiss}>Not today</button>}
+        {onDismiss && <div className="btn-row"><button type="button" className="btn" onClick={onDismiss}>Not today</button></div>}
       </div>
     );
   }

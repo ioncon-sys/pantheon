@@ -6,6 +6,7 @@ import type { RecoveryWarning } from '../week/warnings';
 import type { ItemView, SessionView } from '../week/views';
 import { setLocation } from './actions';
 import { ItemRow, type GroupPos } from './ItemRow';
+import { ChevronDown, Tick } from './Icons';
 import type { ItemExtras } from './WeekScreen';
 
 interface Props {
@@ -42,9 +43,17 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
   const hasVariants = plan.items.some((i) => i.template.variants);
   const isToday = plan.scheduledDate === today;
   const headId = `s-${plan.template.id}`;
+  const complete = s.countable > 0 && s.doneCount === s.countable;
+  // Animate the stamp only when the session becomes complete while on screen.
+  const [wasComplete] = useState(complete);
 
   return (
-    <section className="group" aria-labelledby={headId} data-section={s.section}>
+    <section className="group" aria-labelledby={headId} data-section={s.section} data-complete={complete || undefined}>
+      {complete && (
+        <p className="stamp" data-fresh={!wasComplete || undefined} role="status">
+          <span className="stamp-mark"><Tick /></span> Session complete
+        </p>
+      )}
       <header className="group-head">
         <div className="group-title">
           <h3 id={headId} className="group-name">{plan.template.name}</h3>
@@ -110,8 +119,8 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
       </ul>
 
       {s.collapsed.length > 0 && (
-        <button type="button" className="more-items" aria-expanded={showCollapsed} onClick={() => setShowCollapsed(!showCollapsed)}>
-          {showCollapsed ? 'Hide' : 'Show'} {s.collapsed.length} more if time allows
+        <button type="button" className="btn more-items" aria-expanded={showCollapsed} onClick={() => setShowCollapsed(!showCollapsed)}>
+          <ChevronDown /> {showCollapsed ? 'Hide' : 'Show'} {s.collapsed.length} more if time allows
         </button>
       )}
     </section>

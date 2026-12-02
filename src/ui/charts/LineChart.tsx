@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { ChevronDown, Table } from '../Icons';
 import { compactNum, niceTicks, tightTicks, useWidth } from './useWidth';
 
 export interface Series {
@@ -84,7 +85,7 @@ export function LineChart({ title, labels, series, unit, zeroBase = true }: Prop
         )}
       </div>
       <details className="chart-table">
-        <summary>Table</summary>
+        <summary className="fold-btn fold-sm"><Table /> <span>Show as a table</span><ChevronDown /></summary>
         <table>
           <thead><tr><th scope="col">Session</th>{series.map((s) => <th key={s.name} scope="col">{s.name}</th>)}</tr></thead>
           <tbody>{labels.map((l, i) => <tr key={`${l}-${i}`}><td>{l}</td>{series.map((s) => <td key={s.name} className="tnum">{Math.round(s.values[i] ?? 0)} {unit}</td>)}</tr>)}</tbody>

@@ -3,6 +3,7 @@ import { PANTHEON, xpForLevel, type God, type Standing } from '../config/game';
 import type { XpEvent } from '../game/xp';
 import { Emblem } from './Emblem';
 import { GodSheet } from './GodSheet';
+import { ChevronRight } from './Icons';
 
 const fmt = new Intl.NumberFormat('en-CA');
 
@@ -16,6 +17,7 @@ export function Ascent({ s, events }: { s: Standing; events: readonly XpEvent[] 
         <h2 id="ascent-h" className="block-h">The gods</h2>
         <p className="block-note">{PANTHEON.indexOf(s.god) + 1} of {PANTHEON.length}</p>
       </div>
+      <p className="block-text">Tap a god to see its page.</p>
       <ol className="ascent">
         {gods.map((g) => {
           const state = g.id === s.god.id ? 'current' : g.fromLevel < s.god.fromLevel ? 'passed' : 'ahead';
@@ -32,6 +34,7 @@ export function Ascent({ s, events }: { s: Standing; events: readonly XpEvent[] 
                   <span>{to ? `Levels ${g.fromLevel}–${to - 1}` : `Level ${g.fromLevel}+`}</span>
                   <span className="muted">{g.fromLevel === 1 ? 'Start' : `${fmt.format(xpForLevel(g.fromLevel))} XP`}</span>
                 </span>
+                <span className="disclose disclose-side" aria-hidden><ChevronRight /></span>
               </button>
             </li>
           );

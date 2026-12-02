@@ -8,7 +8,7 @@ import { formatRx } from '../week/rx';
 import type { VariantInfo } from '../week/targets';
 import type { ItemView } from '../week/views';
 import { check, reset, setTarget } from './actions';
-import { More, Tick } from './Icons';
+import { ChevronDown, Options, Tick } from './Icons';
 import { Stepper } from './Stepper';
 import { FLAG_TAG, loggedLine, targetLine } from './targetText';
 
@@ -56,6 +56,8 @@ function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
 export function ItemRow({ view, info, target, history, location, isDeload, today, readOnly, groupPos, onMenu, onLog, lostLb }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  /** Bumped on each check so the pop, burst and row flash replay. */
+  const [pop, setPop] = useState(0);
   const { plan } = view;
   const t = plan.template;
   const sprint = t.type === 'sprint';
@@ -71,17 +73,22 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
 
   const toggle = () => {
     if (readOnly) return;
-    void (done || settled ? reset(plan, today) : check(plan, today, info.variant, target));
+    if (done || settled) return void reset(plan, today);
+    setPop(Date.now());
+    void check(plan, today, info.variant, target);
   };
 
   return (
-    <li className="item" data-done={done || undefined} data-settled={settled || undefined} data-group={groupPos}>
-      <button type="button" className="check" role="checkbox" aria-checked={done} aria-disabled={readOnly || undefined} aria-label={`${plan.rx.exercise}${done ? ', done' : ''}`} onClick={toggle}>
-        <span className="check-box"><Tick /></span>
+    <li className="item" data-done={done || undefined} data-settled={settled || undefined} data-group={groupPos} data-open={open || undefined}>
+      {pop > 0 && done && <span key={`f${pop}`} className="row-flash" aria-hidden />}
+      <button type="button" className="check" role="checkbox" aria-checked={done} aria-disabled={readOnly || undefined} aria-label={`Mark ${plan.rx.exercise} done`} onClick={toggle}>
+        <span key={pop} className="check-box" data-pop={pop > 0 && done ? '' : undefined}><Tick /></span>
+        {pop > 0 && done && <span key={`b${pop}`} className="check-burst" aria-hidden />}
       </button>
 
       <div className="item-main">
-        <button type="button" className="item-head" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(!open)}>
+        <button type="button" className="item-head" aria-expanded={open} aria-controls={detailsId} aria-label={`${plan.rx.exercise}: ${open ? 'hide' : 'show'} details and options`} onClick={() => setOpen(!open)}>
+          <span className="item-text">
           <span className="item-name">
             <span className="item-label tnum">{t.label}</span> {plan.rx.exercise}
           </span>
@@ -107,18 +114,23 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
               {lostLb ? <span className="lost"> · {lbFmt.format(lostLb)} lb lost gains</span> : null}
             </span>
           )}
+          </span>
+          <span className="disclose" aria-hidden><ChevronDown /></span>
         </button>
 
         {open && (
           <div className="item-open" id={detailsId}>
             {target && !done && <p className="item-why">{target.why}</p>}
 
-            {!readOnly && loggable && (
+            {!readOnly && (
               <div className="item-actions">
-                <button type="button" className="btn-primary" onClick={onLog}>{done ? 'Edit log' : 'Log sets'}</button>
+                {loggable && <button type="button" className="btn-primary" onClick={onLog}>{done ? 'Edit log' : 'Log sets'}</button>}
                 {target && info.mode !== 'none' && !done && (
                   <button type="button" className="btn" aria-expanded={editing} onClick={() => setEditing(!editing)}>Change target</button>
                 )}
+                <button type="button" className="btn" onClick={() => onMenu(view)}>
+                  <Options /> {done || settled ? 'Undo or change' : 'Skip or excuse'}
+                </button>
               </div>
             )}
 
@@ -158,11 +170,6 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
         )}
       </div>
 
-      {!readOnly && (
-        <button type="button" className="item-more" aria-label={`More for ${plan.rx.exercise}`} onClick={() => onMenu(view)}>
-          <More />
-        </button>
-      )}
     </li>
   );
 }

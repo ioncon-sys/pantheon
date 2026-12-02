@@ -7,6 +7,7 @@ import type { VariantInfo } from '../week/targets';
 import { logSets } from './actions';
 import { RestBar, useRest } from './RestTimer';
 import { Stepper } from './Stepper';
+import { Minus, Plus } from './Icons';
 import { loggedLine, techniqueLabel } from './targetText';
 
 export interface LoggerItem {
@@ -147,7 +148,7 @@ export function SetLogger({ item, today, onClose }: Props) {
               <span>Set</span>
               {showLoad && <span>{loadLabel}</span>}
               <span>{timed ? 'Seconds' : carry ? 'Metres' : 'Reps'}</span>
-              <span />
+              <span>Done</span>
             </div>
             {rows.map((r, i) => (
               <div key={i} className="logger-row" data-done={r.done || undefined}>
@@ -161,15 +162,15 @@ export function SetLogger({ item, today, onClose }: Props) {
                     step={scale?.kind === 'step' ? scale.step : 2.5}
                     min={scale?.kind === 'step' ? (info.mode === 'load' ? scale.min : 0) : 0}
                     max={scale?.kind === 'step' ? scale.max : undefined}
-                    placeholder="?"
+                    placeholder="lb"
                   />
                 )}
                 {timed ? (
-                  <Stepper label={`set ${i + 1} seconds`} value={r.seconds} onChange={(v) => update(i, { seconds: v })} step={5} min={5} max={180} />
+                  <Stepper label={`set ${i + 1} seconds`} value={r.seconds} onChange={(v) => update(i, { seconds: v })} step={5} min={5} max={180} placeholder="sec" />
                 ) : carry ? (
-                  <Stepper label={`set ${i + 1} metres`} value={r.distance_m} onChange={(v) => update(i, { distance_m: v })} step={5} min={5} max={200} />
+                  <Stepper label={`set ${i + 1} metres`} value={r.distance_m} onChange={(v) => update(i, { distance_m: v })} step={5} min={5} max={200} placeholder="m" />
                 ) : (
-                  <Stepper label={`set ${i + 1} reps`} value={r.reps} onChange={(v) => update(i, { reps: v })} min={0} max={60} />
+                  <Stepper label={`set ${i + 1} reps`} value={r.reps} onChange={(v) => update(i, { reps: v })} min={0} max={60} placeholder="reps" />
                 )}
                 <button type="button" className="logger-done" aria-pressed={r.done} aria-label={`Set ${i + 1} done${r.done ? '' : ', start rest'}`} onClick={() => finishSet(i)}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -177,8 +178,8 @@ export function SetLogger({ item, today, onClose }: Props) {
               </div>
             ))}
             <div className="logger-sets">
-              <button type="button" className="link" onClick={() => setRows((rs) => [...rs, { ...rs.at(-1)!, done: false }])}>Add a set</button>
-              {rows.length > 1 && <button type="button" className="link" onClick={() => setRows((rs) => rs.slice(0, -1))}>Remove last</button>}
+              <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, { ...rs.at(-1)!, done: false }])}><Plus /> Add a set</button>
+              {rows.length > 1 && <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => rs.slice(0, -1))}><Minus /> Remove last set</button>}
             </div>
           </div>
         )}
@@ -219,7 +220,7 @@ export function SetLogger({ item, today, onClose }: Props) {
         <div className="logger-actions">
           <button type="button" className="sheet-close" onClick={onClose}>Close</button>
           <button type="button" className="btn-primary" disabled={!canSave} onClick={save}>
-            Save {valid.length > 0 && !sprint ? `${valid.length} ${valid.length === 1 ? 'set' : 'sets'}` : ''}
+            {canSave ? `Save ${!sprint ? `${valid.length} ${valid.length === 1 ? 'set' : 'sets'}` : ''}` : missingLoad ? 'Add a weight to save' : 'Add reps to save'}
           </button>
         </div>
       </div>

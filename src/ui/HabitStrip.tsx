@@ -4,7 +4,7 @@ import type { Seed } from '../seed/schema';
 import { habitKey, type WeekState } from '../week/events';
 import { habitsOn, habitStreak } from '../week/habits';
 import { setHabit } from './actions';
-import { Tick } from './Icons';
+import { ChevronDown, Tick } from './Icons';
 
 interface Props {
   seed: Seed;
@@ -16,6 +16,7 @@ interface Props {
 /** SPEC 5.4: today's habits as a compact strip. Small XP, their own streak, never block the week. */
 export function HabitStrip({ seed, state, today, week }: Props) {
   const [open, setOpen] = useState<string>();
+  const [pop, setPop] = useState<{ id: string; at: number }>();
   const habits = habitsOn(seed, today);
   const streak = habitStreak(seed, state, today, seed.program.start_date);
   const shown = habits.find((h) => h.id === open);
@@ -31,12 +32,23 @@ export function HabitStrip({ seed, state, today, week }: Props) {
           const done = state.habits.has(habitKey(today, h.id));
           return (
             <li key={h.id} className="habit" data-done={done || undefined}>
-              <button type="button" className="habit-check" role="checkbox" aria-checked={done} aria-label={h.name} onClick={() => void setHabit(week, today, h.id, !done)}>
-                <span className="check-box"><Tick /></span>
+              <button
+                type="button"
+                className="habit-check"
+                role="checkbox"
+                aria-checked={done}
+                aria-label={`Mark ${h.name.toLowerCase()} done`}
+                onClick={() => {
+                  if (!done) setPop({ id: h.id, at: Date.now() });
+                  void setHabit(week, today, h.id, !done);
+                }}
+              >
+                <span key={pop?.id === h.id ? pop.at : 0} className="check-box" data-pop={done && pop?.id === h.id ? '' : undefined}><Tick /></span>
+                {done && pop?.id === h.id && <span key={`b${pop.at}`} className="check-burst" aria-hidden />}
               </button>
-              <button type="button" className="habit-name" aria-expanded={open === h.id} onClick={() => setOpen(open === h.id ? undefined : h.id)}>
-                <span>{h.name}</span>
-                <span className="muted tnum">{h.est_minutes} min{h.required === false ? ' · optional' : ''}</span>
+              <button type="button" className="habit-name" aria-expanded={open === h.id} aria-label={`${h.name}: ${open === h.id ? 'hide' : 'show'} the moves`} onClick={() => setOpen(open === h.id ? undefined : h.id)}>
+                <span className="habit-label"><span>{h.name}</span><span className="muted tnum">{h.est_minutes} min{h.required === false ? ' · optional' : ''}</span></span>
+                <span className="disclose" aria-hidden><ChevronDown /></span>
               </button>
             </li>
           );

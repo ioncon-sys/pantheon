@@ -15,7 +15,7 @@ interface Props {
 const round = (v: number) => Math.round(v * 10) / 10;
 
 /** Minus, a typed value, plus. Typed values snap to what the equipment allows. */
-export function Stepper({ label, value, onChange, options, step = 1, min = 0, max = Infinity, placeholder = '–' }: Props) {
+export function Stepper({ label, value, onChange, options, step = 1, min = 0, max = Infinity, placeholder = '' }: Props) {
   const [text, setText] = useState(value === undefined ? '' : String(value));
   useEffect(() => setText(value === undefined ? '' : String(value)), [value]);
 

@@ -27,12 +27,11 @@
 /* Engraved labels: small capitals with tracking. */
 .block-h, .section-h, .mini-h, .sheet-label, .tile dt, .head-date, .god-status, .celebrate-eyebrow, .chart-title {
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 .section-h, .block-h { display: flex; align-items: center; gap: var(--s2); }
-.block-h::before, .section-h::before { content: ''; width: 6px; height: 6px; transform: rotate(45deg); background: currentColor; opacity: 0.7; flex: none; }
 .chart-title { color: var(--text-muted); }
 
 /* Steel plates with cut corners instead of rounded cards. */
@@ -75,5 +74,5 @@
 .wk-head { padding-bottom: var(--s3); background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) bottom 3px left 0 / 100% 1px no-repeat; }
 
 /* Tab bar: engraved capitals, a brass marker for the current tab. */
-.tab { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.6875rem; font-weight: 600; }
+.tab { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; font-weight: 600; }
 .tab[aria-current='page']::before { background: var(--gold); left: 38%; right: 38%; }

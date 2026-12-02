@@ -7,8 +7,10 @@
   --surface: #111419;
   --surface-2: #1a1e25;
   --line: #2c323c;
+  /* Control edges: at least 3:1 against surfaces (WCAG 1.4.11), so every button reads as a button. */
+  --line-strong: #5f6775;
   --text: #ede6d6;
-  --text-muted: #9aa1ad;
+  --text-muted: #a8afba;
   /* Inactive, non-interactive text only (days before the program starts). */
   --text-faint: #6b717c;
   --gold: #d8a74a;

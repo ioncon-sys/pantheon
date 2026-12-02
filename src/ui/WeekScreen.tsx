@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { isoWeekday, type LocalDate } from '../date/civil';
 import { dateRange, fullDate } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
@@ -23,7 +23,8 @@ import { usePref } from './hooks';
 import type { PantheonEvent } from '../week/events';
 import type { GameState } from '../game/xp';
 import { multiplierFor } from '../game/xp';
-import { ChevronLeft, ChevronRight, Flame } from './Icons';
+import { Back, ChevronDown, ChevronLeft, ChevronRight, Flame, Scroll, Shield } from './Icons';
+import { Emblem } from './Emblem';
 import { ItemSheet } from './ItemSheet';
 import { Ring } from './Ring';
 import { SessionGroup } from './SessionGroup';
@@ -74,7 +75,29 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
-  const view = homeView(plan, state, today, filter, shortOnTime);
+  const computed = homeView(plan, state, today, filter, shortOnTime);
+  // A session finished while you're looking stays where it was (with its stamp) until you leave,
+  // instead of jumping into the folded "Done" list under your thumb.
+  const lastSection = useRef(new Map<string, SectionId>());
+  const sticky = useRef(new Map<string, SectionId>());
+  for (const sec of events === undefined ? [] : computed.sections) {
+    for (const x of sec.sessions) {
+      const id = `${weekNo}:${x.plan.template.id}`;
+      const before = lastSection.current.get(id);
+      if (sec.id === 'done' && before && before !== 'done' && !sticky.current.has(id)) sticky.current.set(id, before);
+      if (sec.id !== 'done') sticky.current.delete(id);
+      lastSection.current.set(id, sticky.current.get(id) ?? sec.id);
+    }
+  }
+  const view = {
+    ...computed,
+    sections: (['overdue', 'today', 'upcoming', 'missed', 'done'] as SectionId[])
+      .map((id) => ({
+        id,
+        sessions: computed.sections.flatMap((x) => x.sessions).filter((x) => (sticky.current.get(`${weekNo}:${x.plan.template.id}`) ?? x.section) === id),
+      }))
+      .filter((x) => x.sessions.length),
+  };
   const warnings = view.weekEnded ? [] : [...recoveryWarnings(plan, state, today), ...backToBackWarnings(plan, state, today)];
   const readOnly = view.weekEnded;
 
@@ -140,10 +163,13 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         </div>
         <p className="head-meta tnum">
           {dateRange(plan.week.start, plan.week.end)}
-          {plan.week.isDeload && <> · <span className="deload-word">Deload</span></>}
-          {' · '}
-          <button type="button" className="link" onClick={onOpenAscent}>{standing.god.name}, level {standing.level}</button>
+          {plan.week.isDeload && <> · <span className="deload-word">Deload week</span></>}
         </p>
+        <button type="button" className="god-chip" onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}. Open Ascent`}>
+          <span className="god-chip-mark"><Emblem god={standing.god.id} size={20} /></span>
+          <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
+          <ChevronRight />
+        </button>
         <p className="head-streak tnum" data-on={game.streak > 0 || undefined}>
           <Flame />
           {game.streak > 0 ? `${game.streak}-week streak` : 'No streak yet'}
@@ -158,16 +184,16 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             </button>
           </div>
         )}
-        <div className="head-links">
-        {reviewNo >= 1 && !mondayCard && (
-          <button type="button" className="link back" onClick={openReview}>Week {reviewNo} review</button>
-        )}
-        {weekNo !== currentWeek && (
-          <button type="button" className="link back" onClick={() => setWeekNo(currentWeek)}>Back to this week</button>
-        )}
-        {weekNo === currentWeek && !view.weekEnded && (
-          <button type="button" className="link back" onClick={() => setPassOpen(true)}>I'm sick or hurt</button>
-        )}
+        <div className="head-actions">
+          {weekNo !== currentWeek && (
+            <button type="button" className="btn btn-sm" onClick={() => setWeekNo(currentWeek)}><Back /> Back to this week</button>
+          )}
+          {reviewNo >= 1 && !mondayCard && (
+            <button type="button" className="btn btn-sm" onClick={openReview}><Scroll /> Week {reviewNo} review</button>
+          )}
+          {weekNo === currentWeek && !view.weekEnded && (
+            <button type="button" className="btn btn-sm" onClick={() => setPassOpen(true)}><Shield /> I'm sick or hurt</button>
+          )}
         </div>
       </header>
 
@@ -241,7 +267,12 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             ));
             return sec.id === 'done' && filter.kind === 'all' && !view.weekEnded ? (
               <details key={sec.id} className="section">
-                <summary className="section-h">{SECTION_TITLE[sec.id]} <span className="muted tnum">{sec.sessions.length}</span></summary>
+                <summary className="section-h fold-btn">
+                  <span>{SECTION_TITLE[sec.id]} <span className="tnum">({sec.sessions.length})</span></span>
+                  <span className="fold-label">Show</span>
+                  <span className="fold-label-open">Hide</span>
+                  <ChevronDown />
+                </summary>
                 {body}
               </details>
             ) : (

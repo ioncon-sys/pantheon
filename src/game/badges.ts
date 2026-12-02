@@ -21,7 +21,13 @@ const STREAKS = [4, 8, 12, 26, 52];
 const fmt = new Intl.NumberFormat('en-CA');
 
 /** Every badge, earned or not, in display order. Only measurable badges are listed. */
-export function badges(sets: LoggedSet[], game: GameState, sprints: { on: LocalDate; sec: number }[] = []): Badge[] {
+export function badges(
+  sets: LoggedSet[],
+  game: GameState,
+  sprints: { on: LocalDate; sec: number }[] = [],
+  /** Exercise names by item id, from the program. */
+  itemNames: ReadonlyMap<string, string> = new Map(),
+): Badge[] {
   const out: Badge[] = [];
 
   let running = 0;
@@ -56,7 +62,8 @@ export function badges(sets: LoggedSet[], game: GameState, sprints: { on: LocalD
     const item = p.variant.split('@')[0]!;
     if (!firstPr.has(item)) firstPr.set(item, p.on);
   }
-  const names = new Map(sets.map((s) => [s.itemId, s.exercise.split(/[,(]/)[0]!.trim()]));
+  const short = (n: string) => n.split(/[,(]/)[0]!.trim();
+  const names = new Map([...[...itemNames].map(([id, n]) => [id, short(n)] as const), ...sets.map((s) => [s.itemId, short(s.exercise)] as const)]);
   for (const [item, on] of firstPr) out.push({ id: `pr-${item}`, title: `First PR: ${names.get(item) ?? item}`, detail: 'Beat your own best.', earnedOn: on });
 
   return out;
