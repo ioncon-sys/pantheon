@@ -13,10 +13,12 @@ export default defineConfig({
         name: 'Pantheon',
         short_name: 'Pantheon',
         description: 'A year of training, one week at a time.',
-        theme_color: '#0c0d10',
-        background_color: '#0c0d10',
+        theme_color: '#08090c',
+        background_color: '#08090c',
         display: 'standalone',
-        start_url: '/',
+        // Relative, so the app installs and works under any path (GitHub Pages serves it at /pantheon/).
+        start_url: './',
+        scope: './',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

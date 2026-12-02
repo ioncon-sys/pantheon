@@ -11,7 +11,8 @@
     "typecheck": "tsc -b",
     "calibrate": "vitest run tests/calibration.test.ts --silent=false",
     "a11y": "node scripts/a11y.cjs",
-    "build:demo": "tsc -b && vite build --mode demo --base ./ --outDir dist-demo"
+    "build:demo": "tsc -b && vite build --mode demo --base ./ --outDir dist-demo",
+    "build:pages": "tsc -b && vite build --base ./"
   },
   "dependencies": {
     "@fontsource-variable/grenze-gotisch": "^5.3.0",
