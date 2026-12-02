@@ -8,11 +8,11 @@ const n = (x: number) => String(Math.round(x * 10) / 10);
 const sameOrList = (xs: number[]) => (xs.every((x) => x === xs[0]) ? n(xs[0]!) : xs.map(n).join(', '));
 
 function loadPart(load: number | undefined, info: VariantInfo): string {
-  if (info.mode === 'reps' || info.mode === 'timed') return load ? `+${n(load)} lb` : '';
+  if (info.mode === 'reps' || info.mode === 'timed') return load ? `Bodyweight + ${n(load)} lb` : '';
   return load !== undefined ? `${n(load)} lb` : '';
 }
 
-/** "135 lb × 6", "30 lb × 12, 11, 10", "+2.5 lb × 6", "45, 40, 35 s", "40 lb · 30 m". */
+/** "135 lb × 6", "30 lb × 12, 11, 10", "Bodyweight + 2.5 lb × 6", "45, 40, 35 s", "40 lb · 30 m". */
 export function targetLine(t: Target, info: VariantInfo): string {
   const load = loadPart(t.load, info);
   let body: string;

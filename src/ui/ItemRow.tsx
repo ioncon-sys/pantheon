@@ -101,11 +101,11 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
             {t.priority !== 1 && <span> · {PRIORITY_LABEL[t.priority]}</span>}
           </span>
           {done && log ? (
-            <span className="item-target tnum" data-kind="logged">{loggedLine(log.sets, info, sprint)}</span>
+            <span className="item-target tnum" data-kind="logged"><span className="item-k">Logged</span> {loggedLine(log.sets, info, sprint)}</span>
           ) : (
             target && !settled && (
               <span className="item-target tnum" data-kind={target.status}>
-                {target.status === 'find_start' ? (info.mode === 'load' ? 'Find your starting weight' : 'First time: set your baseline') : targetLine(target, info)}
+                {target.status === 'find_start' ? (info.mode === 'load' ? 'Find your starting weight' : 'First time: set your baseline') : <><span className="item-k">Target</span> {targetLine(target, info)}</>}
                 {tag && <span className="item-tag" data-flag={target.flags[0]}>{tag}</span>}
               </span>
             )
