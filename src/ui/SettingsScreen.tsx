@@ -93,6 +93,7 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt, sync }: {
 
       <section className="block" aria-labelledby="program-h">
         <h2 id="program-h" className="block-h">Program</h2>
+        <div className="btn-row"><a className="btn" href="./welcome.html">About Pantheon: the climb</a></div>
         <dl className="facts">
           <dt>Name</dt><dd>{p.name}</dd>
           <dt>Started</dt><dd>{fullDate(p.start_date)} {p.start_date.slice(0, 4)}</dd>

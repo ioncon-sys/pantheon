@@ -14,8 +14,8 @@ export default defineConfig({
         name: 'Pantheon',
         short_name: 'Pantheon',
         description: 'A year of training, one week at a time.',
-        theme_color: '#08090c',
-        background_color: '#08090c',
+        theme_color: '#0c0b10',
+        background_color: '#0c0b10',
         display: 'standalone',
         // Relative, so the app installs and works under any path (GitHub Pages serves it at /pantheon/).
         start_url: './',
@@ -29,5 +29,7 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'] },
     }),
   ],
+  // Two pages: the app, and the welcome page (welcome.html) that leads into it.
+  build: { rollupOptions: { input: { main: 'index.html', welcome: 'welcome.html' } } },
   test: { include: ['tests/**/*.test.ts'] },
 });

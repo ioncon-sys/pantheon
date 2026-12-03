@@ -1,0 +1,130 @@
+/* Pantheon welcome: the climb to Olympus at night. Same palette and type as the app. */
+html, body { background: #0c0b10; }
+:root {
+  --bg: #0c0b10;
+  --ink: #fbf7ee;
+  --ink-80: rgb(251 247 238 / 0.86);
+  --ink-60: rgb(251 247 238 / 0.68);
+  --gold: #e4b352;
+  --zeus: #3da9ff;
+  --display: 'Cinzel', Georgia, serif;
+  --body: 'Alegreya Sans', system-ui, sans-serif;
+  /* Design unit: a 1280 x 800 frame, scaled to the viewport. */
+  --u: min(calc(100vh / 800), calc(100vw / 716));
+  --gutter: clamp(20px, 4vw, 56px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+::selection { background: var(--gold); color: #1d1406; }
+body { color: var(--ink); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--gold); color: #1d1406; padding: 8px 14px; border-radius: 999px; }
+.skip:focus { left: 12px; }
+
+/* Nav: quiet, over the scene */
+.nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); background: linear-gradient(rgb(12 11 16 / 0.7), transparent); }
+.mark { display: inline-flex; align-items: center; gap: 10px; font: 700 15px/1 var(--display); letter-spacing: 0.22em; text-transform: uppercase; min-height: 44px; }
+.mark svg { width: 22px; height: 22px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Pills: gold for the one action, glass for the rest */
+.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font: 700 15px/1 var(--body); letter-spacing: 0.01em; transition: transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms; }
+.pill:active { transform: scale(0.97); }
+.pill-gold { background: linear-gradient(180deg, #f3cd73, #d49a35); color: #1d1406; box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), 0 8px 24px -10px rgb(228 179 82 / 0.8); }
+.pill-gold:hover { box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), 0 10px 30px -8px rgb(228 179 82 / 0.95); }
+.pill-glass { background: rgb(255 255 255 / 0.08); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.pill-glass:hover { background: rgb(255 255 255 / 0.14); }
+
+/* The climb: a sticky night sky with content scrolling over it */
+.track { position: relative; }
+.scene { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background:
+  radial-gradient(1.2px 1.2px at 12% 18%, rgb(251 247 238 / 0.7), transparent),
+  radial-gradient(1px 1px at 78% 12%, rgb(251 247 238 / 0.6), transparent),
+  radial-gradient(1.4px 1.4px at 64% 36%, rgb(255 233 168 / 0.7), transparent),
+  radial-gradient(1px 1px at 30% 52%, rgb(251 247 238 / 0.5), transparent),
+  radial-gradient(1.2px 1.2px at 90% 64%, rgb(251 247 238 / 0.55), transparent),
+  radial-gradient(1px 1px at 8% 76%, rgb(251 247 238 / 0.45), transparent),
+  radial-gradient(1px 1px at 46% 8%, rgb(251 247 238 / 0.6), transparent),
+  radial-gradient(120% 80% at 60% 20%, #2a1a3e, #120f1a 55%, var(--bg)); }
+.sky { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; object-position: 50% 60%; transform-origin: 50% 85%; will-change: transform; }
+.scrim { position: absolute; inset: 0; background:
+  linear-gradient(180deg, rgb(12 11 16 / 0.55), rgb(12 11 16 / 0.05) 30%, rgb(12 11 16 / 0.1) 60%, rgb(12 11 16 / 0.85)),
+  radial-gradient(60% 50% at 50% 45%, rgb(12 11 16 / 0.35), transparent 70%); }
+.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(60% 45% at 50% 12%, rgb(191 240 255 / 0.9), rgb(61 169 255 / 0.35) 40%, transparent 75%); mix-blend-mode: screen; }
+
+/* The ascent: a rail up the centre with the eight gods as waypoints, Hermes at the foot, Zeus at the top */
+.ascent { opacity: 0; position: absolute; left: 50%; top: 12vh; bottom: 16vh; width: 44px; transform: translateX(-50%); }
+.ascent-rail { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: repeating-linear-gradient(rgb(251 247 238 / 0.28) 0 4px, transparent 4px 9px); }
+.ascent-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(0deg, var(--gold), #ffe9a8); box-shadow: 0 0 12px rgb(228 179 82 / 0.8); }
+.ascent-gods { list-style: none; position: absolute; inset: 0; display: flex; flex-direction: column-reverse; justify-content: space-between; align-items: center; }
+.ascent-gods li { width: 40px; height: 40px; display: grid; place-items: center; color: rgb(251 247 238 / 0.45); background: rgb(12 11 16 / 0.78); border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(251 247 238 / 0.25); transition: color 400ms, box-shadow 400ms, transform 400ms cubic-bezier(.2,1.3,.3,1); }
+.ascent-gods svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ascent-gods li[data-lit] { color: #ffe9a8; box-shadow: inset 0 0 0 1.5px var(--gold), 0 0 18px -2px rgb(228 179 82 / 0.85); transform: scale(1.08); }
+.ascent-gods li[data-lit][data-god='zeus'] { color: #bff0ff; box-shadow: inset 0 0 0 1.5px var(--zeus), 0 0 26px 0 rgb(61 169 255 / 0.9); }
+
+/* The summit caption, beside Zeus once he lights */
+.summit { position: absolute; top: 12vh; left: calc(50% + 40px); max-width: 300px; opacity: 0; transform: translateY(8px); transition: opacity 600ms ease-out, transform 600ms cubic-bezier(.2,.8,.2,1); font: 400 16px/1.45 var(--body); color: var(--ink-80); text-shadow: 0 2px 14px rgb(0 0 0 / 0.7); }
+.summit span { display: block; margin-bottom: 4px; font: 700 13px/1.2 var(--display); letter-spacing: 0.22em; text-transform: uppercase; color: #bff0ff; }
+.summit[data-on] { opacity: 1; transform: none; }
+
+/* Scrolling content */
+.content { position: absolute; inset: 0; pointer-events: none; }
+.content a { pointer-events: auto; }
+.intro { position: absolute; left: 0; right: 0; top: 0; min-height: 100vh; min-height: 100svh; align-content: center; padding-top: 72px; display: grid; justify-items: center; text-align: center; padding: 0 var(--gutter); }
+.eyebrow { font: 700 calc(9 * var(--u))/1 var(--display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); text-shadow: 0 2px 12px rgb(0 0 0 / 0.6); }
+.headline { margin-top: calc(22 * var(--u)); font: 700 calc(70 * var(--u))/0.98 var(--display); letter-spacing: -0.01em; text-transform: uppercase; text-shadow: 0 12px 34px rgb(0 0 0 / 0.55); }
+.headline span { display: block; white-space: nowrap; }
+.headline span:nth-child(2) { color: var(--ink-80); }
+.sub { margin-top: calc(26 * var(--u)); max-width: 34rem; font-size: clamp(17px, calc(17 * var(--u)), 21px); color: var(--ink-80); text-shadow: 0 2px 14px rgb(0 0 0 / 0.7); }
+.ctas { margin-top: calc(30 * var(--u)); display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+.features { position: absolute; left: 0; right: 0; top: 0; }
+.feature { position: absolute; width: calc(300 * var(--u)); text-shadow: 0 2px 16px rgb(0 0 0 / 0.75); }
+.feature[data-side='left'] { right: calc(50% + 84 * var(--u)); text-align: right; }
+.feature[data-side='right'] { left: calc(50% + 84 * var(--u)); }
+.feature-icon { width: calc(34 * var(--u)); height: calc(34 * var(--u)); color: var(--gold); margin-bottom: calc(18 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.feature[data-side='left'] .feature-icon { margin-left: auto; }
+.feature h3 { font: 700 calc(19 * var(--u))/1.15 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+.feature p { margin-top: calc(10 * var(--u)); font-size: clamp(15px, calc(14.5 * var(--u)), 19px); line-height: 1.5; color: var(--ink-80); }
+
+/* After the climb: the gods, set like an inscription */
+.gods { position: relative; z-index: 2; margin-top: -30vh; padding-top: 30vh; background: linear-gradient(180deg, transparent, var(--bg) 30vh); }
+.gods-wrap { max-width: 1120px; margin: 0 auto; padding: 40px var(--gutter) 120px; }
+.gods-head { display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: end; padding-bottom: 32px; border-bottom: 1px solid rgb(251 247 238 / 0.16); }
+.gods-head h2 { font: 700 clamp(36px, 4.6vw, 64px)/1.02 var(--display); text-transform: uppercase; letter-spacing: -0.01em; }
+.gods-head h2 span { color: var(--gold); }
+.gods-head p { color: var(--ink-80); font-size: 16px; }
+.gods-list { list-style: none; }
+.gods-list li { display: grid; grid-template-columns: 56px 1fr auto; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid rgb(251 247 238 / 0.12); }
+.gods-list .seal { width: 52px; height: 52px; display: grid; place-items: center; color: #ffe9a8; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(228 179 82 / 0.6); background: radial-gradient(circle at 50% 35%, rgb(228 179 82 / 0.18), transparent 70%); }
+.gods-list li[data-god='zeus'] .seal { color: #bff0ff; box-shadow: inset 0 0 0 1px rgb(61 169 255 / 0.8), 0 0 24px -6px rgb(61 169 255 / 0.9); background: radial-gradient(circle at 50% 35%, rgb(61 169 255 / 0.22), transparent 70%); }
+.gods-list .seal svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gods-list .name { font: 700 clamp(22px, 2.4vw, 30px)/1.1 var(--display); letter-spacing: 0.02em; }
+.gods-list .epithet { display: block; margin-top: 4px; font: 400 16px/1.4 var(--body); color: var(--ink-60); letter-spacing: 0; }
+.gods-list .lvl { font: 700 13px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-60); white-space: nowrap; }
+.final { margin-top: 72px; display: grid; justify-items: center; gap: 24px; text-align: center; }
+.final-line { font: 700 clamp(26px, 3.2vw, 40px)/1.15 var(--display); max-width: 18ch; }
+
+/* Portrait phones: one column, the rail moves to the left edge */
+@media (max-width: 609px), (orientation: portrait) {
+  :root { --u: min(calc(100vw / 390), 1.6px); }
+  .ascent { left: 30px; transform: none; top: 13vh; bottom: 14vh; width: 36px; }
+  .summit { left: 76px; right: 20px; top: 12.5vh; }
+  .ascent-gods li { width: 34px; height: 34px; }
+  .ascent-gods svg { width: 20px; height: 20px; }
+  .intro { justify-items: start; text-align: left; padding-left: 20px; padding-right: 20px; padding-top: 88px; align-content: end; padding-bottom: 14vh; }
+  .headline { font-size: clamp(34px, calc(44 * var(--u)), 64px); }
+  .headline span { white-space: normal; }
+  .ctas { justify-content: flex-start; }
+  .feature, .feature[data-side] { left: 78px; right: 20px; width: auto; text-align: left; }
+  .feature[data-side='left'] .feature-icon { margin-left: 0; }
+  .feature h3 { font-size: 20px; }
+  .eyebrow { font-size: 12px; }
+  .gods-head { grid-template-columns: 1fr; gap: 16px; }
+  .gods-list li { grid-template-columns: 52px 1fr; }
+  .gods-list .lvl { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascent-gods li, .summit { transition: none; }
+  .pill { transition: none; }
+}
