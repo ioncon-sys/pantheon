@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       // Prompt: a new version waits for 'Update now' so it never reloads mid-workout.
       registerType: 'prompt',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Pantheon',
         short_name: 'Pantheon',

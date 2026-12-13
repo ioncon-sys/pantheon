@@ -19,7 +19,7 @@ Built 2026-12-13:
   the app updates, then uploaded again.
 
 Open, from Casey's "Pantheon" note:
-- [x] App logo: a golden Greek helmet (`public/icon.svg`; was a lightning bolt).
+- [x] App logo: a golden Greek helmet (Casey's image, `design/app-icon.webp`; was a lightning bolt).
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
 
 ## M7: Cloud sync (built; waiting on a phone test)
