@@ -5,7 +5,9 @@ import './welcome.css';
 import { initPressFeedback } from '../ui/press';
 import { PANTHEON } from '../config/game';
 import { EMBLEM_PATHS } from '../config/emblems';
+import { GOD_IMAGE } from '../config/godImages';
 
+const coin = (id: keyof typeof GOD_IMAGE) => `<img src="${GOD_IMAGE[id]}" alt="" aria-hidden="true" decoding="async">`;
 const svg = (d: string, cls = '') => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>`;
 
 /** What Pantheon does, in five plain claims. Each is true of the app as built. */
@@ -23,7 +25,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
 
 // The eight gods as waypoints on the rail, Hermes at the foot.
-$('.ascent-gods').innerHTML = PANTHEON.map((g) => `<li data-god="${g.id}">${svg(EMBLEM_PATHS[g.id])}</li>`).join('');
+$('.ascent-gods').innerHTML = PANTHEON.map((g) => `<li data-god="${g.id}">${coin(g.id)}</li>`).join('');
 
 // The gods, listed after the climb.
 $('.gods-list').innerHTML = [...PANTHEON]
@@ -31,7 +33,7 @@ $('.gods-list').innerHTML = [...PANTHEON]
   .map((g, i, all) => {
     const next = all[i - 1];
     const levels = next ? `Levels ${g.fromLevel}–${next.fromLevel - 1}` : `Level ${g.fromLevel}`;
-    return `<li data-god="${g.id}"><span class="seal">${svg(EMBLEM_PATHS[g.id])}</span><span class="name">${g.name}<span class="epithet">${g.epithet}. ${g.domain}.</span></span><span class="lvl">${levels}</span></li>`;
+    return `<li data-god="${g.id}"><span class="seal">${coin(g.id)}</span><span class="name">${g.name}<span class="epithet">${g.epithet}. ${g.domain}.</span></span><span class="lvl">${levels}</span></li>`;
   })
   .join('');
 

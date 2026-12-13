@@ -20,6 +20,7 @@ Built 2026-12-13:
 
 Open, from Casey's "Pantheon" note:
 - [x] App logo: a golden Greek helmet (Casey's image, `design/app-icon.webp`; was a lightning bolt).
+- [x] God coins: Casey's artwork for all eight gods replaces the line emblems (`src/assets/gods`, originals in `design/gods`).
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
 
 ## M7: Cloud sync (built; waiting on a phone test)

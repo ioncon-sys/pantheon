@@ -1,6 +1,5 @@
 import type { GodId } from '../config/game';
-import { EMBLEM_PATHS as PATHS } from '../config/emblems';
-
+import { GOD_IMAGE } from '../config/godImages';
 
 interface Props {
   god: GodId;
@@ -8,24 +7,7 @@ interface Props {
   title?: string;
 }
 
+/** A god's coin. Decorative unless it is given a title. */
 export function Emblem({ god, size = 32, title }: Props) {
-  return (
-    <svg
-      className="emb"
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      role={title ? 'img' : undefined}
-      aria-hidden={title ? undefined : true}
-      aria-label={title}
-    >
-      <path className="emb-body" d={PATHS[god]} fill="currentColor" fillOpacity={0.16} stroke="none" />
-      <path d={PATHS[god]} />
-    </svg>
-  );
+  return <img className="emb-coin" data-god={god} src={GOD_IMAGE[god]} width={size} height={size} alt={title ?? ''} aria-hidden={title ? undefined : true} draggable={false} decoding="async" />;
 }

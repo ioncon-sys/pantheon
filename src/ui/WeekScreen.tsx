@@ -225,7 +225,6 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   return (
     <>
       <header className="wk-head">
-        <span className="head-emblem" data-god={standing.god.id} aria-hidden><Emblem god={standing.god.id} size={112} /></span>
         <div className="wk-row">
           <div className="wk-nav">
             <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => goWeek(weekNo - 1)}><ChevronLeft /></button>
@@ -247,7 +246,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         </p>
         <div className="head-status">
           <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}, ${Math.round((standing.intoLevel / standing.levelSpan) * 100)}% to level ${standing.level + 1}. Open Ascent`}>
-            <span className="god-chip-mark"><Emblem god={standing.god.id} size={20} /></span>
+            <span className="god-chip-mark"><Emblem god={standing.god.id} size={32} /></span>
             <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
             <span className="god-chip-meter" aria-hidden><span style={{ width: `${Math.min(100, (standing.intoLevel / standing.levelSpan) * 100)}%` }} /></span>
             <ChevronRight />
