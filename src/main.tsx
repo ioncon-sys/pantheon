@@ -11,6 +11,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import { registerSW } from 'virtual:pwa-register';
 import { App } from './ui/App';
+import { initPressFeedback } from './ui/press';
 import { initUpdates, protectStorage } from './ui/platform';
 
 // The hosted demo has no service worker; it loads sample history instead.
@@ -19,6 +20,8 @@ else {
   initUpdates(registerSW);
   void protectStorage();
 }
+
+initPressFeedback();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -12,6 +12,7 @@ Built 2026-12-13:
   Target sit on every open exercise instead of behind its arrow.
 - [x] "Only what's left this week" toggle.
 - [x] Overdue is a dropdown, and every workout card folds to its header. Today's opens by itself.
+- [x] Every button visibly presses and changes colour when tapped (`src/ui/press.ts`).
 - [x] Upper / Lower / Core split. Every exercise has an `area` in the seed, and every logged exercise
   event stores it (local database, Firestore, JSON and CSV exports). Older events are filled in when
   the app updates, then uploaded again.

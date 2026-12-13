@@ -2,6 +2,7 @@ import '@fontsource/alegreya-sans/latin-400.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/cinzel/latin-700.css';
 import './welcome.css';
+import { initPressFeedback } from '../ui/press';
 import { PANTHEON } from '../config/game';
 import { EMBLEM_PATHS } from '../config/emblems';
 
@@ -15,6 +16,8 @@ const FEATURES: { title: string; body: string; icon: string }[] = [
   { title: 'Lost gains count', body: 'Skip the work and its weight is logged as lost. It costs half again the XP that lifting it earns.', icon: 'M16 5v15 M10 15l6 6 6-6 M7 27h18' },
   { title: 'Lightning at every level', body: 'Gold bolts on every level up, more at each new god, and blue lightning only for Zeus.', icon: EMBLEM_PATHS.zeus },
 ];
+
+initPressFeedback();
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;

@@ -1,0 +1,34 @@
+/*
+ * Press feedback for every button (ui/press.ts sets data-press). The tint is an inset shadow, so it
+ * shows over any background and follows any shape. "down" holds while pressed; "up" fades it out.
+ */
+button, a[href], summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+[data-press] {
+  --press-ring: var(--gold, #e4b352);
+  --press-tint: rgb(228 179 82 / 0.4);
+  --press-scale: 0.94;
+}
+/* Already gold: go pale instead, so the change still shows */
+:is(.btn-primary, .pill-gold)[data-press] { --press-ring: #fff3cf; --press-tint: rgb(255 250 232 / 0.5); --press-scale: 0.96; }
+/* Wide rows: tint and a slight press, so the text doesn't jump */
+:is(.group-head, .item-head, .habit-name, .fold-btn, .left-chip, .setting, .ascent-btn, .pr-medal-head, .more-items)[data-press] { --press-scale: 0.985; }
+:is(.group-head, .item-head, .habit-name)[data-press] { --press-tint: rgb(228 179 82 / 0.2); --press-ring: transparent; }
+
+[data-press='down'] {
+  scale: var(--press-scale);
+  box-shadow: inset 0 0 0 2px var(--press-ring), inset 0 0 0 999px var(--press-tint) !important;
+}
+[data-press='up'] { animation: press-out 320ms ease-out; }
+@keyframes press-out {
+  from { scale: var(--press-scale); box-shadow: inset 0 0 0 2px var(--press-ring), inset 0 0 0 999px var(--press-tint); }
+}
+
+/* Check-off coins: the coin reacts, not the empty square around it */
+:is(.check, .habit-check)[data-press] { --press-ring: transparent; --press-tint: transparent; --press-scale: 0.86; }
+:is(.check, .habit-check)[data-press='down'] .check-box { box-shadow: inset 0 0 0 2px var(--teal), inset 0 0 0 999px rgb(60 201 183 / 0.45); color: var(--text); }
+/* A row's round arrow lights up with the row */
+[data-press='down'] > .disclose { background: var(--gold); color: #1d1406; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-press] { --press-scale: 1 !important; }
+}

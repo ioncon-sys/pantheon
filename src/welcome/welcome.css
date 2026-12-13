@@ -28,11 +28,10 @@ a { color: inherit; text-decoration: none; }
 
 /* Pills: gold for the one action, glass for the rest */
 .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font: 700 15px/1 var(--body); letter-spacing: 0.01em; transition: transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms; }
-.pill:active { transform: scale(0.97); }
 .pill-gold { background: linear-gradient(180deg, #f3cd73, #d49a35); color: #1d1406; box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), 0 8px 24px -10px rgb(228 179 82 / 0.8); }
-.pill-gold:hover { box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), 0 10px 30px -8px rgb(228 179 82 / 0.95); }
+@media (hover: hover) { .pill-gold:hover { box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), 0 10px 30px -8px rgb(228 179 82 / 0.95); } }
 .pill-glass { background: rgb(255 255 255 / 0.08); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.pill-glass:hover { background: rgb(255 255 255 / 0.14); }
+@media (hover: hover) { .pill-glass:hover { background: rgb(255 255 255 / 0.14); } }
 
 /* The climb: a sticky night sky with content scrolling over it */
 .track { position: relative; }
