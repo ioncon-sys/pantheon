@@ -1,5 +1,6 @@
 import type { PantheonDb } from '../store/db';
 import { parseEvent } from '../store/import';
+import { withArea } from '../week/area';
 import type { PantheonEvent } from '../week/events';
 import { PULL_OVERLAP_MS, PUSH_BATCH } from './config';
 
@@ -26,17 +27,24 @@ export interface SyncResult {
 export async function syncOnce(db: PantheonDb, remote: Remote, cursor: number | undefined): Promise<SyncResult> {
   const { docs, latest } = await remote.pull(cursor === undefined ? undefined : Math.max(0, cursor - PULL_OVERLAP_MS));
   const valid: PantheonEvent[] = [];
+  /** Cloud copies with nothing to add. One from an older app version lacks its area, so it is uploaded again with it. */
+  const complete: { id: string }[] = [];
   let rejected = 0;
   for (const d of docs) {
     const e = parseEvent(d);
-    if (e) valid.push(e);
-    else rejected++;
+    if (!e) {
+      rejected++;
+      continue;
+    }
+    const stamped = withArea(e);
+    valid.push(stamped);
+    if (stamped === e) complete.push({ id: e.id });
   }
   const have = new Set(await db.events.toCollection().primaryKeys());
   const fresh = valid.filter((e) => !have.has(e.id));
   await db.transaction('rw', db.events, db.synced, async () => {
     await db.events.bulkAdd(fresh);
-    await db.synced.bulkPut(valid.map((e) => ({ id: e.id })));
+    await db.synced.bulkPut(complete);
   });
 
   const synced = new Set(await db.synced.toCollection().primaryKeys());

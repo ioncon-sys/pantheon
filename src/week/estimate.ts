@@ -23,9 +23,12 @@ export function itemWeight(item: ItemPlan, isDeload = false): number {
   return sets * (ESTIMATE.workSecPerSet * sides + (item.rx.rest_sec ?? 0));
 }
 
-/** The session's est_minutes, scaled by the share of its time the given items take (fewer sets on a deload). */
+/**
+ * The session's est_minutes, scaled by the share of its time the given items take (fewer sets on a deload).
+ * est_minutes covers the original items, so ones added later (from_week) add their own time on top.
+ */
 export function minutesFor(session: SessionPlan, items: readonly ItemPlan[], isDeload = false): number {
-  const total = session.items.reduce((sum, i) => sum + itemWeight(i), 0);
+  const total = session.items.filter((i) => !i.template.from_week).reduce((sum, i) => sum + itemWeight(i), 0);
   if (total === 0) return 0;
   const part = items.reduce((sum, i) => sum + itemWeight(i, isDeload), 0);
   return Math.round((session.template.est_minutes * part) / total);

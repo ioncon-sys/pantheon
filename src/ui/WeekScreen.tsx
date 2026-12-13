@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { isoWeekday, type LocalDate } from '../date/civil';
 import { dateRange, dayOfMonth, shortMonth, shortWeekday } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
-import type { Seed } from '../seed/schema';
+import type { Area, Seed } from '../seed/schema';
 import type { Standing } from '../config/game';
 import { foldEvents, locationKey } from '../week/events';
 import { planWeek } from '../week/plan';
-import { homeView, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
+import { homeView, isPending, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
 import { backToBackWarnings, recoveryWarnings } from '../week/warnings';
 import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/targets';
 import type { LoggedSession, Target } from '../engine/progression';
@@ -63,6 +63,13 @@ const SECTION_TITLE: Record<SectionId, string> = {
   done: 'Done',
 };
 
+const AREAS: { area: Area | undefined; label: string }[] = [
+  { area: undefined, label: 'Full body' },
+  { area: 'upper', label: 'Upper' },
+  { area: 'lower', label: 'Lower' },
+  { area: 'core', label: 'Core' },
+];
+
 const shortName = (name: string) => name.split(' + ')[0]!;
 const WEIGH_DAY = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 7 } as const;
 
@@ -79,6 +86,8 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [weekNo, setWeekNo] = useState(currentWeek);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
   const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
+  const [area, setArea] = useState<Area>();
+  const [leftOnly, setLeftOnly] = usePref('leftOnly', false);
   const [menu, setMenu] = useState<{ item: ItemView; session: SessionView }>();
   const [logging, setLogging] = useState<LoggerItem>();
   const [runnerId, setRunnerId] = useState<string>();
@@ -110,14 +119,19 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
   const state = foldEvents(events ?? []);
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
-  const computed = homeView(plan, state, today, filter, shortOnTime);
+  /** The whole week, whatever is being shown: workout mode, "rest of this session" and counts use it. */
+  const full = homeView(plan, state, today, { kind: 'all' }, shortOnTime);
+  const fullSessions = full.sections.flatMap((x) => x.sessions);
+  const narrowed = leftOnly && !full.weekEnded;
+  const computed = homeView(plan, state, today, filter, shortOnTime, { area, leftOnly: narrowed });
   // A session finished while you're looking stays where it was (with its stamp) until you leave,
   // instead of jumping into the folded "Done" list under your thumb.
   const lastSection = useRef(new Map<string, SectionId>());
   const sticky = useRef(new Map<string, SectionId>());
+  const stickyId = (x: SessionView) => `${weekNo}:${area ?? 'all'}:${x.plan.template.id}`;
   for (const sec of events === undefined ? [] : computed.sections) {
     for (const x of sec.sessions) {
-      const id = `${weekNo}:${x.plan.template.id}`;
+      const id = stickyId(x);
       const before = lastSection.current.get(id);
       if (sec.id === 'done' && before && before !== 'done' && !sticky.current.has(id)) sticky.current.set(id, before);
       if (sec.id !== 'done') sticky.current.delete(id);
@@ -129,7 +143,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
     sections: (['overdue', 'today', 'upcoming', 'missed', 'done'] as SectionId[])
       .map((id) => ({
         id,
-        sessions: computed.sections.flatMap((x) => x.sessions).filter((x) => (sticky.current.get(`${weekNo}:${x.plan.template.id}`) ?? x.section) === id),
+        sessions: computed.sections.flatMap((x) => x.sessions).filter((x) => (sticky.current.get(stickyId(x)) ?? x.section) === id),
       }))
       .filter((x) => x.sessions.length),
   };
@@ -158,7 +172,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   };
   const openLogger = (v: ItemView, pairsWithNext: boolean) => setLogging(loggerItem(v, pairsWithNext));
   // Workout mode follows the live session, so checks made in it show straight away.
-  const running = runnerId ? view.sections.flatMap((x) => x.sessions).find((x) => x.plan.template.id === runnerId) ?? computed.sections.flatMap((x) => x.sessions).find((x) => x.plan.template.id === runnerId) : undefined;
+  const running = runnerId ? fullSessions.find((x) => x.plan.template.id === runnerId) : undefined;
   const ring = shortOnTime ? view.essentials : view.week;
 
   const filters: { f: Filter; label: string }[] = [
@@ -182,7 +196,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
     !syncedRecently &&
     backupDue(today, events?.length ?? 0, firstAt === undefined ? undefined : localDateAt(new Date(firstAt), calendar.timeZone), backedUp, (backupSnoozed || undefined) as LocalDate | undefined);
   const saved = weekNo === currentWeek && view.week.ratio === 1 && isoWeekday(today) >= 6 && weekSaved(seed, calendar, events ?? [], weekNo);
-  const openCount = view.sections.flatMap((x) => x.sessions).flatMap((x) => [...x.items, ...x.collapsed]).filter((v) => ['due', 'upcoming', 'overdue'].includes(v.timing.kind)).length;
+  const openCount = fullSessions.flatMap((x) => [...x.items, ...x.collapsed]).filter(isPending).length;
   const fridayCheck = weekNo === currentWeek && seed.program.notifications.friday_check && isoWeekday(today) === 5 && filter.kind === 'all' && view.week.ratio < 1;
 
   // The review covers the week on screen once it has ended, otherwise the week before it.
@@ -202,6 +216,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const same = (a: Filter, b: Filter) => a.kind === b.kind && (a.kind !== 'session' || (b.kind === 'session' && a.sessionId === b.sessionId));
   const scope =
     filter.kind === 'all' ? 'this week' : filter.kind === 'today' ? 'today' : `in ${seed.sessions.find((x) => x.id === filter.sessionId)?.name}`;
+  const areaName = area ? `${area === 'core' ? 'core' : `${area} body`} ` : '';
   const restNote = seed.weekly_schedule.find((d) => d.weekday === isoWeekday(today))?.rest_note;
   const upcoming = plan.sessions.filter((s) => s.scheduledDate > today);
 
@@ -226,7 +241,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           <span className="head-today">{shortWeekday(today)} {dayOfMonth(today)} {shortMonth(today)}</span>
           <span> · {dateRange(plan.week.start, plan.week.end)}</span>
           {plan.week.isDeload && <> · <span className="deload-word">Deload week</span></>}
-          {!view.weekEnded && <span> · {view.minutesLeft > 0 ? `${view.minutesLeft} min left ${scope}` : `nothing left ${scope}`}</span>}
+          {!view.weekEnded && <span> · {view.minutesLeft > 0 ? `${view.minutesLeft} min ${areaName}left ${scope}` : `no ${areaName || 'work '}left ${scope}`}</span>}
         </p>
         <div className="head-status">
           <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}, ${Math.round((standing.intoLevel / standing.levelSpan) * 100)}% to level ${standing.level + 1}. Open Ascent`}>
@@ -298,7 +313,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       {fridayCheck && (
         <div className="review-card">
-          <p><strong>Friday check.</strong> {openCount} {openCount === 1 ? 'item' : 'items'} left this week, about {view.minutesLeft} minutes.</p>
+          <p><strong>Friday check.</strong> {openCount} {openCount === 1 ? 'item' : 'items'} left this week, about {full.minutesLeft} minutes.</p>
           {!shortOnTime && (
             <div className="item-actions">
               <button type="button" className="btn-primary" onClick={() => setShortOnTime(true)}>Essentials only</button>
@@ -323,12 +338,20 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       {weekNo === currentWeek && <HabitStrip seed={seed} state={state} today={today} week={currentWeek} />}
 
-      <nav className="filters" aria-label="Filter">
-        <div className="filters-scroll">
-          {filters.map(({ f, label }) => (
-            <button key={label} type="button" className="chip" aria-pressed={same(f, filter)} onClick={() => pick(f)}>{label}</button>
-          ))}
-        </div>
+      <nav className="pickers" aria-label="Session">
+        {filters.map(({ f, label }) => (
+          <button key={label} type="button" className="chip" aria-pressed={same(f, filter)} onClick={() => pick(f)}>{label}</button>
+        ))}
+        {!view.weekEnded && (
+          <button type="button" className="chip left-chip" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
+            <span className="switch" aria-hidden />Only what's left this week <span className="left-n tnum">{openCount}</span>
+          </button>
+        )}
+      </nav>
+      <nav className="filters" aria-label="Body area">
+        {AREAS.map((a) => (
+          <button key={a.label} type="button" className="chip" aria-pressed={area === a.area} onClick={() => setArea(a.area)}>{a.label}</button>
+        ))}
       </nav>
 
       {plan.week.isDeload && !view.weekEnded && (
@@ -383,7 +406,19 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             );
           })}
 
-          {view.sections.length === 0 && filter.kind === 'today' && view.week.ratio !== 1 && (
+          {view.sections.length === 0 && view.week.ratio !== 1 && (filter.kind !== 'today' || area || openCount === 0) && (
+            <div className="empty">
+              <p className="empty-h">{narrowed ? 'Nothing left here.' : 'Nothing here.'}</p>
+              <p className="muted">No {areaName}exercises {narrowed ? 'left ' : ''}{scope}.</p>
+              {openCount > 0 && (
+                <div className="btn-row">
+                  <button type="button" className="btn" onClick={() => { setFilter({ kind: 'all' }); setArea(undefined); }}>Show the whole week</button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {view.sections.length === 0 && filter.kind === 'today' && !area && openCount > 0 && view.week.ratio !== 1 && (
             <div className="empty">
                 <>
                   <p className="empty-h">Rest day.</p>
@@ -427,7 +462,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       <ItemSheet
         view={menu?.item}
-        sessionPending={menu ? menu.session.items.concat(menu.session.collapsed).filter((v) => ['due', 'upcoming', 'overdue'].includes(v.timing.kind)) : []}
+        sessionPending={menu ? fullSessions.filter((x) => x.plan.template.id === menu.session.plan.template.id).flatMap((x) => [...x.items, ...x.collapsed]).filter(isPending) : []}
         today={today}
         onClose={() => setMenu(undefined)}
       />

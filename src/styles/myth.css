@@ -73,6 +73,12 @@ body {
 .btn-sm { padding: 0 var(--s4); }
 .seg { gap: var(--s2); }
 
+/* "Only what's left" and the log button on each row carry the gold */
+.left-chip[aria-checked='true'] { background: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.left-chip[aria-checked='true'] .switch { background: var(--teal); box-shadow: none; }
+.left-chip[aria-checked='true'] .switch::after { transform: translateX(14px); background: var(--bg); }
+.item-quick .btn-log { box-shadow: inset 0 0 0 1.5px var(--gold); }
+
 /* Round buttons: week arrows, disclosure chevrons, steppers, set Done */
 .icon-btn, .disclose, .stepper-btn, .logger-done { clip-path: none; border-radius: 50%; }
 .icon-btn { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }

@@ -57,6 +57,17 @@ describe('cloud sync', () => {
     expect(second).toMatchObject({ pushed: 0, pulled: 0 });
   });
 
+  it('a cloud copy without its area is completed once, then left alone', async () => {
+    const cloud = fakeCloud();
+    const phone = device();
+    cloud.inject({ id: 'old', at: 1, ...done('w1:ua_1a') });
+    const first = await syncOnce(phone, cloud.remote, undefined);
+    expect(first).toMatchObject({ pulled: 1, pushed: 1, rejected: 0 });
+    expect(cloud.docs.get('old')!.doc).toMatchObject({ id: 'old', area: 'upper' });
+    expect(await allEvents(phone)).toMatchObject([{ id: 'old', area: 'upper' }]);
+    expect(await syncOnce(phone, cloud.remote, first.cursor)).toMatchObject({ pulled: 0, pushed: 0 });
+  });
+
   it('never deletes local events and leaves out malformed cloud documents', async () => {
     const cloud = fakeCloud();
     const phone = device();

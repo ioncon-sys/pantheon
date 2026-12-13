@@ -47,6 +47,7 @@ Decided: a **progressive web app**, installable on iPhone and desktop, offline-f
 | **Session** | One of five workouts: Upper A, Lower B, Upper B, Lower A, Sprints + Core. |
 | **Scheduled day** | The weekday a session is suggested for (see `weekly_schedule`). |
 | **Item** | One exercise (or one superset half) inside a session. This is the checkbox. |
+| **Area** | Upper, lower or core. Set per item in the seed and stored on every logged exercise event. |
 | **Set log** | Weight, reps and optional RIR for one set. |
 | **Habit** | A daily item outside the workouts (morning mobility, evening mobility, walk). |
 

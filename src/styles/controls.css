@@ -45,7 +45,6 @@
 .chip { min-height: var(--tap); padding: 0 var(--s4); background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; }
 .chip::after { display: none; }
 .chip[aria-pressed='true'] { background: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); box-shadow: inset 0 0 0 1px var(--gold), inset 0 -3px 0 var(--gold); }
-.filters-scroll { gap: var(--s2); padding-block: 2px; }
 .seg { gap: 2px; padding: 0; background: transparent; }
 .seg-btn { min-height: var(--tap); padding: 0 var(--s4); background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; }
 .seg-btn::after { display: none; }

@@ -14,7 +14,8 @@ export interface SyncState {
   error?: string;
 }
 
-const K = { on: 'pantheon.sync.on', uid: 'pantheon.sync.uid', cursor: 'pantheon.sync.cursor', last: 'pantheon.sync.last' };
+// cursor2: events gained an `area` that older versions reject, so each device re-reads the cloud once after updating.
+const K = { on: 'pantheon.sync.on', uid: 'pantheon.sync.uid', cursor: 'pantheon.sync.cursor2', last: 'pantheon.sync.last' };
 const read = (k: string) => {
   try {
     return localStorage.getItem(k);

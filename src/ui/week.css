@@ -20,17 +20,21 @@
 .ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--text-s); font-weight: 650; }
 .ring-text small { font-size: 0.7em; font-weight: 500; color: var(--text-muted); margin-left: 1px; }
 
-/* Filters: sticky, scrolls sideways, toggle pinned at the end */
+/* Which session: every choice is a button on screen, nothing to scroll sideways for */
+.pickers { margin-top: var(--s3); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+.pickers .chip, .filters .chip { padding: 0 var(--s1); min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); }
+.pickers .left-chip { grid-column: 1 / -1; }
+.left-n { min-width: 26px; padding: 1px 6px; border-radius: 999px; background: var(--bg); color: var(--text); font-size: var(--text-xs); text-align: center; }
+
+/* Body area: stays on screen while the list scrolls */
 .filters {
   position: sticky; top: 0; z-index: 5;
-  margin: var(--s1) calc(-1 * var(--gutter)) 0;
+  margin: 0 calc(-1 * var(--gutter));
   padding: var(--s2) var(--gutter);
-  display: flex; gap: var(--s2); align-items: center;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2);
   background: var(--bg);
   border-bottom: var(--hairline);
 }
-.filters-scroll { display: flex; gap: var(--s1); overflow-x: auto; scrollbar-width: none; flex: 1; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
-.filters-scroll::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; min-height: 36px; padding: 0 var(--s3);
   border-radius: 999px; font-size: var(--text-s); color: var(--text-muted);
@@ -175,6 +179,11 @@ details.section[open] > summary::after { transform: rotate(-135deg); }
 .item-open { padding: 0 var(--s4) var(--s3) 0; display: grid; gap: var(--s3); }
 .item-why { font-size: var(--text-s); line-height: 1.45; padding: var(--s2) var(--s3); background: var(--surface-2); border-radius: var(--radius); }
 .item-actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
+/* The main actions sit on the row itself, so logging or skipping never needs the details open */
+.item-quick { padding: 0 var(--s3) var(--s3) 0; }
+.item-quick .btn { padding: 0 var(--s3); flex: 1 1 auto; white-space: nowrap; }
+.item-quick .btn-log { flex-grow: 2; }
+.item-quick + .editor { margin: 0 var(--s3) var(--s3) 0; }
 .item-history ul { display: grid; gap: 2px; font-size: var(--text-s); }
 .item-history li { display: flex; justify-content: space-between; gap: var(--s3); }
 .mini-h { font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); margin-bottom: var(--s1); }

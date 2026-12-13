@@ -2,9 +2,17 @@ import type { LocalDate } from '../date/civil';
 import { itemTiming, type ItemTiming } from '../date/timing';
 import { minutesFor } from './estimate';
 import { PENDING, type ItemRecord, type WeekState } from './events';
+import type { Area } from '../seed/schema';
 import type { ItemPlan, SessionPlan, WeekPlan } from './plan';
 
 export type Filter = { kind: 'all' } | { kind: 'today' } | { kind: 'session'; sessionId: string };
+
+/** Narrowing on top of the filter. The week's own totals never change with it. */
+export interface Narrow {
+  area?: Area;
+  /** Only what is still to do: done, skipped and excused items are left out. */
+  leftOnly?: boolean;
+}
 
 export interface ItemView {
   plan: ItemPlan;
@@ -42,7 +50,7 @@ export interface HomeView {
   weekEnded: boolean;
 }
 
-const isPending = (v: ItemView) => v.timing.kind === 'due' || v.timing.kind === 'upcoming' || v.timing.kind === 'overdue';
+export const isPending = (v: ItemView) => v.timing.kind === 'due' || v.timing.kind === 'upcoming' || v.timing.kind === 'overdue';
 const isDone = (v: ItemView) => v.timing.kind === 'done' || v.timing.kind === 'substituted';
 
 /** SPEC 4: (done + substituted) / (total - excused). */
@@ -62,26 +70,31 @@ function sectionFor(items: readonly ItemView[], scheduled: LocalDate, today: Loc
 
 const ORDER: SectionId[] = ['overdue', 'today', 'upcoming', 'missed', 'done'];
 
-export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, filter: Filter, shortOnTime: boolean): HomeView {
+export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, filter: Filter, shortOnTime: boolean, { area, leftOnly = false }: Narrow = {}): HomeView {
   const weekEnded = today > plan.week.end;
-  const all: SessionView[] = plan.sessions.map((s) => {
-    const views = s.items.map((p): ItemView => {
+  const everything: ItemView[] = [];
+  const all: SessionView[] = plan.sessions.flatMap((s) => {
+    const whole = s.items.map((p): ItemView => {
       const record = state.items.get(p.key) ?? PENDING;
       return { plan: p, record, timing: itemTiming({ ...record, scheduledDate: p.scheduledDate, weekEnd: plan.week.end }, today) };
     });
-    const shown = shortOnTime ? views.filter((v) => v.plan.template.priority === 1) : views;
+    everything.push(...whole);
+    const views = area ? whole.filter((v) => v.plan.template.area === area) : whole;
+    if (!views.length || (leftOnly && !views.some(isPending))) return [];
+    const listed = leftOnly ? views.filter(isPending) : views;
+    const shown = shortOnTime ? listed.filter((v) => v.plan.template.priority === 1) : listed;
     const c = completion(views);
     const overdue = views.find((v) => v.timing.kind === 'overdue');
-    return {
+    return [{
       plan: s,
       items: shown,
-      collapsed: shortOnTime ? views.filter((v) => v.plan.template.priority !== 1) : [],
+      collapsed: shortOnTime ? listed.filter((v) => v.plan.template.priority !== 1) : [],
       section: sectionFor(views, s.scheduledDate, today, weekEnded),
       doneCount: c.done,
       countable: c.total,
       daysLate: overdue?.timing.kind === 'overdue' ? overdue.timing.daysLate : 0,
       minutesLeft: weekEnded ? 0 : minutesFor(s, shown.filter(isPending).map((v) => v.plan), plan.week.isDeload),
-    };
+    }];
   });
 
   const visible = all.filter((s) => {
@@ -95,7 +108,6 @@ export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, fil
     }
   });
 
-  const everything = all.flatMap((s) => [...s.items, ...s.collapsed]);
   return {
     sections: ORDER.map((id) => ({ id, sessions: visible.filter((s) => s.section === id) })).filter((x) => x.sessions.length),
     week: completion(everything),

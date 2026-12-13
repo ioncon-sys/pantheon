@@ -3,6 +3,22 @@
 SPEC.md defines milestones M0 to M5; M6 finished the parts of the spec that had no milestone.
 Everything below is a proposal. Each item says what it needs from Casey before it can start.
 
+## Casey's improvement list
+Built 2026-12-13:
+- [x] More rotational work: half-kneeling band chop (Lower B, 2 sets) and standing band rotation
+  (Sprints + Core, 3 sets), both from week 3 (`from_week` in the seed, so weeks 1 and 2 are unchanged).
+  With Thursday's Pallof press that is trunk rotation work on Tuesday, Thursday and Saturday.
+- [x] More buttons: sessions are a button grid instead of a sideways scroll, and Log sets, Skip and
+  Target sit on every open exercise instead of behind its arrow.
+- [x] "Only what's left this week" toggle.
+- [x] Upper / Lower / Core split. Every exercise has an `area` in the seed, and every logged exercise
+  event stores it (local database, Firestore, JSON and CSV exports). Older events are filled in when
+  the app updates, then uploaded again.
+
+Open, from Casey's "Pantheon" note:
+- [ ] App logo: a golden Greek helmet (it is a lightning bolt today).
+- [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
+
 ## M7: Cloud sync (built; waiting on a phone test)
 Firebase Auth (Google) and Firestore on the free Spark plan, project `project-pantheon-ad834`.
 Each event is one document at `users/{uid}/events/{eventId}`, stamped with the server time it was

@@ -1,7 +1,7 @@
 import type { LocalDate } from '../date/civil';
 import type { StoredItemStatus } from '../date/timing';
 import type { SetLog, Technique } from '../engine/progression';
-import type { Location } from '../seed/schema';
+import type { Area, Location } from '../seed/schema';
 
 export type SkipReason = 'time' | 'equipment' | 'travel' | 'other';
 export type ExcuseReason = 'sick' | 'injury_or_pain';
@@ -13,22 +13,27 @@ interface Base {
   week: number;
 }
 
+/** An event about one exercise. `area` is stamped when it is stored (week/area.ts). */
+interface ItemBase extends Base {
+  area?: Area;
+}
+
 /**
  * The log is append-only: nothing is edited or deleted. Un-checking is a `reset` event.
  * This keeps every change and lets two devices merge without overwriting each other.
  */
 export type PantheonEvent =
-  | (Base & { kind: 'done'; key: string; on: LocalDate })
-  | (Base & { kind: 'skip'; key: string; on: LocalDate; reason?: SkipReason })
-  | (Base & { kind: 'excuse'; key: string; on: LocalDate; reason: ExcuseReason })
-  | (Base & { kind: 'reset'; key: string; on: LocalDate })
+  | (ItemBase & { kind: 'done'; key: string; on: LocalDate })
+  | (ItemBase & { kind: 'skip'; key: string; on: LocalDate; reason?: SkipReason })
+  | (ItemBase & { kind: 'excuse'; key: string; on: LocalDate; reason: ExcuseReason })
+  | (ItemBase & { kind: 'reset'; key: string; on: LocalDate })
   | (Base & { kind: 'location'; sessionId: string; location: Location })
   /** A logged session for one item. Also marks it done. `variant` is "itemId@location". */
-  | (Base & { kind: 'sets'; key: string; on: LocalDate; variant: string; sets: SetLog[]; technique?: Technique; effort?: number; notes?: string })
+  | (ItemBase & { kind: 'sets'; key: string; on: LocalDate; variant: string; sets: SetLog[]; technique?: Technique; effort?: number; notes?: string })
   /** Casey's own target for a variant. It sticks until the next logged session. */
   | (Base & { kind: 'target'; variant: string; on: LocalDate; load?: number; reps?: number })
   /** Sprints (or their warm-up) replaced with other cardio. Counts as done. */
-  | (Base & { kind: 'substitute'; key: string; on: LocalDate; activity: string; minutes: number; effort?: number; notes?: string })
+  | (ItemBase & { kind: 'substitute'; key: string; on: LocalDate; activity: string; minutes: number; effort?: number; notes?: string })
   /** Casey's equipment, from Settings (SPEC 6.6). The latest wins; omitted fields keep the seed's value. */
   | (Base & { kind: 'equipment'; homeDumbbells?: number[]; homeMicroPlates?: number[]; officeDumbbellStep?: number; officeDumbbellMax?: number; smithEmptyBar?: number; machineStep?: number })
   /** Program settings from Settings. The latest wins. */

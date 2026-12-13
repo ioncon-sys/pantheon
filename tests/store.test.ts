@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { seed } from '../src/seed/load';
@@ -31,6 +32,39 @@ describe('event store', () => {
   });
 });
 
+describe('upper, lower or core on the record', () => {
+  it('stamps every exercise event, and nothing else', async () => {
+    const db = fresh();
+    await record(db, { kind: 'done', week: 3, key: 'w3:ua_1a', on: d('2026-12-14') }, 1);
+    await recordAll(db, [{ kind: 'skip', week: 3, key: 'w3:la_1', on: d('2026-12-17') }, { kind: 'excuse', week: 3, key: 'w3:sc_6', on: d('2026-12-19'), reason: 'sick' }], 2);
+    await record(db, { kind: 'habit', week: 3, on: d('2026-12-14'), habitId: 'walk', done: true }, 9);
+    expect((await allEvents(db)).map((e) => ('area' in e ? e.area : undefined))).toEqual(['upper', 'lower', 'core', undefined]);
+    expect(await db.events.where('area').equals('upper').count()).toBe(1);
+  });
+
+  it('upgrading an existing log keeps every event, adds the area, and queues it for upload', async () => {
+    const name = `old-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(2).stores({ events: 'id, week, at', synced: 'id' });
+    const before = [
+      { id: 'a', at: 1, week: 1, kind: 'sets', key: 'w1:la_1', on: '2026-12-03', variant: 'la_1@office', sets: [{ load: 135, reps: 8 }] },
+      { id: 'b', at: 2, week: 1, kind: 'checkin', on: '2026-12-06', bodyweight_lb: 164 },
+    ];
+    await old.table('events').bulkAdd(before);
+    await old.table('synced').bulkAdd([{ id: 'a' }, { id: 'b' }]);
+    old.close();
+    const db = new PantheonDb(name);
+    expect(await allEvents(db)).toEqual([{ ...before[0], area: 'lower' }, before[1]]);
+    expect(await db.synced.count()).toBe(0);
+  });
+
+  it('importing an older backup adds the area', async () => {
+    const db = fresh();
+    await importEvents(db, [{ id: 'a', at: 1, week: 1, kind: 'done', key: 'w1:lb_1', on: d('2026-12-01') }]);
+    expect(await allEvents(db)).toMatchObject([{ id: 'a', area: 'lower' }]);
+  });
+});
+
 describe('export', () => {
   it('JSON round-trips to the same state', async () => {
     const db = fresh();
@@ -48,11 +82,11 @@ describe('export', () => {
       { id: 'b', at: 2, week: 1, kind: 'location', sessionId: 'lower_a', location: 'home' },
     ]);
     const lines = csv.trim().split('\n');
-    expect(lines[0]).toBe('id,at,week,kind,key,on,reason,sessionId,location,variant,sets,technique,effort,notes,load,reps,habitId,done,activity,minutes,bodyweight_lb,deloadEvery,archived');
-    expect(lines[1]).toBe('a,1,1,skip,w1:lb_5,2026-12-01,other,,,,,,,,,,,,,,,,');
-    expect(lines[2]).toBe('b,2,1,location,,,,lower_a,home,,,,,,,,,,,,,,');
+    expect(lines[0]).toBe('id,at,week,kind,key,on,reason,sessionId,location,variant,sets,technique,effort,notes,load,reps,habitId,done,activity,minutes,bodyweight_lb,deloadEvery,archived,area');
+    expect(lines[1]).toBe('a,1,1,skip,w1:lb_5,2026-12-01,other,,,,,,,,,,,,,,,,,');
+    expect(lines[2]).toBe('b,2,1,location,,,,lower_a,home,,,,,,,,,,,,,,,');
     const withSets = toCsv([{ id: 'c', at: 3, week: 1, kind: 'sets', key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 135, reps: 8 }] }]);
-    expect(withSets.trim().split('\n')[1]).toBe('c,3,1,sets,w1:la_1,2026-12-03,,,,la_1@office,"[{""load"":135,""reps"":8}]",,,,,,,,,,,,');
+    expect(withSets.trim().split('\n')[1]).toBe('c,3,1,sets,w1:la_1,2026-12-03,,,,la_1@office,"[{""load"":135,""reps"":8}]",,,,,,,,,,,,,');
   });
 });
 

@@ -182,6 +182,10 @@ export const itemSchema = z
     group: z.string(),
     label: z.string(),
     exercise: z.string(),
+    /** Upper body, lower body or core. Stored on every logged event too (week/area.ts). */
+    area: z.enum(['upper', 'lower', 'core']),
+    /** First program week this item belongs to. Earlier weeks never see it, so adding one cannot break them. */
+    from_week: posInt.optional(),
     type: z.enum(['checklist_block', 'sprint', 'timed', 'distance']).optional(),
     equipment: z.string().optional(),
     sets: posInt.optional(),
@@ -332,3 +336,4 @@ export type Seed = z.infer<typeof seedSchema>;
 export type SessionTemplate = Seed['sessions'][number];
 export type ItemTemplate = SessionTemplate['items'][number];
 export type Location = SessionTemplate['location'];
+export type Area = ItemTemplate['area'];

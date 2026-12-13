@@ -8,7 +8,7 @@ import { formatRx } from '../week/rx';
 import type { VariantInfo } from '../week/targets';
 import type { ItemView } from '../week/views';
 import { check, reset, setTarget } from './actions';
-import { ChevronDown, Options, Tick } from './Icons';
+import { ChevronDown, Options, Plus, Tick } from './Icons';
 import { Stepper } from './Stepper';
 import { Collapse } from './Collapse';
 import { BodyMap } from './body/BodyMap';
@@ -127,29 +127,33 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
           <span className="disclose" aria-hidden><ChevronDown /></span>
         </button>
 
+        {!readOnly && !done && !settled && (
+          <div className="item-actions item-quick">
+            {loggable && <button type="button" className="btn btn-log" aria-label={`Log sets: ${plan.rx.exercise}`} onClick={onLog}><Plus /> Log sets</button>}
+            <button type="button" className="btn" aria-label={`Skip or excuse: ${plan.rx.exercise}`} onClick={() => onMenu(view)}>Skip</button>
+            {target && info.mode !== 'none' && (
+              <button type="button" className="btn" aria-expanded={editing} aria-label={`Change target: ${plan.rx.exercise}`} onClick={() => setEditing(!editing)}>Target</button>
+            )}
+          </div>
+        )}
+        {editing && target && !done && !settled && (
+          <TargetEditor
+            target={target}
+            info={info}
+            onCancel={() => setEditing(false)}
+            onSave={(load, reps) => void setTarget(plan, today, info.variant, load, reps).then(() => setEditing(false))}
+          />
+        )}
+
         <Collapse open={open} id={detailsId}>
           <div className="item-open">
             {target && !done && <p className="item-why">{target.why}</p>}
 
-            {!readOnly && (
+            {!readOnly && (done || settled) && (
               <div className="item-actions">
                 {loggable && <button type="button" className="btn-primary" onClick={onLog}>{done ? 'Edit log' : 'Log sets'}</button>}
-                {target && info.mode !== 'none' && !done && (
-                  <button type="button" className="btn" aria-expanded={editing} onClick={() => setEditing(!editing)}>Change target</button>
-                )}
-                <button type="button" className="btn" onClick={() => onMenu(view)}>
-                  <Options /> {done || settled ? 'Undo or change' : 'Skip or excuse'}
-                </button>
+                <button type="button" className="btn" onClick={() => onMenu(view)}><Options /> Undo or change</button>
               </div>
-            )}
-
-            {editing && target && (
-              <TargetEditor
-                target={target}
-                info={info}
-                onCancel={() => setEditing(false)}
-                onSave={(load, reps) => void setTarget(plan, today, info.variant, load, reps).then(() => setEditing(false))}
-              />
             )}
 
             {history.length > 0 && (

@@ -45,7 +45,7 @@ export function planWeek(
       template,
       scheduledDate,
       location,
-      items: template.items.map((item) => ({
+      items: template.items.filter((item) => weekNo >= (item.from_week ?? 1)).map((item) => ({
         key: itemKey(weekNo, item.id),
         week: weekNo,
         sessionId: template.id,

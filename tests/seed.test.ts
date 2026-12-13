@@ -18,7 +18,13 @@ const errorsFor = (mutate: (s: Record<string, any>) => void): string[] => {
 describe('program seed', () => {
   it('loads and validates with no unknown fields', () => {
     expect(seed.sessions.map((s) => s.id)).toEqual(['upper_a', 'lower_b', 'upper_b', 'lower_a', 'sprints_core']);
-    expect(seed.sessions.flatMap((s) => s.items)).toHaveLength(38);
+    expect(seed.sessions.flatMap((s) => s.items)).toHaveLength(40);
+  });
+
+  it('every item says whether it is upper, lower or core', () => {
+    expect(errorsFor((s) => delete s.sessions[0].items[0].area).join()).toMatch(/area/);
+    const of = (id: string) => seed.sessions.flatMap((s) => s.items).find((i) => i.id === id)!.area;
+    expect([of('ua_1a'), of('la_1'), of('la_7'), of('sc_1'), of('sc_2'), of('lb_6')]).toEqual(['upper', 'lower', 'core', 'lower', 'upper', 'core']);
   });
 
   it('rejects unknown fields at any depth', () => {

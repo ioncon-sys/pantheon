@@ -4,15 +4,15 @@ import { createCalendar } from '../src/date/program';
 import { seed } from '../src/seed/load';
 import { foldEvents, locationKey, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { planWeek } from '../src/week/plan';
-import { homeView, type Filter } from '../src/week/views';
+import { homeView, type Filter, type Narrow } from '../src/week/views';
 
 const cal = createCalendar(seed);
 let clock = 0;
 const ev = (e: NewEvent): PantheonEvent => ({ ...e, id: `e${++clock}`, at: clock }) as PantheonEvent;
 
-function view(week: number, today: string, events: NewEvent[] = [], filter: Filter = { kind: 'all' }, short = false) {
+function view(week: number, today: string, events: NewEvent[] = [], filter: Filter = { kind: 'all' }, short = false, narrow: Narrow = {}) {
   const state = foldEvents(events.map(ev));
-  return homeView(planWeek(seed, cal, week, (id) => state.locations.get(locationKey(week, id))), state, d(today), filter, short);
+  return homeView(planWeek(seed, cal, week, (id) => state.locations.get(locationKey(week, id))), state, d(today), filter, short, narrow);
 }
 const sectionsOf = (v: ReturnType<typeof view>) =>
   Object.fromEntries(v.sections.map((s) => [s.id, s.sessions.map((x) => x.plan.template.id)]));
@@ -37,6 +37,57 @@ describe('weekly generation', () => {
     const la = plan.sessions.find((s) => s.template.id === 'lower_a')!;
     expect(la.location).toBe('home');
     expect(la.items[0]!.rx).toMatchObject({ exercise: expect.stringMatching(/goblet/), reps_min: 8, reps_max: 12 });
+  });
+});
+
+describe('items added after the program started', () => {
+  const ids = (week: number) => planWeek(seed, cal, week).sessions.flatMap((s) => s.items.map((i) => i.template.id));
+  it('the rotation work starts in week 3 and never appears in weeks 1 and 2', () => {
+    for (const w of [1, 2]) expect(ids(w)).toHaveLength(38);
+    expect(ids(3).filter((i) => !ids(2).includes(i))).toEqual(['lb_6', 'sc_6']);
+  });
+  it('a finished week 2 stays finished', () => {
+    const done = ids(2).map((i): NewEvent => ({ kind: 'done', week: 2, key: `w2:${i}`, on: d('2026-12-12') }));
+    expect(view(2, '2026-12-14', done).week).toEqual({ done: 38, total: 38, ratio: 1 });
+  });
+  it('adds its own minutes on top of the session estimate', () => {
+    const lowerB = (w: number, today: string) => view(w, today, [], { kind: 'session', sessionId: 'lower_b' }).minutesLeft;
+    expect(lowerB(2, '2026-12-07')).toBe(55);
+    expect(lowerB(3, '2026-12-14')).toBeGreaterThan(55);
+    expect(lowerB(3, '2026-12-14')).toBeLessThanOrEqual(62);
+  });
+});
+
+describe('narrowing the week', () => {
+  const shown = (v: ReturnType<typeof view>) => v.sections.flatMap((s) => s.sessions).flatMap((s) => [...s.items, ...s.collapsed]);
+  const all: Filter = { kind: 'all' };
+
+  it('left only hides done, skipped and excused items, and finished sessions', () => {
+    const upperA = seed.sessions.find((s) => s.id === 'upper_a')!.items.map((i): NewEvent => ({ kind: 'done', week: 3, key: `w3:${i.id}`, on: d('2026-12-14') }));
+    const events: NewEvent[] = [
+      ...upperA,
+      { kind: 'done', week: 3, key: 'w3:lb_1', on: d('2026-12-15') },
+      { kind: 'skip', week: 3, key: 'w3:lb_2a', on: d('2026-12-15') },
+      { kind: 'excuse', week: 3, key: 'w3:lb_2b', on: d('2026-12-15'), reason: 'sick' },
+    ];
+    const left = view(3, '2026-12-15', events, all, false, { leftOnly: true });
+    expect(shown(left)).toHaveLength(40 - upperA.length - 3);
+    expect(left.sections.flatMap((s) => s.sessions).some((s) => s.plan.template.id === 'upper_a')).toBe(false);
+    expect(left.week).toEqual(view(3, '2026-12-15', events).week);
+    expect(left.minutesLeft).toBe(view(3, '2026-12-15', events).minutesLeft);
+    expect(left.sections.flatMap((s) => s.sessions).find((s) => s.plan.template.id === 'lower_b')!.doneCount).toBe(1);
+  });
+
+  it('upper, lower and core split the week with nothing lost or doubled', () => {
+    const parts = (['upper', 'lower', 'core'] as const).map((area) => shown(view(3, '2026-12-14', [], all, false, { area })).map((v) => v.plan.template.id));
+    expect(parts.flat()).toHaveLength(40);
+    expect(new Set(parts.flat()).size).toBe(40);
+    expect(parts[2]).toEqual(expect.arrayContaining(['lb_6', 'la_7', 'sc_6']));
+  });
+
+  it('a fully done week has nothing left', () => {
+    const done = seed.sessions.flatMap((s) => s.items.map((i): NewEvent => ({ kind: 'done', week: 3, key: `w3:${i.id}`, on: d('2026-12-15') })));
+    expect(view(3, '2026-12-15', done, all, false, { leftOnly: true }).sections).toEqual([]);
   });
 });
 
