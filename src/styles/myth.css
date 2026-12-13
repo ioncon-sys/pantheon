@@ -79,6 +79,10 @@ body {
 .left-chip[aria-checked='true'] .switch::after { transform: translateX(14px); background: var(--bg); }
 .item-quick .btn-log { box-shadow: inset 0 0 0 1.5px var(--gold); }
 
+/* Overdue and Done dropdowns: full-width pills, Overdue in ember */
+.section .fold-btn { width: 100%; min-height: 52px; padding-bottom: 0; text-align: left; clip-path: none; border-radius: var(--pill); }
+.section[data-id='overdue'] .fold-btn { color: var(--ember); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ember) 60%, var(--line-strong)); }
+
 /* Round buttons: week arrows, disclosure chevrons, steppers, set Done */
 .icon-btn, .disclose, .stepper-btn, .logger-done { clip-path: none; border-radius: 50%; }
 .icon-btn { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); }

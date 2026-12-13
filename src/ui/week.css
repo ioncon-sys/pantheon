@@ -64,7 +64,8 @@ details.section[open] > summary::after { transform: rotate(-135deg); }
 /* Session group */
 .group { margin-top: var(--s3); background: var(--surface); border-radius: var(--radius); padding: var(--s3) 0 var(--s1); }
 .group + .group { margin-top: var(--s2); }
-.group-head { display: flex; justify-content: space-between; gap: var(--s3); padding: 0 var(--s4); }
+.group-head { width: 100%; min-height: var(--tap); text-align: left; display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding: 0 var(--s4) var(--s2); }
+.group-title, .group-name, .group-meta { display: block; }
 .group-title { flex: 1; min-width: 0; }
 .session-body { width: 52px; height: 50px; flex: none; margin-top: 2px; }
 .session-body .body-plate polygon { stroke-width: 1.4; }

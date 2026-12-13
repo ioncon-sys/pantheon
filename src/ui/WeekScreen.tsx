@@ -102,7 +102,9 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [weighSkipped, setWeighSkipped] = usePref<string>('weighInSkipped', '');
   const [passOpen, setPassOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [doneOpen, setDoneOpen] = useState(false);
+  const [openSections, setOpenSections] = useState<Partial<Record<SectionId, boolean>>>({});
+  /** Workout cards opened or closed by hand. Untouched, today's is open and the rest are folded. */
+  const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
   /** The week slides sideways to its neighbour; the drawer closes as you go. */
   const goWeek = (n: number) => {
     if (n === weekNo) return setDrawer(false);
@@ -374,10 +376,16 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             </div>
           )}
           {view.sections.map((sec) => {
-            const body = sec.sessions.map((s) => (
+            const body = sec.sessions.map((s) => {
+              const picked = filter.kind === 'session';
+              const cardId = `${picked ? 'picked' : 'list'}:${weekNo}:${s.plan.template.id}`;
+              const cardOpen = openCards[cardId] ?? (picked || s.plan.scheduledDate === today);
+              return (
               <SessionGroup
                 key={s.plan.template.id}
                 s={s}
+                open={cardOpen}
+                onToggle={() => setOpenCards({ ...openCards, [cardId]: !cardOpen })}
                 today={today}
                 isDeload={plan.week.isDeload}
                 readOnly={readOnly}
@@ -388,20 +396,30 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
                 onStart={() => void transition('drop', () => setRunnerId(s.plan.template.id))}
                 onChecked={(p) => setUndo({ plan: p, at: Date.now() })}
               />
-            ));
-            return sec.id === 'done' && filter.kind === 'all' && !view.weekEnded ? (
-              <section key={sec.id} className="section">
-                <button type="button" className="section-h fold-btn" aria-expanded={doneOpen} aria-controls="done-list" onClick={() => setDoneOpen(!doneOpen)}>
-                  <span>{SECTION_TITLE[sec.id]} <span className="tnum">({sec.sessions.length})</span></span>
-                  <span className="fold-label">{doneOpen ? 'Hide' : 'Show'}</span>
-                  <span className="disclose" aria-hidden><ChevronDown /></span>
-                </button>
-                <Collapse open={doneOpen} id="done-list">{body}</Collapse>
-              </section>
-            ) : (
+              );
+            });
+            // Overdue and Done are dropdowns, unless one session was picked: then it is simply shown.
+            const foldable = filter.kind !== 'session' && !view.weekEnded && (sec.id === 'overdue' || (sec.id === 'done' && filter.kind === 'all'));
+            const isOpen = openSections[sec.id] ?? false;
+            return (
               <section key={sec.id} className="section" data-id={sec.id}>
-                <h2 className="section-h">{SECTION_TITLE[sec.id]}</h2>
-                {body}
+                {foldable ? (
+                  <>
+                    <h2>
+                      <button type="button" className="section-h fold-btn" aria-expanded={isOpen} aria-controls={`${sec.id}-list`} onClick={() => setOpenSections({ ...openSections, [sec.id]: !isOpen })}>
+                        <span>{SECTION_TITLE[sec.id]} <span className="tnum">({sec.sessions.length})</span></span>
+                        <span className="fold-label">{isOpen ? 'Hide' : 'Show'}</span>
+                        <span className="disclose" aria-hidden><ChevronDown /></span>
+                      </button>
+                    </h2>
+                    <Collapse open={isOpen} id={`${sec.id}-list`}>{body}</Collapse>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="section-h">{SECTION_TITLE[sec.id]}</h2>
+                    {body}
+                  </>
+                )}
               </section>
             );
           })}

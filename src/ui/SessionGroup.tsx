@@ -5,6 +5,7 @@ import type { Location } from '../seed/schema';
 import type { RecoveryWarning } from '../week/warnings';
 import type { ItemView, SessionView } from '../week/views';
 import { setLocation } from './actions';
+import { Collapse } from './Collapse';
 import { ItemRow, type GroupPos } from './ItemRow';
 import { ChevronDown, House, Office, Play, Tick } from './Icons';
 import type { ItemExtras } from './WeekScreen';
@@ -12,6 +13,9 @@ import { SessionBody } from './body/BodyMap';
 
 interface Props {
   s: SessionView;
+  /** Folded down to its header, or showing its exercises. */
+  open: boolean;
+  onToggle: () => void;
   today: LocalDate;
   isDeload: boolean;
   readOnly: boolean;
@@ -38,7 +42,7 @@ const LOCATIONS: { id: Location; label: string; Icon: () => JSX.Element }[] = [
   { id: 'office', label: 'Office', Icon: Office },
 ];
 
-export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, extras, onLog, onStart, onChecked }: Props) {
+export function SessionGroup({ s, open, onToggle, today, isDeload, readOnly, warnings, onMenu, extras, onLog, onStart, onChecked }: Props) {
   const [showCollapsed, setShowCollapsed] = useState(false);
   const { plan } = s;
   const items = showCollapsed ? [...s.items, ...s.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : s.items;
@@ -46,6 +50,7 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
   const hasVariants = plan.items.some((i) => i.template.variants);
   const isToday = plan.scheduledDate === today;
   const headId = `s-${plan.template.id}`;
+  const bodyId = `b-${plan.template.id}`;
   const complete = s.countable > 0 && s.doneCount === s.countable;
   // Animate the stamp only when the session becomes complete while on screen.
   const [wasComplete] = useState(complete);
@@ -57,24 +62,29 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
           <span className="stamp-mark"><Tick /></span> Session complete
         </p>
       )}
-      <header className="group-head">
+      <h3>
+      <button type="button" className="group-head" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
         <SessionBody lists={plan.items.map((i) => i.template.muscles ?? [])} />
-        <div className="group-title">
-          <h3 id={headId} className="group-name">{plan.template.name}</h3>
-          <p className="group-meta tnum">
+        <span className="group-title">
+          <span id={headId} className="group-name">{plan.template.name}</span>
+          <span className="group-meta tnum">
             {s.daysLate > 0 ? (
               <span className="ember">{s.daysLate} {s.daysLate === 1 ? 'day' : 'days'} late</span>
             ) : (
               <span className={isToday ? 'today' : undefined}>{isToday ? 'Today' : `${shortWeekday(plan.scheduledDate)} ${dayOfMonth(plan.scheduledDate)}`}</span>
             )}
             <span> · {plan.template.subtitle}</span>
-          </p>
-        </div>
-        <p className="group-count tnum" aria-label={`${s.doneCount} of ${s.countable} done`}>
+          </span>
+        </span>
+        <span className="group-count tnum" aria-label={`${s.doneCount} of ${s.countable} done`}>
           <span className="group-frac"><b>{s.doneCount}</b>/{s.countable}</span>
           {s.minutesLeft > 0 && <small>{s.minutesLeft} min</small>}
-        </p>
-      </header>
+        </span>
+        <span className="disclose" aria-hidden><ChevronDown /></span>
+      </button>
+      </h3>
+
+      <Collapse open={open} id={bodyId} className="group-body">
 
       {!readOnly && !complete && (
         <div className="group-start">
@@ -135,6 +145,7 @@ export function SessionGroup({ s, today, isDeload, readOnly, warnings, onMenu, e
           <ChevronDown /> {showCollapsed ? 'Hide' : 'Show'} {s.collapsed.length} more if time allows
         </button>
       )}
+      </Collapse>
     </section>
   );
 }
