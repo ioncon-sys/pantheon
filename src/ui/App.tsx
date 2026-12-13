@@ -20,7 +20,7 @@ import { useAllEvents, usePref, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
 import { installUpdate, useUpdateReady } from './platform';
 import { transition, type NavKind } from './transition';
-import { Calendar, Gear, Grid, Summit } from './Icons';
+import { Calendar, Gear, Grid, MetalDefs, Summit } from './Icons';
 import { SettingsScreen } from './SettingsScreen';
 import { WeekScreen } from './WeekScreen';
 import { YearMap } from './YearMap';
@@ -36,6 +36,7 @@ import { useCloudSync } from './useCloudSync';
 import { SyncSection } from './SyncSection';
 import '../styles/transitions.css';
 import '../styles/myth.css';
+import '../styles/dusk.css';
 
 const ITEM_NAMES = new Map(seed.sessions.flatMap((x) => x.items.map((i) => [i.id, i.exercise] as const)));
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];
@@ -253,11 +254,12 @@ export function App() {
         <Celebration kind={celebration.kind} level={celebration.level} god={godForLevel(celebration.level)} flashes={flashes} onDone={endCelebration} frameAt={previewCelebration ? previewFrame : undefined} />
       )}
 
+      <MetalDefs />
       <nav className="tabs" aria-label="Sections">
         {TABS.map((t) => (
-          <button key={t.id} type="button" className="tab" aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>
+          <button key={t.id} type="button" className="tab" title={t.label} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>
             <t.icon />
-            <span>{t.label}</span>
+            <span className="sr-only">{t.label}</span>
           </button>
         ))}
       </nav>

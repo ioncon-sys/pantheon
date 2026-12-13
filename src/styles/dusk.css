@@ -1,0 +1,232 @@
+/*
+ * Bronze dusk. Loaded last; it settles the page, surfaces, controls and metalwork.
+ * One light, from above and slightly left: highlights sit on top edges, shadows fall below.
+ * Colour meanings are unchanged: gold = achievement and the main action, teal = done,
+ * ember = overdue and lost gains, blue = Zeus only.
+ */
+
+/* ---------- Page: a dusk gradient with a low sun and a little grain ---------- */
+html { background: var(--bg); }
+body { background: none; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(90% 38% at 78% -6%, rgb(240 176 84 / 0.30), transparent 70%),
+    radial-gradient(120% 50% at 10% 8%, rgb(150 84 34 / 0.28), transparent 65%),
+    radial-gradient(90% 40% at 50% 108%, rgb(120 66 26 / 0.22), transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 36%, var(--bg) 78%);
+}
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.metal-defs { position: absolute; }
+
+/* ---------- Metalwork: every icon is struck, not printed ---------- */
+.ico { filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.55)); }
+.emb { filter: drop-shadow(0 1.2px 0.4px rgb(0 0 0 / 0.7)) drop-shadow(0 -0.6px 0 rgb(255 240 205 / 0.22)); }
+/* Gold places take the gold gradient on the line */
+.god-chip-mark .emb, .standing-seal .emb, .ascent-row[data-state='passed'] .emb, .ascent-row[data-state='current'] .emb,
+.celebrate-emblem .emb, .runner-medallion .emb, .god-hero .emb { stroke: url(#pm-gold); }
+.god-chip-mark .emb-body, .standing-seal .emb-body, .ascent-row[data-state='passed'] .emb-body, .ascent-row[data-state='current'] .emb-body { fill: #f3cb6b; fill-opacity: 0.2; }
+.ascent-row[data-summit] .emb, .standing[data-summit] .emb, .head-emblem[data-god='zeus'] .emb { stroke: url(#pm-blue); }
+.head-streak[data-on] .ico, .btn-log .ico { stroke: url(#pm-gold-24); }
+.head-emblem .emb { filter: none; }
+
+/* ---------- Tab bar: a floating dock of four coins, icons only ---------- */
+.tabs {
+  left: 50%; right: auto; bottom: calc(env(safe-area-inset-bottom) + 12px); transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--gutter)), 340px);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2);
+  padding: 7px; border-top: 0; border-radius: var(--pill);
+  background: linear-gradient(180deg, rgb(74 52 30 / 0.78), rgb(30 20 11 / 0.86));
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgb(255 232 180 / 0.22), inset 0 0 0 1px rgb(228 179 82 / 0.22), 0 18px 36px -12px rgb(0 0 0 / 0.85), 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.tab, .tab:not([aria-current='page']) {
+  min-height: 50px; border-radius: var(--pill); display: grid; place-items: center;
+  background: transparent; box-shadow: none; color: var(--text-muted);
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.tab .ico { filter: drop-shadow(0 1.2px 0.3px rgb(0 0 0 / 0.75)) drop-shadow(0 -0.6px 0 rgb(255 240 205 / 0.2)); }
+.tab[aria-current='page'] {
+  color: #2a1a06;
+  background: linear-gradient(180deg, #ffe7a3 0%, #ecbd58 42%, #c68a2a 100%);
+  box-shadow: inset 0 1px 0 rgb(255 251 232 / 0.85), inset 0 -2px 0 rgb(110 66 10 / 0.45), 0 6px 16px -6px rgb(240 180 80 / 0.7);
+}
+/* On the gold coin the icon is cut in: dark line, a light edge below it */
+.tab[aria-current='page'] .ico { color: #2a1a06; filter: drop-shadow(0 1px 0 rgb(255 244 205 / 0.6)); }
+.tab[aria-current='page'] svg { color: #2a1a06; }
+.shell { padding-bottom: calc(env(safe-area-inset-bottom) + 112px); }
+
+/* ---------- Medals, seals and the body figures ---------- */
+.medal-rim { fill: url(#pm-rim-dark); stroke: #1a1109; stroke-width: 0.75; }
+.medal-field { fill: url(#pm-face-dark); stroke: rgb(0 0 0 / 0.55); stroke-width: 1; }
+.medal-face[data-earned] .medal-rim { fill: url(#pm-rim-gold); stroke: #5a3a0c; }
+.medal-face[data-earned] .medal-field { fill: url(#pm-face-gold); stroke: rgb(40 24 4 / 0.8); }
+.medal-face[data-earned] g { stroke: url(#pm-gold); }
+.medal-face svg { filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.55)); }
+.medal-face[data-earned] svg { filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.55)) drop-shadow(0 0 8px rgb(228 170 70 / 0.35)); }
+.medal-num { fill: #f3cb6b; }
+.medal-face:not([data-earned]) .medal-num { fill: var(--text-muted); }
+
+.seal-rim { fill: url(#pm-rim-dark); stroke: #1a1109; }
+.seal-rim2 { fill: url(#pm-face-dark); stroke: rgb(0 0 0 / 0.5); }
+.seal-field { fill: url(#pm-face-dark); stroke: rgb(0 0 0 / 0.6); }
+.god-seal[data-tone='gold'] .seal-rim { fill: url(#pm-rim-gold); stroke: #5a3a0c; }
+.god-seal[data-tone='gold'] .seal-rim2, .god-seal[data-tone='gold'] .seal-field { fill: url(#pm-face-gold); stroke: rgb(40 24 4 / 0.8); }
+.god-seal[data-tone='gold'] .seal-ray { stroke: #e8b54f; }
+.god-seal[data-tone='summit'] .seal-rim { fill: url(#pm-rim-blue); stroke: #0c2a5c; }
+.god-seal[data-tone='summit'] .seal-rim2, .god-seal[data-tone='summit'] .seal-field { fill: url(#pm-face-blue); stroke: rgb(4 14 40 / 0.8); }
+.god-seal { filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.55)); }
+
+.body-head, .body-plate polygon { fill: url(#pm-plate); stroke: #6f5c42; }
+.body-plate[data-lit='also'] polygon { fill: url(#pm-plate-also); stroke: #c79a4a; }
+.body-plate[data-lit='main'] polygon { fill: url(#pm-plate-gold); stroke: #fff1c2; filter: drop-shadow(0 0 3px rgb(230 170 70 / 0.6)); }
+.session-body, .body-map svg { filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)); }
+
+/* Progress ring: a teal arc in a cut groove */
+.ring svg { filter: drop-shadow(0 1px 0 rgb(255 232 180 / 0.12)); }
+.ring circle:first-child { stroke: rgb(0 0 0 / 0.45); }
+.ring-arc { stroke: url(#pm-teal); }
+
+/* ---------- Shapes: pills act, tiles choose, coins are round ---------- */
+:root {
+  --plate-bg: linear-gradient(180deg, #49341e 0%, #2f2114 100%);
+  --plate-rim: inset 0 0 0 1px color-mix(in srgb, var(--line-strong) 82%, var(--gold)), inset 0 1px 0 1px rgb(255 232 180 / 0.13), 0 3px 6px -3px rgb(0 0 0 / 0.7);
+  --plate-on-bg: linear-gradient(180deg, #806027 0%, #523b17 100%);
+  --plate-on-rim: inset 0 0 0 1.5px var(--gold), inset 0 2px 0 0 rgb(255 240 200 / 0.22), 0 4px 12px -6px rgb(240 180 80 / 0.55);
+  --well-bg: rgb(8 5 2 / 0.5);
+  --well-rim: inset 0 0 0 1px var(--line-strong), inset 0 2px 3px rgb(0 0 0 / 0.55);
+  --card-bg: linear-gradient(180deg, #3b2a18 0%, #261b10 110px, #20160d 100%);
+  --card-rim: inset 0 1px 0 rgb(255 232 180 / 0.14), inset 0 0 0 1px rgb(228 179 82 / 0.10), 0 18px 34px -22px rgb(6 3 0 / 0.95);
+}
+.chip, .seg-btn, .pick, .sheet-btn, .select, .text-in, .toggle, .fold-btn, .section .fold-btn, .item-tag, .tip, .stepper, .runner-code,
+.field-wide textarea, .wd-week, .runner-jump { border-radius: var(--radius-s); }
+.btn, .btn-primary, .sheet-close, .god-chip, .rest-btn, .celebrate-skip { border-radius: var(--pill); }
+
+/* Bronze plates: every secondary control */
+.btn, .sheet-close, .sheet-btn, .toggle, .seg-btn, .chip, .pick, .fold-btn, .god-chip, .rest-btn, .icon-btn, .disclose, .stepper-btn {
+  background: var(--plate-bg); box-shadow: var(--plate-rim); color: var(--text);
+}
+.chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'],
+.left-chip[aria-checked='true'], .toggle-chip[aria-checked='true'] {
+  background: var(--plate-on-bg); box-shadow: var(--plate-on-rim); color: #fffaf0;
+}
+.btn, .btn-primary { min-height: 46px; padding: 0 var(--s5); font-size: var(--text-s); letter-spacing: 0.01em; }
+.btn-sm { min-height: var(--tap); padding: 0 var(--s4); }
+.btn-primary {
+  background: linear-gradient(180deg, #ffe7a3 0%, #ecbd58 42%, #c68a2a 100%);
+  box-shadow: inset 0 1px 0 rgb(255 251 232 / 0.85), inset 0 -2px 0 rgb(110 66 10 / 0.42), 0 8px 18px -8px rgb(240 180 80 / 0.65);
+  font-size: var(--text-m);
+}
+.group-start .btn-primary, .sheet .btn-primary { min-height: 52px; }
+.btn-primary:disabled { background: var(--well-bg); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.item-quick .btn-log { box-shadow: inset 0 0 0 1.5px var(--gold), inset 0 2px 0 0 rgb(255 240 200 / 0.14), 0 3px 6px -3px rgb(0 0 0 / 0.7); }
+.disclose { background: linear-gradient(180deg, #45311c, #2b1e12); }
+
+/* Wells: anything you type or step into is cut into the surface */
+.text-in, .stepper-input, .field-wide textarea, .left-n { background: var(--well-bg); box-shadow: var(--well-rim); }
+.meter, .god-chip-meter, .medal-meter { background: rgb(0 0 0 / 0.5); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.7); border-radius: 3px; overflow: hidden; }
+.meter-fill, .god-chip-meter > span, .medal-meter > span { background: linear-gradient(180deg, #ffe7a3, #e4b352 55%, #b47c22); border-radius: 3px; }
+.meter { height: 6px; }
+
+/* Dropdowns: a plate with its own chevron */
+.select {
+  -webkit-appearance: none; appearance: none; min-height: 48px; padding: 0 44px 0 var(--s4);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23e4b352' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 14px center / 18px, var(--plate-bg);
+  box-shadow: var(--plate-rim); color: var(--text); font-weight: 600; text-overflow: ellipsis;
+}
+.select option { background: #2d2014; color: var(--text); }
+.fold-btn { min-height: 46px; font-weight: 600; }
+
+/* ---------- Surfaces ---------- */
+.group, .chart, .habits-row, .life-head, .medal, .pr-medal, .standing, .countdown-card, .yr-hero, .olympus, .review-card, .ym-detail,
+.habit-open, .chart-empty, .banner, .welcome, .week-done, .backup-card, .body-map, .demo-note {
+  background: var(--card-bg); box-shadow: var(--card-rim); border-radius: var(--radius);
+}
+.welcome, .week-done, .review-card { box-shadow: var(--card-rim), inset 0 0 0 1px rgb(228 179 82 / 0.32); }
+.item-why, .warn, .tiles, .spark, .runner-pair { border-radius: 14px; }
+.life-head { box-shadow: var(--card-rim), inset 0 3px 0 var(--gold); }
+.life-head[data-tone='lost'] { box-shadow: var(--card-rim), inset 0 3px 0 var(--ember); }
+.sheet {
+  background: linear-gradient(180deg, #3a2917 0%, #231910 160px, #1b130b 100%);
+  border-radius: 28px 28px 0 0;
+  box-shadow: inset 0 1px 0 rgb(255 232 180 / 0.3), inset 0 0 0 1px rgb(228 179 82 / 0.14), 0 -24px 60px rgb(0 0 0 / 0.7);
+}
+dialog::backdrop { background: rgb(10 6 2 / 0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ---------- Week header ---------- */
+.head-title { letter-spacing: -0.01em; text-shadow: 0 2px 0 rgb(0 0 0 / 0.45), 0 0 26px rgb(240 180 80 / 0.22); }
+.week-title-btn { text-shadow: inherit; }
+.head-meta { margin-top: var(--s2); }
+.head-status { margin-top: var(--s4); }
+.god-chip { padding: 0 var(--s3) 0 var(--s3); min-height: 48px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, var(--line-strong)), inset 0 1px 0 1px rgb(255 232 180 / 0.13), 0 3px 6px -3px rgb(0 0 0 / 0.7); }
+.head-actions { margin: var(--s4) 0 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+.head-actions > * { flex: 1 1 auto; }
+.head-emblem { opacity: 0.13; top: 70px; right: -6px; }
+
+/* Body-area bar: frosted, so the gradient shows through while the list scrolls */
+.filters {
+  background: rgb(34 23 13 / 0.72); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: 0; box-shadow: 0 1px 0 rgb(228 179 82 / 0.16), 0 10px 18px -14px rgb(0 0 0 / 0.9);
+  padding: var(--s3) var(--gutter);
+}
+.pickers { margin-top: var(--s5); }
+.pickers .chip, .filters .chip { min-height: 46px; }
+
+/* ---------- Rhythm: one scale for the gaps between things ---------- */
+body { line-height: 1.45; }
+.block { margin-top: 36px; }
+.section { margin-top: 28px; }
+.group, .group + .group, .chart + .chart { margin-top: var(--s3); }
+.chart { padding: var(--s4) var(--s4) var(--s3); }
+.field-wide { margin-top: var(--s5); }
+.item-quick { gap: var(--s2); }
+p, li, .item-cue, .block-text { text-wrap: pretty; }
+h1, h2, h3, .item-name, .medal-title { text-wrap: balance; }
+
+/* ---------- Charts ---------- */
+.chart .col:not([data-active]) { fill: url(#pm-teal-v); }
+.chart .grid { stroke: rgb(255 232 180 / 0.10); }
+.chart .dot { stroke: #261b10; }
+
+/* ---------- Switches: a groove with a round metal knob ---------- */
+.switch { width: 40px; height: 24px; border-radius: 12px; flex: none; background: rgb(0 0 0 / 0.5); box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 2px 3px rgb(0 0 0 / 0.6); }
+.switch::after { top: 3px; left: 3px; width: 18px; height: 18px; background: radial-gradient(circle at 35% 28%, #f1e6d0, #a8957a 70%); box-shadow: 0 1px 2px rgb(0 0 0 / 0.7); }
+[aria-checked='true'] > .switch, [aria-checked='true'] .switch { background: linear-gradient(180deg, #1f8f82, #3cc9b7); box-shadow: inset 0 0 0 1px #7fe9d9, inset 0 2px 3px rgb(0 0 0 / 0.35); }
+[aria-checked='true'] > .switch::after, [aria-checked='true'] .switch::after { transform: translateX(16px); background: radial-gradient(circle at 35% 28%, #ffffff, #d9efe9 70%); }
+.toggle-chip .switch { transform: none; margin-left: 0; }
+
+/* ---------- Full-screen layers share the dusk ---------- */
+.runner, .runner::backdrop {
+  background:
+    radial-gradient(90% 34% at 78% -6%, rgb(240 176 84 / 0.24), transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 34%, var(--bg) 76%) var(--bg);
+}
+.celebrate { background: radial-gradient(80% 50% at 50% 42%, rgb(96 60 22 / 0.92), rgb(12 8 4 / 0.95) 75%); }
+.head-emblem { opacity: 0.1; }
+
+/* ---------- The climb: each god's mark is a struck octagonal coin ---------- */
+.ascent-mark { background: linear-gradient(160deg, #a8957a, #5d4a33 45%, #7d6a50); color: var(--text-muted); }
+.ascent-mark::before { inset: 2px; background: radial-gradient(circle at 34% 26%, #4a3824, #261a0f 60%, #150e07); }
+.ascent-row[data-state='passed'] .ascent-mark { background: linear-gradient(160deg, #fff0bd, #e8b54f 30%, #9a6a1c 62%, #e0aa45); }
+.ascent-row[data-state='passed'] .ascent-mark::before, .ascent-row[data-state='current'] .ascent-mark::before { background: radial-gradient(circle at 34% 26%, #7a5522, #3f2a12 55%, #1d1308); }
+.ascent-row[data-summit] .ascent-mark { background: linear-gradient(160deg, #e6f8ff, #5fbcff 35%, #1b5fd0 70%, #7fd0ff); }
+.ascent-row[data-summit] .ascent-mark::before { background: radial-gradient(circle at 34% 26%, #1f4f86, #10233f 60%, #090f1c); }
+.ascent-row { border-bottom-color: rgb(255 232 180 / 0.10); }
+.ascent { border-top-color: rgb(255 232 180 / 0.10); }
+
+/* Year map: each week is a small tile set into the page */
+.ym { gap: 4px; }
+.ym-row { gap: 4px; }
+.ym-cell { border-radius: 10px; background: linear-gradient(180deg, #332516, #241a0f); }
+
+/* ---------- Toasts: plates that float above the page ---------- */
+.undo-bar, .pr-toast {
+  border-radius: var(--radius); background: linear-gradient(180deg, #45311c, #2a1d11);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgb(255 232 180 / 0.2), inset 0 0 0 1px color-mix(in srgb, var(--teal) 55%, transparent), 0 16px 30px -12px rgb(0 0 0 / 0.85);
+}
+.pr-toast { box-shadow: inset 0 1px 0 rgb(255 232 180 / 0.25), inset 0 0 0 1px rgb(228 179 82 / 0.6), 0 16px 30px -12px rgb(0 0 0 / 0.85); }
+.xp-gain { border-radius: var(--pill); bottom: calc(env(safe-area-inset-bottom) + 96px); box-shadow: inset 0 0 0 1px rgb(228 179 82 / 0.6), 0 8px 18px -8px rgb(0 0 0 / 0.8); }

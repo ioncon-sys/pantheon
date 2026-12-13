@@ -11,6 +11,7 @@ interface Props {
 export function Emblem({ god, size = 32, title }: Props) {
   return (
     <svg
+      className="emb"
       width={size}
       height={size}
       viewBox="0 0 32 32"
@@ -23,6 +24,7 @@ export function Emblem({ god, size = 32, title }: Props) {
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
+      <path className="emb-body" d={PATHS[god]} fill="currentColor" fillOpacity={0.16} stroke="none" />
       <path d={PATHS[god]} />
     </svg>
   );

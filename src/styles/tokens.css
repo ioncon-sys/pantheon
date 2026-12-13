@@ -1,18 +1,21 @@
-/* Bronze and marble under a night sky: warm parchment text, gold, verdigris. Contrast pairs are checked in tests/contrast.test.ts. */
+/* Bronze dusk: warm bronze falling to black, parchment text, gold, verdigris. Contrast pairs are checked in tests/contrast.test.ts. */
 :root {
   color-scheme: dark;
 
   /* Palette */
-  --bg: #0c0b10;
-  --surface: #17151c;
-  --surface-2: #221f28;
-  --line: #38333f;
+  --bg: #120c07;
+  /* The page is a dusk gradient: bronze at the top, falling to --bg. */
+  --bg-top: #38240f;
+  --bg-mid: #1e140b;
+  --surface: #20160d;
+  --surface-2: #2d2014;
+  --line: #4a3824;
   /* Control edges: at least 3:1 against surfaces (WCAG 1.4.11), so every button reads as a button. */
-  --line-strong: #7c7486;
+  --line-strong: #94805f;
   --text: #fbf7ee;
-  --text-muted: #d4cdbf;
+  --text-muted: #dccfb8;
   /* Inactive, non-interactive text only (days before the program starts). */
-  --text-faint: #8f8898;
+  --text-faint: #a08e74;
   /* Weekly sets per muscle: one gold hue, brighter is more (dark theme). */
   --vol-1: #5a4421;
   --vol-2: #8c6627;
@@ -55,7 +58,8 @@
   --s8: 32px;
   --s10: 40px;
   --gutter: var(--s5);
-  --radius: 14px;
+  --radius: 20px;
+  --radius-s: 12px;
   /* Shapes are rounded now (see myth.css); the old chamfer clip-paths resolve to nothing. */
   --plate: none;
   --plate-s: none;

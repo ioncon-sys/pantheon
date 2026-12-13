@@ -13,12 +13,13 @@ Built 2026-12-13:
 - [x] "Only what's left this week" toggle.
 - [x] Overdue is a dropdown, and every workout card folds to its header. Today's opens by itself.
 - [x] Every button visibly presses and changes colour when tapped (`src/ui/press.ts`).
+- [x] Bronze dusk restyle: gradient page, struck-metal icons, medals and seals, icon-only floating tab bar, new buttons, dropdowns and spacing (`src/styles/dusk.css`, `src/ui/Icons.tsx`).
 - [x] Upper / Lower / Core split. Every exercise has an `area` in the seed, and every logged exercise
   event stores it (local database, Firestore, JSON and CSV exports). Older events are filled in when
   the app updates, then uploaded again.
 
 Open, from Casey's "Pantheon" note:
-- [ ] App logo: a golden Greek helmet (it is a lightning bolt today).
+- [x] App logo: a golden Greek helmet (`public/icon.svg`; was a lightning bolt).
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
 
 ## M7: Cloud sync (built; waiting on a phone test)

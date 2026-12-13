@@ -22,7 +22,7 @@ const ratio = (a: string, b: string) => {
 
 // [foreground, background, minimum]. 4.5 for body text (WCAG AA), 3 for non-text UI.
 const pairs: [string, string, number][] = [
-  ...['bg', 'surface', 'surface-2'].flatMap((bg): [string, string, number][] => [
+  ...['bg', 'bg-top', 'bg-mid', 'surface', 'surface-2'].flatMap((bg): [string, string, number][] => [
     ['text', bg, 4.5],
     ['text-muted', bg, 4.5],
     ['gold', bg, 4.5],
@@ -32,6 +32,8 @@ const pairs: [string, string, number][] = [
   ['text-faint', 'bg', 3], // inactive text only
   ['line-strong', 'surface', 3], // control edges (WCAG 1.4.11)
   ['line-strong', 'bg', 3],
+  ['line-strong', 'bg-top', 3],
+  ['text-faint', 'bg-top', 3],
   ['line-strong', 'surface-2', 2.6], // inner edge on raised controls; the fill already differs from the page
   ['bg', 'gold', 4.5], // label on a gold button
   ['bg', 'teal', 4.5], // tick on a teal checkbox

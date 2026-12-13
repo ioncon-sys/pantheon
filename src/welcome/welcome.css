@@ -1,7 +1,7 @@
 /* Pantheon welcome: the climb to Olympus at night. Same palette and type as the app. */
-html, body { background: #0c0b10; }
+html, body { background: #120c07; }
 :root {
-  --bg: #0c0b10;
+  --bg: #120c07;
   --ink: #fbf7ee;
   --ink-80: rgb(251 247 238 / 0.86);
   --ink-60: rgb(251 247 238 / 0.68);
@@ -22,7 +22,7 @@ a { color: inherit; text-decoration: none; }
 .skip:focus { left: 12px; }
 
 /* Nav: quiet, over the scene */
-.nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); background: linear-gradient(rgb(12 11 16 / 0.7), transparent); }
+.nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); background: linear-gradient(rgb(18 12 7 / 0.7), transparent); }
 .mark { display: inline-flex; align-items: center; gap: 10px; font: 700 15px/1 var(--display); letter-spacing: 0.22em; text-transform: uppercase; min-height: 44px; }
 .mark svg { width: 22px; height: 22px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -46,8 +46,8 @@ a { color: inherit; text-decoration: none; }
   radial-gradient(120% 80% at 60% 20%, #2a1a3e, #120f1a 55%, var(--bg)); }
 .sky { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; object-position: 50% 60%; transform-origin: 50% 85%; will-change: transform; }
 .scrim { position: absolute; inset: 0; background:
-  linear-gradient(180deg, rgb(12 11 16 / 0.55), rgb(12 11 16 / 0.05) 30%, rgb(12 11 16 / 0.1) 60%, rgb(12 11 16 / 0.85)),
-  radial-gradient(60% 50% at 50% 45%, rgb(12 11 16 / 0.35), transparent 70%); }
+  linear-gradient(180deg, rgb(18 12 7 / 0.55), rgb(18 12 7 / 0.05) 30%, rgb(18 12 7 / 0.1) 60%, rgb(18 12 7 / 0.85)),
+  radial-gradient(60% 50% at 50% 45%, rgb(18 12 7 / 0.35), transparent 70%); }
 .flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(60% 45% at 50% 12%, rgb(191 240 255 / 0.9), rgb(61 169 255 / 0.35) 40%, transparent 75%); mix-blend-mode: screen; }
 
 /* The ascent: a rail up the centre with the eight gods as waypoints, Hermes at the foot, Zeus at the top */
@@ -55,7 +55,7 @@ a { color: inherit; text-decoration: none; }
 .ascent-rail { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: repeating-linear-gradient(rgb(251 247 238 / 0.28) 0 4px, transparent 4px 9px); }
 .ascent-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(0deg, var(--gold), #ffe9a8); box-shadow: 0 0 12px rgb(228 179 82 / 0.8); }
 .ascent-gods { list-style: none; position: absolute; inset: 0; display: flex; flex-direction: column-reverse; justify-content: space-between; align-items: center; }
-.ascent-gods li { width: 40px; height: 40px; display: grid; place-items: center; color: rgb(251 247 238 / 0.45); background: rgb(12 11 16 / 0.78); border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(251 247 238 / 0.25); transition: color 400ms, box-shadow 400ms, transform 400ms cubic-bezier(.2,1.3,.3,1); }
+.ascent-gods li { width: 40px; height: 40px; display: grid; place-items: center; color: rgb(251 247 238 / 0.45); background: rgb(18 12 7 / 0.78); border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(251 247 238 / 0.25); transition: color 400ms, box-shadow 400ms, transform 400ms cubic-bezier(.2,1.3,.3,1); }
 .ascent-gods svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ascent-gods li[data-lit] { color: #ffe9a8; box-shadow: inset 0 0 0 1.5px var(--gold), 0 0 18px -2px rgb(228 179 82 / 0.85); transform: scale(1.08); }
 .ascent-gods li[data-lit][data-god='zeus'] { color: #bff0ff; box-shadow: inset 0 0 0 1.5px var(--zeus), 0 0 26px 0 rgb(61 169 255 / 0.9); }
