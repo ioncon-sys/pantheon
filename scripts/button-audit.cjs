@@ -40,8 +40,10 @@ if (process.env.FIXTURE) screens.push(['Weekly review', `/?date=${date}`, async 
       const els = [...scope.querySelectorAll('button, a[href], summary, [role="button"], [role="radio"], [role="checkbox"], [role="switch"], select, input:not([type=file])')]
         .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
       const visible = (el) => {
-        // The control itself, or a framed part of it at least 20 x 20 px (a check box, a chevron chip).
+        // The control itself, or a framed part of it at least 20 x 20 px (a check box).
+        // A row that opens or folds shows a plain gold chevron (.disclose) instead of a frame: that counts too.
         for (const n of [el, ...el.querySelectorAll('*')]) {
+          if (n.classList.contains('disclose')) return true;
           const r = n.getBoundingClientRect();
           if (n !== el && (r.width < 20 || r.height < 20)) continue;
           const cs = getComputedStyle(n);

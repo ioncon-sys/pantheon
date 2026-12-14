@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { LocalDate } from '../date/civil';
 import { dateRange, fullDate, shortMonth } from '../date/format';
 import type { YearWeek } from '../program/yearMap';
@@ -93,7 +93,12 @@ export function YearMap({ weeks, currentWeek, deload, reviewDate, completion }: 
           <span className="tight">Week {sel.number}</span>
           <span className="muted tnum">{dateRange(sel.start, sel.end)}</span>
         </p>
-        {describe(sel).map((line) => <p key={line} className="ym-detail-line">{line}</p>)}
+        {describe(sel).map((line) => (
+          <p key={line} className="ym-detail-line">
+            {line.endsWith('% done.') && <span className="ym-pie" style={{ '--share': done(sel) ?? 0 } as CSSProperties} aria-hidden />}
+            {line}
+          </p>
+        ))}
       </div>
     </section>
   );

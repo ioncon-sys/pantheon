@@ -1,8 +1,9 @@
 /*
- * Bronze plaques (Casey's reference, 2026-12-14). Loaded last: every button is a struck plaque with a
- * gold rim, a Greek key band and an inner gold line around a brown panel, lettered in gold capitals.
+ * Bronze plaques (Casey's reference, 2026-12-14). Optional: on when Settings > Look > "Bronze plaque
+ * buttons" sets data-plaque on <html>. Every button becomes a struck plaque with a gold rim, a Greek key
+ * band and an inner gold line around a brown panel, lettered in gold capitals.
  * The frame is one border-image (assets/plaque/frame*.svg), so it keeps whole keys at any size.
- * Pressing a plaque sends a band of light across it (ui/press.ts sets data-press).
+ * The band of light on press comes from laurel.css; here it is only widened to cover the frame.
  */
 :root {
   --pq-b: 9px;
@@ -18,94 +19,95 @@
   --pq-emboss: 0 1px 0 rgb(0 0 0 / 0.8), 0 -0.5px 0 rgb(255 244 210 / 0.3);
 }
 
-/* ---------- The frame ---------- */
-.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close,
-.fold-btn, .section .fold-btn, .god-chip, .toggle, .select, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done {
-  border: var(--pq-b) solid transparent; border-image: url('../assets/plaque/frame.svg') 18 / var(--pq-b) round;
-  border-radius: var(--pq-r); clip-path: none;
-  background: var(--pq-panel) padding-box; box-shadow: var(--pq-drop), var(--pq-well);
-  color: var(--pq-ink); text-shadow: var(--pq-emboss);
-}
-/* Small squares carry a finer band */
-.icon-btn, .stepper-btn, .logger-done, .wd-week, .pick { --pq-b: 7px; --pq-r: 3px; }
-
-/* Chosen: the frame brightens and the panel is lit */
-.chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'],
-.left-chip[aria-checked='true'], .toggle-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
-.wd-week[aria-current='page'], .runner-jump[data-state='current'] {
-  border-image-source: url('../assets/plaque/frame-on.svg');
-  background: var(--pq-panel-on) padding-box; box-shadow: var(--pq-drop), var(--pq-well), 0 0 14px -4px rgb(240 190 90 / 0.6);
-  color: var(--pq-ink-on);
-}
-/* The main action: the same plaque, brighter rim and a gold halo */
-.btn-primary { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well), 0 0 18px -5px rgb(240 190 90 / 0.7); color: var(--pq-ink-on); }
-/* The exercise row: Log sets is the bright one; all three fit one line on a phone */
-.item-quick { gap: 6px; }
-.item-quick .btn { padding-inline: var(--s1); letter-spacing: 0.03em; }
-.item-quick .btn-log { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well); color: var(--pq-ink-on); }
-/* Unavailable: dull metal, no halo */
-:is(.btn, .btn-primary, .sheet-btn, .chip, .pick, .icon-btn, .stepper-btn, .logger-done, .select):disabled {
-  border-image-source: url('../assets/plaque/frame-off.svg'); opacity: 1;
-  background: var(--pq-panel-off) padding-box; box-shadow: var(--pq-drop); color: var(--pq-ink-off); text-shadow: none;
-}
-/* Done: the tick plaque turns verdigris */
-.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true'] {
-  background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%) padding-box; box-shadow: var(--pq-drop), 0 0 12px -4px rgb(60 201 183 / 0.6);
-}
-.wd-week[data-outcome='complete'], .wd-week[data-outcome='paused'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--teal); }
-.wd-week[data-outcome='broken'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--ember); }
-.wd-week[data-current] { border-image-source: url('../assets/plaque/frame-on.svg'); color: var(--pq-ink-on); }
-
-/* ---------- The lettering: inscription capitals, centred on the panel ---------- */
-.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .section .fold-btn, .toggle-chip {
-  --cap-fix: 0.09em;
-  font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
-  min-height: 48px; padding: var(--cap-fix) var(--s3) 0;
-}
-.btn-sm, .chip, .seg-btn, .pick, .rest-btn, .sheet-btn, .item-quick .btn { min-height: 46px; font-size: var(--text-xs); padding-inline: var(--s2); }
-.btn-primary { font-weight: 700; letter-spacing: 0.07em; }
-.group-start .btn-primary, .sheet .btn-primary, .deck-next { min-height: 54px; font-size: 0.9375rem; }
-.item-quick .btn, .item-actions .btn, .item-actions .btn-primary, .btn-row .btn { padding-top: var(--cap-fix); }
-.fold-btn, .section .fold-btn { min-height: 52px; padding: var(--cap-fix) var(--s2) 0 var(--s3); color: var(--pq-ink); }
-.showing-btn { padding-top: 0; }
-.showing-btn > .showing-k { padding-top: 0.09em; color: var(--gold); }
-.showing-v { padding-top: 0.09em; font-family: var(--font-label); font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--pq-ink-on); }
-:is(.btn, .btn-primary, .seg-btn, .sheet-btn, .chip, .deck-next) > svg { width: 16px; height: 16px; margin: calc(-1 * var(--cap-fix)) 0 0; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7)); }
-:is(.btn, .chip) > .switch { margin: calc(-1 * var(--cap-fix)) 0 0; }
-/* Icon plaques */
-.icon-btn, .stepper-btn, .logger-done { width: 46px; height: 46px; padding: 0; }
-.wd-week { min-width: 46px; height: 46px; padding: 0.09em 2px 0; }
-.god-chip { min-height: 56px; padding: 0 var(--s2); }
-.select { min-height: 48px; padding-block: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23e4b352' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 5px center / 18px padding-box, var(--pq-panel) padding-box; }
-
-/* ---------- Pressed: the plaque sinks a little and a band of light crosses it ---------- */
-:where(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .deck-next, .fold-btn, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done) { position: relative; }
-:is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done) {
-  &[data-press] { --press-scale: 0.97; }
-  &[data-press='down'] { box-shadow: var(--pq-drop), inset 0 0 0 999px rgb(255 226 150 / 0.1) !important; translate: 0 1px; }
-  &[data-press]::before {
-    content: ''; position: absolute; inset: calc(-1 * var(--pq-b)); border-radius: var(--pq-r); pointer-events: none; mix-blend-mode: screen;
-    background: linear-gradient(105deg, transparent 38%, rgb(255 236 180 / 0.35) 45%, rgb(255 252 235 / 0.95) 50%, rgb(255 236 180 / 0.35) 55%, transparent 62%) no-repeat;
-    background-size: 300% 100%; background-position: 95% 0;
-    animation: plaque-shine 640ms cubic-bezier(0.4, 0, 0.4, 1) both;
+html[data-plaque] {
+  /* ---------- The frame ---------- */
+  .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close,
+  .fold-btn, .section .fold-btn, .god-chip, .toggle, .select, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done {
+    border: var(--pq-b) solid transparent; border-image: url('../assets/plaque/frame.svg') 18 / var(--pq-b) round;
+    border-radius: var(--pq-r); clip-path: none;
+    background: var(--pq-panel) padding-box; box-shadow: var(--pq-drop), var(--pq-well);
+    color: var(--pq-ink); text-shadow: var(--pq-emboss);
   }
-}
-@keyframes plaque-shine { to { background-position: 5% 0; } }
-/* Reduced motion: no moving light; the plaque brightens instead */
-@media (prefers-reduced-motion: reduce) {
-  :is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done)[data-press]::before {
-    animation: none; background: rgb(255 240 200 / 0.16);
-  }
-}
+  /* Small squares carry a finer band */
+  .icon-btn, .stepper-btn, .logger-done, .wd-week, .pick { --pq-b: 7px; --pq-r: 3px; }
 
-/* ---------- Fit: wording stays inside its panel ---------- */
-.select { padding-inline: 6px 26px; font-weight: 700; color: var(--pq-ink); }
-a.btn, a.btn-primary { text-decoration: none; }
-.wd-week small { top: -1px; right: 1px; color: var(--pq-ink); text-shadow: none; }
-/* Narrow phones: tighter letters before anything is cut off */
-@media (max-width: 350px) {
-  .btn, .btn-primary, .chip, .sheet-btn, .fold-btn, .section .fold-btn, .showing-v { letter-spacing: 0.02em; }
-  .showing-btn { --pq-b: 7px; gap: var(--s1); padding-inline: 2px 0; }
-  .showing-btn .disclose { width: 32px; height: 32px; }
-  .showing-btn > .showing-k, .showing-v { letter-spacing: 0; }
+  /* Chosen: the frame brightens and the panel is lit */
+  .chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'],
+  .left-chip[aria-checked='true'], .toggle-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
+  .wd-week[aria-current='page'], .runner-jump[data-state='current'] {
+    border-image-source: url('../assets/plaque/frame-on.svg');
+    background: var(--pq-panel-on) padding-box; box-shadow: var(--pq-drop), var(--pq-well), 0 0 14px -4px rgb(240 190 90 / 0.6);
+    color: var(--pq-ink-on);
+  }
+  /* The main action: the same plaque, brighter rim and a gold halo */
+  .btn-primary { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well), 0 0 18px -5px rgb(240 190 90 / 0.7); color: var(--pq-ink-on); }
+  /* The exercise row: Log sets is the bright one; all three fit one line on a phone */
+  .item-quick { gap: 6px; }
+  .item-quick .btn { padding-inline: var(--s1); letter-spacing: 0.03em; }
+  .item-quick .btn-log { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well); color: var(--pq-ink-on); }
+  /* Unavailable: dull metal, no halo */
+  :is(.btn, .btn-primary, .sheet-btn, .chip, .pick, .icon-btn, .stepper-btn, .logger-done, .select):disabled {
+    border-image-source: url('../assets/plaque/frame-off.svg'); opacity: 1;
+    background: var(--pq-panel-off) padding-box; box-shadow: var(--pq-drop); color: var(--pq-ink-off); text-shadow: none;
+  }
+  /* Done: the tick plaque turns verdigris */
+  .logger-row[data-done] .logger-done, .logger-done[aria-pressed='true'] {
+    background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%) padding-box; box-shadow: var(--pq-drop), 0 0 12px -4px rgb(60 201 183 / 0.6);
+  }
+  .wd-week[data-outcome='complete'], .wd-week[data-outcome='paused'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--teal); }
+  .wd-week[data-outcome='broken'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--ember); }
+  .wd-week[data-current] { border-image-source: url('../assets/plaque/frame-on.svg'); color: var(--pq-ink-on); }
+
+  /* ---------- The lettering: inscription capitals, centred on the panel ---------- */
+  .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .section .fold-btn, .toggle-chip {
+    --cap-fix: 0.09em;
+    font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
+    min-height: 48px; padding: var(--cap-fix) var(--s3) 0;
+  }
+  .btn-sm, .chip, .seg-btn, .pick, .rest-btn, .sheet-btn, .item-quick .btn { min-height: 46px; font-size: var(--text-xs); padding-inline: var(--s2); }
+  .btn-primary { font-weight: 700; letter-spacing: 0.07em; }
+  .group-start .btn-primary, .sheet .btn-primary, .deck-next { min-height: 54px; font-size: 0.9375rem; }
+  .item-quick .btn, .item-actions .btn, .item-actions .btn-primary, .btn-row .btn { padding-top: var(--cap-fix); }
+  .fold-btn, .section .fold-btn { min-height: 52px; padding: var(--cap-fix) var(--s2) 0 var(--s3); color: var(--pq-ink); }
+  .showing-btn { padding-top: 0; }
+  .showing-btn > .showing-k { padding-top: 0.09em; color: var(--gold); }
+  .showing-v { padding-top: 0.09em; font-family: var(--font-label); font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--pq-ink-on); }
+  :is(.btn, .btn-primary, .seg-btn, .sheet-btn, .chip, .deck-next) > svg { width: 16px; height: 16px; margin: calc(-1 * var(--cap-fix)) 0 0; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7)); }
+  :is(.btn, .chip) > .switch { margin: calc(-1 * var(--cap-fix)) 0 0; }
+  /* Icon plaques */
+  .icon-btn, .stepper-btn, .logger-done { width: 46px; height: 46px; padding: 0; }
+  .wd-week { min-width: 46px; height: 46px; padding: 0.09em 2px 0; }
+  .god-chip { min-height: 56px; padding: 0 var(--s2); }
+  .select { min-height: 48px; padding-block: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23e4b352' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 5px center / 18px padding-box, var(--pq-panel) padding-box; }
+
+  /* ---------- Pressed: the plaque sinks a little; the band of light covers the frame too ---------- */
+  :is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done) {
+    &[data-press] { --press-scale: 0.97; }
+    &[data-press='down'] { box-shadow: var(--pq-drop), inset 0 0 0 999px rgb(255 226 150 / 0.1) !important; translate: 0 1px; }
+    &[data-press]::before { inset: calc(-1 * var(--pq-b)); border-radius: var(--pq-r); }
+  }
+
+  /* ---------- With the laurel layouts: light lettering on the chip, and labels keep their own width ---------- */
+  .god-chip-text, .god-chip-text .god-name, .god-chip svg:last-child { color: var(--pq-ink-on); }
+  .god-chip-meter { background: rgb(0 0 0 / 0.5); }
+  .god-chip-meter > span { background: var(--gold); }
+  .head-actions > * { flex: 1 1 auto; }
+  .head-actions > .review-btn { flex-basis: 100%; }
+  .btn-log > svg { display: none; }
+  .btn-primary:disabled { background: var(--pq-panel-off) padding-box; }
+
+  /* ---------- Fit: wording stays inside its panel ---------- */
+  .select { padding-inline: 6px 26px; font-weight: 700; color: var(--pq-ink); }
+  a.btn, a.btn-primary { text-decoration: none; }
+  .wd-week small { top: -1px; right: 1px; color: var(--pq-ink); text-shadow: none; }
+  /* Narrow phones: tighter letters before anything is cut off */
+  @media (max-width: 350px) {
+    .btn, .btn-primary, .chip, .sheet-btn, .fold-btn, .section .fold-btn, .showing-v { letter-spacing: 0.02em; }
+    .head-title { font-size: 1.25rem; }
+    .wk-nav { gap: 3px; }
+    .wk-nav .icon-btn { width: 40px; }
+    .showing-btn { --pq-b: 7px; gap: var(--s1); padding-inline: 2px 0; }
+    .showing-btn .disclose { width: 32px; height: 32px; }
+    .showing-btn > .showing-k, .showing-v { letter-spacing: 0; }
+  }
 }

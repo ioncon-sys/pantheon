@@ -8,7 +8,7 @@ import { formatRx } from '../week/rx';
 import type { VariantInfo } from '../week/targets';
 import type { ItemView } from '../week/views';
 import { check, reset, setTarget } from './actions';
-import { ChevronDown, Options, Tick } from './Icons';
+import { ChevronDown, Options, Plus, Tick } from './Icons';
 import { Stepper } from './Stepper';
 import { Collapse } from './Collapse';
 import { BodyMap } from './body/BodyMap';
@@ -90,7 +90,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
     <li className="item" data-done={done || undefined} data-settled={settled || undefined} data-group={groupPos} data-open={open || undefined}>
       {pop > 0 && done && <span key={`f${pop}`} className="row-flash" aria-hidden />}
       <button type="button" className="check" role="checkbox" aria-checked={done} aria-disabled={readOnly || undefined} aria-label={`Mark ${plan.rx.exercise} done`} onClick={toggle}>
-        <span key={pop} className="check-box" data-pop={pop > 0 && done ? '' : undefined}><Tick /></span>
+        <span key={pop} className="check-box" data-pop={pop > 0 && done ? '' : undefined}>{done || !t.label ? <Tick /> : <span className="check-code tnum">{t.label}</span>}</span>
         {pop > 0 && done && <span key={`b${pop}`} className="check-burst" aria-hidden />}
       </button>
 
@@ -98,7 +98,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
         <button type="button" className="item-head" aria-expanded={open} aria-controls={detailsId} aria-label={`${plan.rx.exercise}: ${open ? 'hide' : 'show'} details and options`} onClick={() => setOpen(!open)}>
           <span className="item-text">
           <span className="item-name">
-            <span className="item-label tnum">{t.label}</span> {plan.rx.exercise}
+            {done && t.label && <span className="item-label tnum">{t.label} </span>}{plan.rx.exercise}
           </span>
           <span className="item-rx tnum">
             {formatRx(plan, isDeload)}
@@ -129,7 +129,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
 
         {!readOnly && !done && !settled && (
           <div className="item-actions item-quick">
-            {loggable && <button type="button" className="btn btn-log" aria-label={`Log sets: ${plan.rx.exercise}`} onClick={onLog}>Log sets</button>}
+            {loggable && <button type="button" className="btn btn-log" aria-label={`Log sets: ${plan.rx.exercise}`} onClick={onLog}><Plus /> Log sets</button>}
             <button type="button" className="btn" aria-label={`Skip or excuse: ${plan.rx.exercise}`} onClick={() => onMenu(view)}>Skip</button>
             {target && info.mode !== 'none' && (
               <button type="button" className="btn" aria-expanded={editing} aria-label={`Change target: ${plan.rx.exercise}`} onClick={() => setEditing(!editing)}>Target</button>

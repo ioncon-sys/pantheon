@@ -232,11 +232,11 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             <h1 className="head-title tight">
               <button type="button" className="week-title-btn" aria-expanded={drawer} aria-controls="week-drawer" onClick={() => setDrawer(!drawer)}>
                 Week {weekNo}
-                <span className="disclose" aria-hidden><ChevronDown /></span>
               </button>
             </h1>
             <button type="button" className="icon-btn" aria-label="Next week" disabled={weekNo >= lastWeek} onClick={() => goWeek(weekNo + 1)}><ChevronRight /></button>
           </div>
+          <span className="wk-rule" aria-hidden />
           <Ring ratio={ring.ratio} label={shortOnTime ? 'Essentials done' : 'Week done'} />
         </div>
         <p className="head-meta tnum">
@@ -272,7 +272,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             <button type="button" className="btn btn-sm" onClick={() => setPassOpen(true)}><Shield /> Sick or hurt</button>
           )}
           {reviewNo >= 1 && !mondayCard && (
-            <button type="button" className="btn btn-sm" onClick={openReview}><Scroll /> Week {reviewNo} review</button>
+            <button type="button" className="btn btn-sm review-btn" onClick={openReview}><Scroll /> Week {reviewNo} review <ChevronRight /></button>
           )}
         </div>
       </header>
@@ -343,8 +343,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       <div className="showing" data-open={showOpen || undefined}>
         <button type="button" className="fold-btn showing-btn" aria-expanded={showOpen} aria-controls="showing-panel" onClick={() => setShowOpen(!showOpen)}>
           <span className="showing-k">Showing</span>
-          <span className="showing-v">{filters.find((x) => same(x.f, filter))?.label ?? 'All'} · {AREAS.find((a) => a.area === area)?.label ?? 'Full body'}</span>
-          <span className="disclose" aria-hidden><ChevronDown /></span>
+          <span className="showing-pill">
+            <span className="showing-v">{filters.find((x) => same(x.f, filter))?.label ?? 'All'} · {AREAS.find((a) => a.area === area)?.label ?? 'Full body'}</span>
+            <span className="disclose" aria-hidden><ChevronDown /></span>
+          </span>
         </button>
         {showOpen && (
           <div id="showing-panel" className="showing-panel">
@@ -365,7 +367,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       </div>
       {!view.weekEnded && (
         <button type="button" className="chip left-chip" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
-          <span className="switch" aria-hidden />Only what's left <span className="left-n tnum">{openCount}</span>
+          <span className="switch" aria-hidden /><span>Only what's left<span className="left-long"> this week</span></span> <span className="left-n tnum">{openCount}</span>
         </button>
       )}
 

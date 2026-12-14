@@ -16,7 +16,6 @@
     "audit:buttons": "node scripts/button-audit.cjs"
   },
   "dependencies": {
-    "@fontsource-variable/grenze-gotisch": "^5.3.0",
     "@fontsource/alegreya-sans": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",
     "dexie": "^4.0.10",

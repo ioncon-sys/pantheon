@@ -30,24 +30,26 @@ export function CheckIn({ points, today, week, variant, onDismiss }: Props) {
     void checkIn(week, today, Math.round(value * 10) / 10).then(() => setSaved(true));
   };
 
-  const form = (
-    <div className="checkin-form">
-      <label className="checkin-field">
-        <span className="sr-only">Body weight in pounds</span>
-        <input className="text-in tnum" inputMode="decimal" placeholder={latest ? String(latest.lb) : 'lb'} value={text} onChange={(e) => { setText(e.target.value); setSaved(false); }} onKeyDown={(e) => e.key === 'Enter' && save()} />
-        <span className="muted">lb</span>
-      </label>
-      <button type="button" className="btn-primary" disabled={!valid} onClick={save}>{todays ? 'Update' : 'Save'}</button>
-    </div>
+  const field = (
+    <label className="checkin-field">
+      <span className="sr-only">Body weight in pounds</span>
+      <input className="text-in tnum" inputMode="decimal" placeholder={latest ? String(latest.lb) : 'lb'} value={text} onChange={(e) => { setText(e.target.value); setSaved(false); }} onKeyDown={(e) => e.key === 'Enter' && save()} />
+      {(latest || text) && <span className="muted">lb</span>}
+    </label>
   );
+  const saveButton = <button type="button" className="btn-primary" disabled={!valid} onClick={save}>{todays ? 'Update' : 'Save'}</button>;
 
   if (variant === 'card') {
     return (
-      <div className="review-card">
-        <p><strong>Sunday weigh-in.</strong> One number, morning, before food. The trend matters, not the day.</p>
-        {form}
+      <div className="review-card weigh-card">
+        <p className="weigh-h">Sunday weigh-in</p>
+        <p className="muted">One number, morning, before food. The trend matters, not the day.</p>
+        {field}
         {saved && <p className="muted" role="status">Saved. 7-day average {points.find((p) => p.on === today)?.avg7 ?? value} lb.</p>}
-        {onDismiss && <div className="btn-row"><button type="button" className="btn" onClick={onDismiss}>Not today</button></div>}
+        <div className="btn-row">
+          {saveButton}
+          {onDismiss && <button type="button" className="btn-text" onClick={onDismiss}>Not today</button>}
+        </div>
       </div>
     );
   }
@@ -58,7 +60,7 @@ export function CheckIn({ points, today, week, variant, onDismiss }: Props) {
         <h2 id="bw-h" className="block-h">Body weight</h2>
         {latest && <p className="block-note tnum">7-day average {latest.avg7} lb</p>}
       </div>
-      {form}
+      <div className="checkin-form">{field}{saveButton}</div>
       {saved && <p className="block-text" role="status">Saved for today.</p>}
       {points.length >= 2 ? (
         <LineChart title="7-day average, lb" labels={points.map((p) => short(p.on))} series={[{ name: '7-day average', tone: 'chart-1', values: points.map((p) => p.avg7) }]} unit="lb" zeroBase={false} />

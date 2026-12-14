@@ -36,10 +36,11 @@
   --bolt-god-glow: #3da9ff;
   --bolt-god-outer: #1b6bff;
 
-  /* Type: blackletter for titles and god names, a humanist sans for reading, inscription capitals for labels. */
+  /* Type: Roman inscription capitals for titles, god names and labels (Cinzel's lower case is small capitals),
+     a humanist sans for reading. */
   --font: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   --font-label: 'Cinzel', Georgia, serif;
-  --font-display: 'Grenze Gotisch Variable', 'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif;
+  --font-display: 'Cinzel', Georgia, serif;
   --font-inscription: var(--font-display);
   --wdth-tight: 100%;
   /* Sized for reading mid-set at arm's length: nothing below 13 px. */

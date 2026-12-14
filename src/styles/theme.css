@@ -1,10 +1,10 @@
 /*
- * Blackletter titles and engraved small-caps labels. Shapes and the bronze-and-marble surfaces
+ * Display titles and engraved small-caps labels (the display face is Cinzel since laurel.css). Shapes and the bronze-and-marble surfaces
  * are in myth.css, which loads after this file. Colour meanings stay:
  * gold = achievement, teal = done, ember = overdue and lost gains, blue = Zeus only.
  */
 
-/* Titles and god names in blackletter, mixed case (all-caps blackletter is hard to read). */
+/* Titles and god names in the display face, mixed case (Cinzel's lower case is small capitals). */
 .head-title, .review-title, .yr-title, .empty-h, .saved-title,
 .celebrate-main, .countdown-label {
   font-family: var(--font-display);

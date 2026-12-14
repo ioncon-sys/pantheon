@@ -18,6 +18,8 @@ interface Prefs {
   setFlashes: (v: boolean) => void;
   weighIn: boolean;
   setWeighIn: (v: boolean) => void;
+  plaques: boolean;
+  setPlaques: (v: boolean) => void;
 }
 
 function Switch({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
@@ -65,6 +67,13 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt, sync }: {
           <Switch label="Haptics" hint="A light tap when you check things off" on={prefs.hapticsOn} set={prefs.setHapticsOn} />
           <Switch label="Sunday weigh-in" hint="A card on Sunday mornings to log body weight" on={prefs.weighIn} set={prefs.setWeighIn} />
           <Switch label="Lightning flashes" hint="Off shows a soft glow instead of bolts and flashes" on={prefs.flashes} set={prefs.setFlashes} />
+        </div>
+      </section>
+
+      <section className="block" aria-labelledby="look-h">
+        <h2 id="look-h" className="block-h">Look</h2>
+        <div className="settings-list">
+          <Switch label="Bronze plaque buttons" hint="Heavier Greek-key frames and capital lettering on every button" on={prefs.plaques} set={prefs.setPlaques} />
         </div>
       </section>
 

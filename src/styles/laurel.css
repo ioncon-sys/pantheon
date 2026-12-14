@@ -1,0 +1,287 @@
+/*
+ * Laurel and fine line (Casey's mockups, 2026-12-14). Loaded after tiles.css.
+ * Titles are Roman capitals in gold, flanked by laurel; cards and controls carry one fine gold line;
+ * the week's progress sits in a wreath; switches are gold; chevrons are plain.
+ * Ornaments are drawn by scripts/ornaments.mjs into assets/ornament.
+ * The optional plaque buttons (plaque.css, Settings > Look) load after this and replace the button frames.
+ */
+:root {
+  --gold-ink: linear-gradient(180deg, #fbe6a6 0%, #e4b655 52%, #b98630 100%);
+  --gold-pale: #f0d595;
+  /* Fine gold lines. --fine is at least 3:1 on the panels (WCAG 1.4.11). */
+  --fine: #8e6b2c;
+  --fine-strong: #c79a45;
+  --fine-soft: rgb(228 179 82 / 0.17);
+  --panel: linear-gradient(180deg, #33251a 0%, #261b11 100%);
+  --panel-rim: inset 0 0 0 1px var(--fine), inset 0 1px 0 1px rgb(255 232 180 / 0.06), 0 14px 26px -20px rgb(6 3 0 / 0.95);
+}
+
+/* ---------- Titles: gold Roman capitals ---------- */
+.head-title { font-size: 1.875rem; line-height: 1.15; letter-spacing: 0.02em; text-shadow: none; filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.5)); }
+.head-title, .week-title-btn {
+  background: var(--gold-ink); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+.week-title-btn { padding: 0 2px; text-shadow: none; }
+@media (forced-colors: active) { .head-title, .week-title-btn { background: none; color: CanvasText; -webkit-text-fill-color: CanvasText; } }
+/* A page title stands between two laurel branches */
+.wk-head > .head-title { display: flex; align-items: center; justify-content: center; gap: var(--s3); min-height: 48px; text-align: center; }
+.wk-head > .head-title::before, .wk-head > .head-title::after { content: ''; flex: none; width: 15px; height: 33px; background: url('../assets/ornament/laurel.svg') center / contain no-repeat; }
+.wk-head > .head-title::after { background-image: url('../assets/ornament/laurel-r.svg'); }
+/* God names and the other display lines are wider in capitals than they were in blackletter */
+.god-name { letter-spacing: 0.02em; }
+.god-title { font-size: 2.125rem; }
+.celebrate-main.god-name { font-size: 2.375rem; }
+.celebrate[data-kind='summit'] .celebrate-main { font-size: 2.75rem; }
+.deck-title { font-size: 3rem; line-height: 1.05; }
+.week-done-h { font-size: 1.1875rem; }
+.runner-done-title { font-size: 1.625rem; }
+.welcome-title { font-size: 1.4375rem; }
+
+/* Section and block headings: gold capitals; a block heading ends in a sprig */
+.block-h, .section-h { font-size: 1.0625rem; letter-spacing: 0.07em; color: #e9c878; }
+.block > .block-h::after, .block-head > .block-h::after {
+  content: ''; flex: none; width: 14px; height: 30px; margin: -9px 0 -7px 5px; rotate: 55deg;
+  background: url('../assets/ornament/laurel.svg') center / contain no-repeat;
+}
+.habits .block-h { font-size: var(--text-xs); letter-spacing: 0.1em; }
+.block-head { align-items: center; gap: var(--s3); }
+.block-head > .block-note { text-align: right; }
+
+/* ---------- Week header ---------- */
+.wk-head { overflow: visible; }
+.wk-row { position: relative; justify-content: flex-start; gap: var(--s2); }
+.wk-nav { flex: none; gap: 6px; }
+/* A Greek key runs from the edge of the screen to the arrows and on to the wreath */
+.wk-rule, .wk-row::before { height: 9px; background: var(--meander) repeat-x 0 0 / 12px 9px; opacity: 0.5; }
+.wk-rule { flex: 1; min-width: 8px; -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+.wk-row::before { content: ''; position: absolute; top: 50%; left: calc(-1 * var(--gutter)); width: calc(var(--gutter) - 5px); translate: 0 -50%; background-position: right 0; }
+.head-meta { margin-top: var(--s1); }
+
+/* Arrows and steppers: a small panel with one gold line */
+.icon-btn, .stepper-btn, .logger-done {
+  background: var(--panel); border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--fine-strong), inset 0 1px 0 1px rgb(255 232 180 / 0.08), 0 3px 6px -3px rgb(0 0 0 / 0.8);
+}
+.icon-btn:disabled { background: none; box-shadow: inset 0 0 0 1px #5d4a2e; }
+:is(.icon-btn, .stepper-btn, .logger-done)[data-press='down'] { background: var(--panel); translate: 0 1px; }
+:is(.icon-btn, .stepper-btn, .logger-done)[data-press='down'] > svg { stroke: url(#pm-gold-24); }
+
+/* Chevrons that open and close things are plain marks, not buttons within buttons */
+.disclose, .disclose-side, .week-title-btn .disclose { width: 28px; height: 28px; border-radius: 0; background: none; box-shadow: none; color: var(--gold-pale); }
+.disclose > svg { width: 20px; height: 20px; stroke: currentColor; filter: none; }
+[data-press='down'] > .disclose { background: none; box-shadow: none; translate: none; color: #fff3cf; }
+[data-press='down'] > .disclose > svg { stroke: currentColor; }
+
+/* The wreath */
+.ring { background: url('../assets/ornament/wreath.svg') center / contain no-repeat; }
+.ring svg { filter: none; }
+.ring .ring-track { stroke: rgb(228 179 82 / 0.2); }
+.ring-text { font-size: var(--text-xs); }
+
+/* The god chip is the gold plate of the header */
+.god-chip {
+  min-height: 50px; padding: 0 var(--s3) 0 var(--s2); gap: var(--s2); border-radius: 11px; color: #2a1a06;
+  background: linear-gradient(180deg, #f7df9f 0%, #e2b354 46%, #bd8a32 100%);
+  box-shadow: inset 0 0 0 1px #fff1c4, inset 0 0 0 2.5px rgb(134 88 18 / 0.5), 0 4px 12px -4px rgb(240 180 80 / 0.5);
+}
+.god-chip-mark { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #4a3418, #1d1308 75%); box-shadow: inset 0 0 0 1.5px #8a6424, 0 1px 0 rgb(255 246 210 / 0.55); }
+.god-chip-mark svg { width: 24px; height: 24px; }
+.god-chip-text { color: #4a3210; font-weight: 600; }
+.god-chip-text .god-name { font-family: var(--font); font-size: var(--text-l); font-weight: 800; letter-spacing: 0; color: #241606; }
+.god-chip svg:last-child { color: #4a3210; }
+.god-chip-meter { background: rgb(74 46 8 / 0.3); box-shadow: none; }
+.god-chip-meter > span { background: #3a2408; }
+.god-chip[data-press] { --press-ring: #fff3cf; --press-tint: rgb(255 250 232 / 0.4); }
+
+/* Header actions: two to a row, the review across the full width */
+.head-actions { gap: var(--s2); }
+.head-actions > * { flex: 1 1 calc(50% - var(--s2)); min-width: 0; }
+.head-actions > .review-btn { flex-basis: 100%; }
+
+/* ---------- Buttons: one fine gold line ---------- */
+.btn, .sheet-close, .sheet-btn, .toggle, .seg-btn, .chip, .pick, .rest-btn {
+  box-shadow: inset 0 0 0 1px var(--fine), inset 0 1px 0 1px rgb(255 232 180 / 0.07), 0 3px 6px -4px rgb(0 0 0 / 0.85);
+}
+.chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'],
+.left-chip[aria-checked='true'], .toggle-chip[aria-checked='true'] { box-shadow: var(--plate-on-rim); }
+.item-quick .btn-log { box-shadow: inset 0 0 0 1.5px var(--fine-strong), inset 0 2px 0 0 rgb(255 240 200 / 0.12), 0 3px 6px -3px rgb(0 0 0 / 0.7); color: var(--gold-pale); }
+.btn-row { align-items: center; }
+a.btn, a.btn-primary { text-decoration: none; }
+/* A main action that is not ready yet stays gold, dimmed */
+.btn-primary:disabled { background: linear-gradient(180deg, #cdb177 0%, #a98646 46%, #80602a 100%); box-shadow: inset 0 1px 0 rgb(255 251 232 / 0.4); color: #2a1a06; }
+/* A quiet way out beside a main action */
+.btn-text { min-height: var(--tap); padding: 0 var(--s3); border-radius: 10px; font-weight: 700; color: var(--gold-pale); }
+
+/* Switches: gold when on */
+.switch { width: 44px; height: 26px; border-radius: 13px; }
+.switch::after { width: 20px; height: 20px; background: radial-gradient(circle at 35% 28%, #f6e7c2, #c9ad78 72%); }
+:is(.setting, .toggle, .left-chip, .toggle-chip, [role='switch'])[aria-checked='true'] .switch { background: linear-gradient(180deg, #a87726, #e4b352); box-shadow: inset 0 0 0 1px #f6dc98, inset 0 2px 3px rgb(0 0 0 / 0.3); }
+:is(.setting, .toggle, .left-chip, .toggle-chip, [role='switch'])[aria-checked='true'] .switch::after { transform: translateX(18px); background: radial-gradient(circle at 35% 28%, #fffef6, #f6e2b0 72%); box-shadow: 0 0 9px rgb(255 240 200 / 0.75), 0 1px 2px rgb(0 0 0 / 0.5); }
+
+/* ---------- Prompt cards: two fine lines with scooped corners ---------- */
+.review-card {
+  border: 16px solid transparent; border-image: url('../assets/ornament/card.svg') 22 fill / 16px stretch;
+  border-radius: 0; background: none; box-shadow: none; padding: var(--s1) var(--s1) var(--s1); gap: var(--s2);
+}
+.weigh-h { font-size: var(--text-l); font-weight: 700; line-height: 1.2; }
+.weigh-card .checkin-field { margin-top: var(--s1); }
+.weigh-card .text-in { min-height: 50px; }
+.review-card .btn-row { margin-top: var(--s1); }
+.checkin-field .text-in { border-radius: 10px; background: rgb(0 0 0 / 0.3); box-shadow: inset 0 0 0 1px var(--fine), inset 0 2px 3px rgb(0 0 0 / 0.5); }
+.review-card .btn-primary { min-width: 88px; }
+
+/* ---------- Daily: one card, hairlines between rows ---------- */
+.habits-row { gap: 0; border-radius: 14px; background: var(--panel); box-shadow: var(--panel-rim); }
+.habits .habit { background: none; }
+.habits .habit + .habit { border-top: 1px solid var(--fine-soft); }
+.habit-check:not([aria-checked='true']) .check-box { width: 24px; height: 24px; border-radius: 5px; background: none; box-shadow: inset 0 0 0 1.5px #a8946f; color: transparent; }
+.habit-check[aria-checked='true'] .check-box { width: 24px; height: 24px; border-radius: 5px; box-shadow: none; }
+.habit-check .check-box svg { width: 17px; height: 17px; }
+.habit-name { font-size: var(--text-m); }
+
+/* ---------- Showing: a framed bar, the choice in its own field ---------- */
+.showing-btn {
+  min-height: 56px; padding: 0 26px; gap: var(--s3); border-radius: 12px;
+  background: url('../assets/ornament/laurel.svg') left 8px center / 11px 25px no-repeat, url('../assets/ornament/laurel-r.svg') right 8px center / 11px 25px no-repeat, var(--panel);
+  box-shadow: inset 0 0 0 1px var(--fine-strong), inset 0 0 0 3.5px #22170d, inset 0 0 0 4.5px rgb(199 154 69 / 0.4), 0 8px 16px -10px #000;
+}
+.showing-btn > .showing-k { font-size: 0.9375rem; color: #e9c878; }
+.showing-pill {
+  margin-left: auto; min-width: 0; min-height: 38px; display: flex; align-items: center; gap: var(--s1); padding: 0 var(--s1) 0 var(--s3);
+  border-radius: 9px; background: rgb(0 0 0 / 0.26); box-shadow: inset 0 0 0 1px var(--fine);
+}
+.showing-v { font-weight: 600; color: var(--text); }
+.showing[data-open] .showing-btn { box-shadow: inset 0 0 0 1px #f3cb6b, inset 0 0 0 3.5px #22170d, inset 0 0 0 4.5px rgb(243 203 107 / 0.55), 0 0 14px -4px rgb(240 190 90 / 0.5); }
+.left-chip { min-height: 50px; border-radius: 12px; font-weight: 600; }
+.left-n { background: rgb(228 179 82 / 0.16); box-shadow: inset 0 0 0 1px var(--fine-strong); color: #f6dc98; }
+
+/* ---------- Overdue and Done: a heading you can fold, not a box ---------- */
+.section .fold-btn, .section[data-id='overdue'] .fold-btn {
+  min-height: 48px; padding: 0.16em 0 0 2px; border-radius: 0; background: none; box-shadow: none;
+  font-family: var(--font-label); font-size: 1.0625rem; letter-spacing: 0.07em; color: #e9c878;
+}
+.section .fold-label { font-size: var(--text-s); letter-spacing: 0.1em; color: #e9c878; }
+
+/* ---------- Session card ---------- */
+.group { box-shadow: var(--card-rim), inset 0 0 0 1px rgb(199 154 69 / 0.42); }
+.group::before { opacity: 0.5; -webkit-mask-image: none; mask-image: none; }
+.group-meta .ember::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--ember); vertical-align: 1px; }
+.seg { margin-top: var(--s3); }
+
+/* Each exercise is its own card; its order code sits in the tick box until it is done */
+.items { margin-top: var(--s4); padding: var(--s3) var(--s2) var(--s2); display: grid; gap: 10px; border-top: 1px solid var(--fine-soft); }
+.item { grid-template-columns: 54px minmax(0, 1fr); border-top: 0; border-radius: 12px; background: rgb(0 0 0 / 0.17); box-shadow: inset 0 0 0 1px rgb(199 154 69 / 0.3); }
+.item[data-open] { background: rgb(255 226 170 / 0.05); }
+.item[data-group]::before { display: none; }
+.item .check { width: 54px; height: 62px; }
+.items .item .check:not([aria-checked='true']) .check-box {
+  width: 38px; height: 38px; border-radius: 9px; background: rgb(255 226 170 / 0.05);
+  box-shadow: inset 0 0 0 1.5px var(--fine-strong); color: rgb(246 213 138 / 0.5);
+}
+.items .item .check[aria-checked='true'] .check-box { width: 38px; height: 38px; border-radius: 9px; }
+.check-code { font-size: 0.9375rem; font-weight: 800; line-height: 1; color: var(--gold-pale); }
+.items .item[data-settled] .check:not([aria-checked='true']) .check-box { background: none; box-shadow: inset 0 0 0 1.5px #6b5636; }
+.item[data-settled] .check-code { color: var(--text-faint); }
+.item-name { font-size: 1.0625rem; font-weight: 700; text-wrap: pretty; }
+.item-head { gap: var(--s2); padding-right: var(--s2); }
+.item-quick { padding-right: var(--s2); }
+
+/* ---------- Weeks by month ---------- */
+#year-h { font-size: 1.25rem; letter-spacing: 0.03em; text-transform: capitalize; gap: var(--s2); }
+#year-h::before, #year-h::after { content: ''; flex: none; width: 12px; height: 27px; margin: 0; rotate: none; opacity: 1; background: url('../assets/ornament/laurel.svg') center / contain no-repeat; }
+#year-h::after { background-image: url('../assets/ornament/laurel-r.svg'); }
+.ym, .ym-row { gap: 6px; }
+.ym-row { grid-template-columns: 50px repeat(5, minmax(0, 1fr)); }
+button.ym-cell {
+  position: relative; height: 46px; padding: 0; gap: 0; outline: 0; border: 7px solid transparent; border-radius: 5px;
+  border-image: url('../assets/ornament/frame.svg') 16 / 7px stretch;
+  background: linear-gradient(180deg, #33251a, #1f150c) border-box; box-shadow: 0 3px 6px -4px #000; color: var(--text);
+}
+.ym-num { font-size: var(--text-m); font-weight: 700; }
+.ym-tag { font-size: 0.6875rem; line-height: 1; margin-top: 2px; color: var(--text); white-space: nowrap; }
+/* Deload: a lit panel between two laurels */
+button.ym-cell[data-deload] {
+  border: 1.5px solid var(--fine-strong); border-image: none; border-radius: 6px;
+  background: url('../assets/ornament/laurel.svg') left 1px top 5px / auto 27px no-repeat, url('../assets/ornament/laurel-r.svg') right 1px top 5px / auto 27px no-repeat,
+    linear-gradient(180deg, #7b5b28, #52401f);
+  box-shadow: inset 0 1px 0 rgb(255 236 190 / 0.25), 0 3px 6px -4px #000;
+}
+/* This week: the bright frame. The chosen week glows. */
+button.ym-cell[data-current] { border-image-source: url('../assets/ornament/frame-on.svg'); box-shadow: 0 3px 6px -4px #000; color: #fff6d8; }
+.ym-cell[data-current]::before { display: none; }
+button.ym-cell[aria-pressed='true'] { outline: 0; box-shadow: 0 0 0 1.5px #fff1c4, 0 0 14px 1px rgb(240 190 90 / 0.6); }
+button.ym-cell:focus-visible { outline: 2px solid #fff1c4; outline-offset: 2px; }
+/* The review week has a plain pale edge */
+button.ym-cell[data-review] { border-image: none; border: 1.5px solid var(--text-muted); border-radius: 7px; background: linear-gradient(180deg, #33251a, #1f150c); }
+.ym-done { left: -3px; bottom: -4px; max-width: calc(100% + 6px); border-radius: 2px; }
+.ym-key { margin-top: var(--s4); gap: var(--s2) var(--s4); align-items: center; }
+.sw { width: 18px; height: 6px; border-radius: 3px; }
+.sw-current { background: linear-gradient(180deg, #ffe7a3, #e4b352); box-shadow: 0 0 6px rgb(240 190 90 / 0.6); }
+.sw-deload { width: 17px; height: 17px; border-radius: 0; background: url('../assets/ornament/wreath.svg') center / contain no-repeat; box-shadow: none; }
+.sw-review { width: 16px; height: 12px; border-radius: 3px; background: none; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+.sw-done { background: var(--chart-1); box-shadow: none; }
+.ym-detail {
+  border: 10px solid transparent; border-image: url('../assets/ornament/frame.svg') 16 / 10px stretch; border-radius: 7px;
+  background: var(--panel) border-box; box-shadow: 0 14px 26px -18px #000; padding: var(--s1) var(--s2) var(--s2); min-height: 104px;
+}
+.ym-detail-h .tight { font-family: var(--font); font-size: var(--text-xl); font-weight: 800; }
+.ym-detail-line { font-size: var(--text-m); color: var(--text); }
+.ym-pie {
+  --share: 0; display: inline-block; width: 16px; height: 16px; margin-right: 7px; border-radius: 50%; vertical-align: -2px;
+  background: conic-gradient(var(--teal) calc(var(--share) * 1turn), rgb(255 255 255 / 0.2) 0);
+  -webkit-mask-image: radial-gradient(circle, transparent 4.5px, #000 5px); mask-image: radial-gradient(circle, transparent 4.5px, #000 5px);
+}
+
+/* ---------- Settings ---------- */
+.settings-list { margin-top: var(--s3); border-radius: 14px; overflow: hidden; background: var(--panel); box-shadow: var(--panel-rim); }
+.setting { min-height: 66px; margin-top: 0; padding: var(--s2) var(--s4); border-radius: 0; background: none; box-shadow: none; }
+.setting + .setting { border-top: 1px solid var(--fine-soft); }
+.setting-text > span:first-child { font-size: 1.0625rem; font-weight: 700; }
+.setting-text .muted { font-size: var(--text-s); }
+.eq-list { margin-top: var(--s3); display: grid; gap: var(--s2); border-top: 0; }
+.eq-field { margin-top: var(--s3); padding: var(--s3) var(--s4); border: 0; border-radius: 14px; background: var(--panel); box-shadow: var(--panel-rim); grid-template-columns: minmax(0, 1fr) 96px; }
+.eq-list .eq-field { margin-top: 0; }
+.eq-field:has(.select) { grid-template-columns: minmax(0, 1fr) auto; }
+.eq-field .text-in { border-radius: 10px; background: rgb(0 0 0 / 0.3); box-shadow: inset 0 0 0 1px var(--fine), inset 0 2px 3px rgb(0 0 0 / 0.5); color: var(--gold-pale); font-size: var(--text-m); }
+
+/* ---------- Pressed: a band of light crosses the button ---------- */
+:where(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .deck-next, .fold-btn, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done, .ym-cell) { position: relative; }
+:is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done, .showing-btn, .ym-cell)[data-press]::before {
+  content: ''; display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 236 180 / 0.35) 45%, rgb(255 252 235 / 0.95) 50%, rgb(255 236 180 / 0.35) 55%, transparent 62%) no-repeat;
+  background-size: 300% 100%; background-position: 95% 0;
+  animation: plaque-shine 640ms cubic-bezier(0.4, 0, 0.4, 1) both;
+}
+.ym-cell[data-press]::before { inset: -7px; }
+@keyframes plaque-shine { to { background-position: 5% 0; } }
+/* Reduced motion: no moving light; the button brightens instead */
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn, .logger-done, .showing-btn, .ym-cell)[data-press]::before {
+    animation: none; background: rgb(255 240 200 / 0.16);
+  }
+}
+
+/* ---------- Narrow phones ---------- */
+@media (max-width: 350px) {
+  .head-title { font-size: 1.375rem; }
+  .wk-rule { display: none; }
+  .wk-row { justify-content: space-between; gap: var(--s1); }
+  .wk-nav { gap: var(--s1); }
+  /* The arrows narrow by 4px; their tap area stays 44px wide */
+  .wk-nav .icon-btn { width: 40px; }
+  .wk-nav .icon-btn::after { content: ''; position: absolute; inset: 0 -2px; }
+  .head-status { flex-wrap: wrap; }
+  .head-streak { white-space: nowrap; }
+  .head-actions .btn { padding-inline: var(--s2); gap: 6px; }
+  .block-head { flex-wrap: wrap; }
+  #year-h { font-size: 1.0625rem; white-space: nowrap; }
+  .left-long { display: none; }
+  .showing-btn { padding: 0 var(--s3); background: var(--panel); }
+  .showing-btn > .showing-k { letter-spacing: 0.06em; }
+  button.ym-cell[data-deload] { background: linear-gradient(180deg, #7b5b28, #52401f); }
+  .ym-row { grid-template-columns: 44px repeat(5, minmax(0, 1fr)); }
+  .items { padding-inline: var(--s2); }
+  .item { grid-template-columns: 50px minmax(0, 1fr); }
+  .item .check { width: 50px; }
+}
