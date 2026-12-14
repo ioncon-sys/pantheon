@@ -119,7 +119,7 @@ body {
 .tab { clip-path: none; border-radius: 14px; }
 .tab[aria-current='page'] { background: color-mix(in srgb, var(--gold) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
 
-/* Medal faces and medallions keep their octagons (struck metal), everything around them is rounded */
+/* Everything around the medallions is rounded */
 .welcome, .week-done { box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.08), inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent); }
 .review-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); }
 .wd-week, .runner-jump, .ym-cell { clip-path: none; border-radius: 10px; }

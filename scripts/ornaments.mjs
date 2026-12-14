@@ -85,3 +85,37 @@ function scooped() {
   );
 }
 writeFileSync(new URL('card.svg', OUT), scooped());
+
+/**
+ * The badge card frame for border-image: a gold rim and a fine line, a strip of Greek key along each side
+ * and a small flower with two scrolls in each corner. The strip repeats every 6 units, so the edges tile cleanly.
+ */
+function badgeFrame(rim, line, key) {
+  const size = 72;
+  const unit = 6;
+  const hook = (i) => `M${i * unit + 0.5} 0.4V4.6H${i * unit + 4.4}V2.1H${i * unit + 2.4}`;
+  const strip = `M0 0.4H${4 * unit}` + [0, 1, 2, 3].map(hook).join('');
+  const sides = [
+    `translate(24 7)`,
+    `translate(${size - 7} 24) rotate(90)`,
+    `translate(${size - 24} ${size - 7}) rotate(180)`,
+    `translate(7 ${size - 24}) rotate(270)`,
+  ].map((t) => `<path transform="${t}" d="${strip}"/>`).join('');
+  const petals = leaf(0, 0, 45, 8.5, 2.5) + leaf(0, 0, 225, 5.5, 2.1) + leaf(0, 0, 135, 5.5, 2.1) + leaf(0, 0, 315, 5.5, 2.1);
+  const scroll = 'M2.6 -2.9C4.6 -6.4 9.6 -6.6 10.2 -3.6C10.5 -1.7 8.2 -1.2 7.7 -2.8';
+  const corner = (x, y, turn) =>
+    `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="${petals}" fill="${key}"/><path d="${scroll}" fill="none" stroke="${key}" stroke-width=".8" stroke-linecap="round"/>` +
+    `<path d="${scroll}" transform="matrix(0 1 1 0 0 0)" fill="none" stroke="${key}" stroke-width=".8" stroke-linecap="round"/><circle r="1.3" fill="${rim[0]}"/></g>`;
+  const c = 13.5;
+  const far = size - c;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${rim[0]}"/><stop offset=".5" stop-color="${rim[1]}"/><stop offset="1" stop-color="${rim[2]}"/></linearGradient></defs>` +
+    `<rect x=".75" y=".75" width="${size - 1.5}" height="${size - 1.5}" rx="9.25" fill="none" stroke="url(#g)" stroke-width="1.5"/>` +
+    `<rect x="3.6" y="3.6" width="${size - 7.2}" height="${size - 7.2}" rx="6.4" fill="none" stroke="${line}" stroke-width=".8"/>` +
+    `<g fill="none" stroke="${key}" stroke-width=".8">${sides}</g>` +
+    corner(c, c, 0) + corner(far, c, 90) + corner(far, far, 180) + corner(c, far, 270) +
+    '</svg>\n'
+  );
+}
+writeFileSync(new URL('badge.svg', OUT), badgeFrame(['#d9b667', '#a57c33', '#7d5b22'], '#8e6b2c', '#b08a43'));
+writeFileSync(new URL('badge-on.svg', OUT), badgeFrame(['#fff1c4', '#f3cb6b', '#c9942f'], '#d2a64a', '#f0cf7e'));

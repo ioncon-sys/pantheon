@@ -233,6 +233,54 @@ button.ym-cell[data-review] { border-image: none; border: 1.5px solid var(--text
   -webkit-mask-image: radial-gradient(circle, transparent 4.5px, #000 5px); mask-image: radial-gradient(circle, transparent 4.5px, #000 5px);
 }
 
+/* ---------- Badges: a struck bronze coin in a Greek-key frame ---------- */
+.laurel-pill {
+  position: relative; flex: none; display: inline-grid; place-items: center; min-height: 22px; margin-inline: 12px; padding: 1px 9px 0;
+  border-radius: 4px; background: linear-gradient(180deg, #4a3922, #32261a); box-shadow: inset 0 0 0 1px #9a7a3c, inset 0 1px 0 1px rgb(255 232 180 / 0.1), 0 2px 4px rgb(0 0 0 / 0.5);
+  font: 700 0.6875rem/1 var(--font); letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; color: #e6d3a4;
+}
+.laurel-pill::before, .laurel-pill::after {
+  content: ''; position: absolute; top: 50%; width: 13px; height: 28px; translate: 0 -50%;
+  background: url('../assets/ornament/laurel.svg') center / contain no-repeat; opacity: 0.8;
+}
+.laurel-pill::before { left: -10px; }
+.laurel-pill::after { right: -10px; background-image: url('../assets/ornament/laurel-r.svg'); }
+.block-head > .laurel-pill { font-family: var(--font-display); font-size: 0.75rem; letter-spacing: 0.05em; color: var(--gold-pale); }
+
+.medals { gap: var(--s3) var(--s2); }
+.medal, .pr-medal {
+  border: 1px solid transparent; border-image: url('../assets/ornament/badge.svg') 30 / 30px round;
+  border-radius: 10px; clip-path: none; background: linear-gradient(180deg, #35281b 0%, #281d13 100%) padding-box; box-shadow: 0 12px 22px -18px rgb(6 3 0 / 0.95);
+}
+.medal { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 22px 14px 18px; }
+.medal[data-earned], .pr-medal { border-image-source: url('../assets/ornament/badge-on.svg'); background: linear-gradient(180deg, #43311c 0%, #2c2014 100%) padding-box; }
+.medal-face { width: 64px; height: 64px; margin-bottom: var(--s2); }
+.medal-coin { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.6)); }
+.medal-face[data-earned] .medal-coin { filter: brightness(1.14) saturate(1.3) drop-shadow(0 3px 3px rgb(0 0 0 / 0.6)) drop-shadow(0 0 9px rgb(240 190 90 / 0.5)); }
+.medal-strike { position: absolute; inset: 0; width: 100%; height: 100%; }
+.medal-cut { stroke: rgb(40 24 6 / 0.75); }
+.medal-raise { stroke: #ecd29a; }
+.medal-num { fill: #f1dcab; font: 700 9px var(--font-display); letter-spacing: 0.02em; paint-order: stroke; stroke: rgb(40 24 6 / 0.7); stroke-width: 1.4px; stroke-linejoin: round; }
+.medal-lock {
+  right: -5px; top: -3px; width: 21px; height: 21px; border-radius: 6px; clip-path: none;
+  background: #33271a; box-shadow: inset 0 0 0 1.5px #9c8355, 0 2px 4px rgb(0 0 0 / 0.55); color: #cdb88c;
+}
+.medal-keyhole { fill: #33271a; }
+.medal-title { font-size: 0.9375rem; color: #f3e2b8; }
+.medal-detail { font-size: var(--text-s); color: #cdbd9c; }
+.medal .laurel-pill, .medal-progress { margin-top: auto; }
+.medal .medal-date { padding-top: 1px; color: #e6d3a4; }
+.medal > .medal-detail { margin-bottom: var(--s2); }
+.medal[data-earned] .laurel-pill { background: linear-gradient(180deg, #f6dc94, #cf9d3c); box-shadow: inset 0 0 0 1px #fff1c4, 0 2px 5px rgb(0 0 0 / 0.5), 0 0 12px -3px rgb(240 190 90 / 0.6); color: #2a1a06; }
+.medal[data-earned] .laurel-pill::before, .medal[data-earned] .laurel-pill::after { opacity: 1; }
+.medal-progress { display: grid; justify-items: center; gap: 5px; width: 100%; font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.04em; color: #e6d3a4; }
+.medal-meter { display: block; width: min(100%, 96px); height: 4px; }
+.medal-meter > span { display: block; height: 100%; }
+.pr-medal { margin-top: var(--s3); }
+.pr-medal-head { grid-template-columns: 64px 1fr auto; padding: var(--s4); }
+.pr-medal-text { text-align: left; }
+.pr-list { padding: 0 var(--s4) var(--s4); }
+
 /* ---------- Settings ---------- */
 .settings-list { margin-top: var(--s3); border-radius: 14px; overflow: hidden; background: var(--panel); box-shadow: var(--panel-rim); }
 .setting { min-height: 66px; margin-top: 0; padding: var(--s2) var(--s4); border-radius: 0; background: none; box-shadow: none; }
@@ -284,4 +332,7 @@ button.ym-cell[data-review] { border-image: none; border: 1.5px solid var(--text
   .items { padding-inline: var(--s2); }
   .item { grid-template-columns: 50px minmax(0, 1fr); }
   .item .check { width: 50px; }
+  .medal { padding-inline: 12px; }
+  .medal .laurel-pill { margin-inline: 0; padding-inline: 6px; letter-spacing: 0.03em; }
+  .medal .laurel-pill::before, .medal .laurel-pill::after { display: none; }
 }

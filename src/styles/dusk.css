@@ -60,15 +60,6 @@ body::after {
 .shell { padding-bottom: calc(env(safe-area-inset-bottom) + 112px); }
 
 /* ---------- Medals, seals and the body figures ---------- */
-.medal-rim { fill: url(#pm-rim-dark); stroke: #1a1109; stroke-width: 0.75; }
-.medal-field { fill: url(#pm-face-dark); stroke: rgb(0 0 0 / 0.55); stroke-width: 1; }
-.medal-face[data-earned] .medal-rim { fill: url(#pm-rim-gold); stroke: #5a3a0c; }
-.medal-face[data-earned] .medal-field { fill: url(#pm-face-gold); stroke: rgb(40 24 4 / 0.8); }
-.medal-face[data-earned] g { stroke: url(#pm-gold); }
-.medal-face svg { filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.55)); }
-.medal-face[data-earned] svg { filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.55)) drop-shadow(0 0 8px rgb(228 170 70 / 0.35)); }
-.medal-num { fill: #f3cb6b; }
-.medal-face:not([data-earned]) .medal-num { fill: var(--text-muted); }
 
 .seal-rim { fill: url(#pm-rim-dark); stroke: #1a1109; }
 .seal-rim2 { fill: url(#pm-face-dark); stroke: rgb(0 0 0 / 0.5); }

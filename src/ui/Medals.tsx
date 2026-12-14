@@ -2,10 +2,15 @@ import { useId, useState } from 'react';
 import type { LocalDate } from '../date/civil';
 import { dayOfMonth, shortMonth } from '../date/format';
 import type { Badge } from '../game/badges';
+import atlas from '../assets/badge/atlas.webp';
+import blank from '../assets/badge/blank.webp';
+import boar from '../assets/badge/boar.webp';
+import hydra from '../assets/badge/hydra.webp';
+import lion from '../assets/badge/lion.webp';
 import { Collapse } from './Collapse';
-import { ChevronDown, Lock } from './Icons';
+import { ChevronDown } from './Icons';
 
-/** One line glyph per badge family, on the same 32 x 32 grid as the god emblems. */
+/** One line glyph per badge family, on a 32 x 32 grid, for the coins that have no struck scene. */
 const GLYPH: Record<string, string> = {
   // Weight plate
   tonnage: 'M16 4a12 12 0 1 1 0 24 12 12 0 0 1 0-24z M16 12a4 4 0 1 1 0 8 4 4 0 0 1 0-8z M16 4v4 M16 24v4 M4 16h4 M24 16h4',
@@ -25,13 +30,12 @@ const GLYPH: Record<string, string> = {
 
 const family = (id: string) => (id.startsWith('tonnage-') ? 'tonnage' : id.startsWith('streak-') ? 'streak' : id.startsWith('pr-') ? 'pr' : id);
 
-const OCT = (r: number, c = 30) => {
-  const k = r * 0.4142;
-  return [[c - k, c - r], [c + k, c - r], [c + r, c - k], [c + r, c + k], [c + k, c + r], [c - k, c + r], [c - r, c + k], [c - r, c - k]].map((p) => p.join(',')).join(' ');
-};
 const compact = new Intl.NumberFormat('en-CA', { notation: 'compact' });
 
-/** The number struck on the medal, so medals of one family tell apart at a glance. */
+/** Casey's struck scenes for the weight milestones: a labour of Heracles for each, then Atlas. */
+const SCENE: Record<string, string> = { 'tonnage-10000': lion, 'tonnage-50000': boar, 'tonnage-100000': hydra, 'tonnage-500000': atlas };
+
+/** The number struck on a plain coin, so medals of one family tell apart at a glance. */
 function engraving(id: string): string | undefined {
   const n = Number(id.split('-')[1]);
   if (id.startsWith('tonnage-')) return compact.format(n);
@@ -39,23 +43,36 @@ function engraving(id: string): string | undefined {
   return undefined;
 }
 
-/** An octagonal medal: a rim, a struck face and the family glyph, drawn as one SVG. */
+/** A bronze coin: one of the struck scenes, or the plain coin with the family glyph and its number raised on it. */
 export function Face({ id, earned }: { id: string; earned: boolean }) {
-  const num = engraving(id);
+  const scene = SCENE[id];
+  const num = scene ? undefined : engraving(id);
+  const glyph = GLYPH[family(id)] ?? GLYPH.sessions;
   return (
     <span className="medal-face" data-earned={earned || undefined} aria-hidden>
-      <svg width="64" height="64" viewBox="0 0 60 60">
-        <polygon className="medal-rim" points={OCT(28.5)} />
-        <polygon className="medal-field" points={OCT(23)} />
-        <g transform={`translate(${num ? 16 : 15} ${num ? 11 : 15}) scale(${num ? 0.875 : 0.9375})`} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-          <path d={GLYPH[family(id)] ?? GLYPH.sessions} />
-        </g>
-        {num && <text className="medal-num" x="30" y="48.5" textAnchor="middle">{num}</text>}
-      </svg>
-      {!earned && <span className="medal-lock"><Lock /></span>}
+      <img className="medal-coin" src={scene ?? blank} alt="" width={64} height={64} decoding="async" />
+      {!scene && (
+        <svg className="medal-strike" viewBox="0 0 60 60">
+          <g transform={`translate(${num ? 16.4 : 13} ${num ? 10 : 13}) scale(${num ? 0.85 : 1.0625})`} fill="none" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+            <path className="medal-cut" d={glyph} transform="translate(0.7 0.9)" />
+            <path className="medal-raise" d={glyph} />
+          </g>
+          {num && <text className="medal-num" x="30" y="47" textAnchor="middle">{num}</text>}
+        </svg>
+      )}
+      {!earned && <span className="medal-lock"><Padlock /></span>}
     </span>
   );
 }
+
+/** A solid padlock for the corner of a medal still ahead. */
+const Padlock = () => (
+  <svg viewBox="0 0 16 16" width="12" height="12">
+    <path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" strokeWidth={1.6} />
+    <path d="M3.5 7h9a.8.8 0 0 1 .8.8v5.4a.8.8 0 0 1-.8.8h-9a.8.8 0 0 1-.8-.8V7.8a.8.8 0 0 1 .8-.8z" fill="currentColor" />
+    <path d="M8 9.3a1.1 1.1 0 0 1 .5 2.08V12.6h-1v-1.22A1.1 1.1 0 0 1 8 9.3z" className="medal-keyhole" />
+  </svg>
+);
 
 const when = (d: LocalDate) => `${dayOfMonth(d)} ${shortMonth(d)}`;
 
@@ -72,7 +89,7 @@ function Medal({ b }: { b: Badge }) {
           {Math.floor(b.progress * 100)}% there
         </span>
       ) : (
-        <span className="medal-date tnum">{earned ? `Earned ${when(b.earnedOn!)}` : 'Not yet'}</span>
+        <span className="medal-date laurel-pill tnum">{earned ? `Earned ${when(b.earnedOn!)}` : 'Not yet'}</span>
       )}
     </li>
   );

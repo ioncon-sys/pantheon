@@ -62,7 +62,7 @@ export function AscentScreen({ standing, life, badges, progress, events }: Props
       <section className="block" aria-labelledby="badges-h">
         <div className="block-head">
           <h2 id="badges-h" className="block-h">Badges</h2>
-          <p className="block-note tnum">{earned.length} earned</p>
+          <p className="block-note laurel-pill tnum">{earned.length} earned</p>
         </div>
         {earned.length === 0 && <p className="block-text">Your first badge comes with your first full week. Every round number lifted earns one too.</p>}
         <Medals badges={badges} />
