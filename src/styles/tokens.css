@@ -16,11 +16,13 @@
   --text-muted: #dccfb8;
   /* Inactive, non-interactive text only (days before the program starts). */
   --text-faint: #a08e74;
-  /* Weekly sets per muscle: one gold hue, brighter is more (dark theme). */
-  --vol-1: #5a4421;
-  --vol-2: #8c6627;
-  --vol-3: #c48f30;
-  --vol-4: #f2c76a;
+  /* Weekly sets per muscle: one gold hue, brighter is more (dark theme). These are the statue's
+     heat tones (scripts/body-figures.py), so the key matches the figure. */
+  --vol-0: #423b31;
+  --vol-1: #74501a;
+  --vol-2: #ab741d;
+  --vol-3: #e09c20;
+  --vol-4: #ffd24a;
   --gold: #e4b352;
   --teal: #3cc9b7;
   --ember: #f2744c;

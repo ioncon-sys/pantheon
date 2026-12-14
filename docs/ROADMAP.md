@@ -26,6 +26,7 @@ Open, from Casey's "Pantheon" note:
 - [x] Session and body-area filters live in one "Showing" dropdown (`src/ui/WeekScreen.tsx`).
 - [x] Every button square-cornered; labels centred on the button box to within half a pixel (`src/styles/tiles.css`).
 - [x] Every button is a bronze plaque from Casey's reference image (2026-12-14): gold rim, Greek key band, inner gold line, brown panel, gold inscription capitals. Pressing one sends a band of light across it (`src/styles/plaque.css`, `src/assets/plaque`). Labels were shortened where they did not fit the panel ("Log sets" lost its plus, "Only what's left").
+- [x] Muscle maps use Casey's statue artwork (2026-12-14, `design/body-figures.jpg`) in place of the armour-plate figure: Progress, the weekly review, each exercise and the session thumbnails. A worked muscle shows a brighter copy of the statue inside that muscle's outline, so the heat follows the body. The ramp is wider (dark bronze to bright gold) and the key uses the same tones (`src/ui/body/figure.ts`, `scripts/body-figures.py`).
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
 - [ ] Undecided: move the "Only what's left this week" switch into the Showing dropdown (Claude's suggestion, 2026-12-13; Casey has not answered).
 - [ ] Undecided: give the welcome page the bronze look and helmet logo (it still has the blue night-sky art and crown).
@@ -36,7 +37,7 @@ Look and feel, as Casey set it on 2026-12-13 (keep to these):
 - Button labels are centred on the button's own panel; `--cap-fix` corrects each font's high capitals (`tiles.css` for body text, `plaque.css` for the capitals).
 - A pressed button sinks slightly and a band of light crosses it once (still, brighter panel under reduced motion).
 - Gold = achievement or main action, teal = done, ember = overdue or lost gains, blue = Zeus only.
-- App icon and god coins are Casey's own artwork (`design/`); do not redraw them.
+- App icon, god coins and the muscle-map statues are Casey's own artwork (`design/`); do not redraw them.
 - Not yet checked on a real iPhone: the review deck's motion, the plaque buttons and their shine, the home-screen icon.
 
 ## M7: Cloud sync (built; waiting on a phone test)

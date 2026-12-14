@@ -80,9 +80,6 @@ body::after {
 .god-seal[data-tone='summit'] .seal-rim2, .god-seal[data-tone='summit'] .seal-field { fill: url(#pm-face-blue); stroke: rgb(4 14 40 / 0.8); }
 .god-seal { filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.55)); }
 
-.body-head, .body-plate polygon { fill: url(#pm-plate); stroke: #6f5c42; }
-.body-plate[data-lit='also'] polygon { fill: url(#pm-plate-also); stroke: #c79a4a; }
-.body-plate[data-lit='main'] polygon { fill: url(#pm-plate-gold); stroke: #fff1c2; filter: drop-shadow(0 0 3px rgb(230 170 70 / 0.6)); }
 .session-body, .body-map svg { filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)); }
 
 /* Progress ring: a teal arc in a cut groove */

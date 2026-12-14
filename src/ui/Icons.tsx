@@ -32,9 +32,6 @@ export function MetalDefs() {
         <linearGradient id="pm-rim-dark" x1="0.15" y1="0" x2="0.85" y2="1">{stops([['0', '#a8957a'], ['0.4', '#5d4a33'], ['1', '#7d6a50']])}</linearGradient>
         <linearGradient id="pm-rim-blue" x1="0.15" y1="0" x2="0.85" y2="1">{stops([['0', '#e6f8ff'], ['0.35', '#5fbcff'], ['0.7', '#1b5fd0'], ['1', '#7fd0ff']])}</linearGradient>
         {/* Armour plates on the body figures */}
-        <linearGradient id="pm-plate" x1="0" y1="0" x2="0" y2="1">{stops([['0', '#4b3924'], ['1', '#2a1e12']])}</linearGradient>
-        <linearGradient id="pm-plate-gold" x1="0" y1="0" x2="0" y2="1">{stops([['0', '#ffe9a8'], ['0.45', '#e4b352'], ['1', '#a8741f']])}</linearGradient>
-        <linearGradient id="pm-plate-also" x1="0" y1="0" x2="0" y2="1">{stops([['0', '#a98443'], ['1', '#6b4e22']])}</linearGradient>
       </defs>
     </svg>
   );

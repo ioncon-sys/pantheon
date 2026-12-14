@@ -26,7 +26,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,jpg,svg}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,jpg,webp,svg}'] },
     }),
   ],
   // Two pages: the app, and the welcome page (welcome.html) that leads into it.

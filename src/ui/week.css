@@ -68,7 +68,6 @@ details.section[open] > summary::after { transform: rotate(-135deg); }
 .group-title, .group-name, .group-meta { display: block; }
 .group-title { flex: 1; min-width: 0; }
 .session-body { width: 52px; height: 50px; flex: none; margin-top: 2px; }
-.session-body .body-plate polygon { stroke-width: 1.4; }
 .group-name { font-size: var(--text-l); font-weight: 700; line-height: 1.25; }
 .group-meta { margin-top: 2px; font-size: var(--text-s); color: var(--text-muted); }
 .group-meta .ember { color: var(--ember); font-weight: 600; }

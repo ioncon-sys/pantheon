@@ -1,78 +1,51 @@
+import { useId } from 'react';
+import { BACK, FIGURE_H, FIGURE_W, FRONT } from './figure';
 import { REGION_NAME, muscleMap, sessionMap, type Region } from './regions';
 
-/**
- * Front and back figures drawn as armour plates on a 120 x 240 grid. Each plate is the
- * figure's left half; the right half is the mirror image about x = 60.
- */
-type Plate = readonly [Region | null, string];
+type Art = typeof FRONT | typeof BACK;
 
-const FRONT: readonly Plate[] = [
-  [null, '54,31 59,31 59,39 52,39'],
-  ['sideDelt', '36,41 29,46 27,56 30,63 35,56'],
-  ['frontDelt', '38,40 49,39 45,46 38,55 36,55'],
-  ['chest', '51,41 59,42 59,62 50,66 41,62 39,57 46,47'],
-  ['biceps', '30,65 36,59 38,64 37,81 33,89 28,85 27,73'],
-  ['forearms', '27,89 33,93 31,110 27,126 22,126 22,110'],
-  [null, '21,128 27,128 27,138 21,138'],
-  ['abs', '51,68 59,68 59,79 51,79'],
-  ['abs', '51,81 59,81 59,92 51,92'],
-  ['abs', '51,94 59,94 59,106 52,108'],
-  ['obliques', '42,65 49,68 49,100 45,106 41,96 40,80'],
-  [null, '45,108 59,110 59,118 47,118'],
-  ['quads', '41,119 51,122 53,150 52,172 45,178 39,170 37,146 38,128'],
-  ['adductors', '53,120 59,120 59,128 55,152 53,146'],
-  [null, '42,179 52,177 52,184 43,186'],
-  ['calves', '41,188 50,188 50,204 48,224 44,226 40,210'],
-  [null, '41,229 50,229 50,235 37,235'],
-];
+type Paint = (region: Region) => { lit?: 'main' | 'also'; step?: number; title?: string };
 
-const BACK: readonly Plate[] = [
-  [null, '54,31 59,31 59,39 52,39'],
-  ['upperBack', '52,33 59,31 59,63 53,59 41,45 47,39'],
-  ['rearDelt', '37,41 29,46 27,56 30,63 39,51'],
-  ['triceps', '30,65 37,60 38,65 37,81 33,89 28,85 27,73'],
-  ['forearms', '27,89 33,93 31,110 27,126 22,126 22,110'],
-  [null, '21,128 27,128 27,138 21,138'],
-  ['lats', '41,48 52,61 59,66 59,76 52,90 45,96 41,82 38,62'],
-  ['lowerBack', '53,93 59,79 59,108 52,108 49,100'],
-  ['glutes', '43,109 59,111 59,133 48,135 40,127'],
-  ['hamstrings', '40,136 51,137 53,160 51,176 45,178 40,170 38,150'],
-  ['adductors', '53,137 59,137 58,154 54,158'],
-  [null, '42,179 52,177 52,184 43,186'],
-  ['calves', '40,187 51,187 52,201 49,222 44,224 40,206'],
-  [null, '41,229 50,229 50,235 37,235'],
-];
+/** An exercise's main muscle is drawn at the top heat step, its other muscles at the second. */
+const LIT_STEP = { main: 4, also: 2 } as const;
+const GAP = 20;
 
-type Paint = (region: Region) => { lit?: string; step?: number; title?: string };
-
-function Figure({ plates, paint, x }: { plates: readonly Plate[]; paint: Paint; x: number }) {
+/** One statue: the dark bronze figure, with a brighter copy of it showing through each worked muscle's outline. */
+function Figure({ art, paint, x, id }: { art: Art; paint: Paint; x: number; id: string }) {
+  const zones = art.outlines.map(([region, points]) => ({ region, points, ...paint(region) }));
+  const stepOf = (z: (typeof zones)[number]) => (z.lit ? LIT_STEP[z.lit] : z.step ?? 0);
   return (
     <g transform={`translate(${x} 0)`}>
-      <path className="body-head" d="M60 5 l8 3.5 3.5 8 -3.5 8 -8 3.5 -8 -3.5 -3.5 -8 3.5 -8z" />
-      {plates.map(([region, points], i) => {
-        const p = region ? paint(region) : {};
-        return (
-          <g key={i} className="body-plate" data-region={region ?? undefined} data-lit={p.lit} data-step={p.step}>
-            {p.title && <title>{p.title}</title>}
-            <polygon points={points} />
-            <polygon points={points} transform="matrix(-1 0 0 1 120 0)" />
+      <image href={art.cold} width={FIGURE_W} height={FIGURE_H} />
+      {art.heat.map((href, i) => {
+        const at = zones.filter((z) => stepOf(z) === i + 1);
+        return at.length > 0 && (
+          <g key={i}>
+            <clipPath id={`${id}-${i}`}>{at.map((z, j) => <polygon key={j} points={z.points} />)}</clipPath>
+            <image href={href} width={FIGURE_W} height={FIGURE_H} clipPath={`url(#${id}-${i})`} />
           </g>
         );
       })}
+      {zones.map((z, i) => (
+        <polygon key={i} className="body-zone" data-region={z.region} data-lit={z.lit} data-step={z.step} points={z.points}>
+          {z.title && <title>{z.title}</title>}
+        </polygon>
+      ))}
     </g>
   );
 }
 
-/** Both figures side by side, optionally labelled Front and Back. */
+/** Both statues side by side, optionally labelled Front and Back. */
 export function Figures({ paint, labels, className, label }: { paint: Paint; labels?: boolean; className?: string; label: string }) {
+  const id = useId().replace(/:/g, '');
   return (
-    <svg className={className} viewBox={`0 0 250 ${labels ? 256 : 240}`} role="img" aria-label={label}>
-      <Figure plates={FRONT} paint={paint} x={0} />
-      <Figure plates={BACK} paint={paint} x={130} />
+    <svg className={className} viewBox={`0 0 ${FIGURE_W * 2 + GAP} ${FIGURE_H + (labels ? 52 : 0)}`} role="img" aria-label={label}>
+      <Figure art={FRONT} paint={paint} x={0} id={`${id}f`} />
+      <Figure art={BACK} paint={paint} x={FIGURE_W + GAP} id={`${id}b`} />
       {labels && (
         <>
-          <text className="body-side" x="60" y="254" textAnchor="middle">Front</text>
-          <text className="body-side" x="190" y="254" textAnchor="middle">Back</text>
+          <text className="body-side" x={FIGURE_W / 2} y={FIGURE_H + 42} textAnchor="middle">Front</text>
+          <text className="body-side" x={FIGURE_W * 1.5 + GAP} y={FIGURE_H + 42} textAnchor="middle">Back</text>
         </>
       )}
     </svg>
