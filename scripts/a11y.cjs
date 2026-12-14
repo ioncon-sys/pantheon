@@ -11,7 +11,7 @@ const date = process.env.FIXTURE ? '2027-02-24' : '2026-12-03';
 const pages = [
   ['This week', `/?date=${date}`, null],
   ['Item details', `/?date=${date}`, async (p) => p.locator('.item-head:visible').first().click()],
-  ['Set logger', `/?date=${date}`, async (p) => { await p.locator('.item-head:visible').first().click(); await p.getByRole('button', { name: 'Log sets' }).click(); }],
+  ['Set logger', `/?date=${date}`, async (p) => { await p.locator('.item-head:visible').first().click(); await p.getByRole('button', { name: /Log sets/ }).first().click(); }],
   ['Time off sheet', `/?date=${date}`, async (p) => p.getByRole('button', { name: 'Sick or hurt' }).click()],
   ['Item menu', `/?date=${date}`, async (p) => { await p.locator('.item-head:visible').first().click(); await p.getByRole('button', { name: /Skip or excuse/ }).first().click(); }],
   ['Workout mode', `/?date=${date}`, async (p) => p.getByRole('button', { name: /Start session|Continue session/ }).first().click()],

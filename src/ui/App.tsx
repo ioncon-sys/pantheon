@@ -38,6 +38,7 @@ import '../styles/transitions.css';
 import '../styles/myth.css';
 import '../styles/dusk.css';
 import '../styles/tiles.css';
+import '../styles/plaque.css';
 
 const ITEM_NAMES = new Map(seed.sessions.flatMap((x) => x.items.map((i) => [i.id, i.exercise] as const)));
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];

@@ -365,7 +365,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       </div>
       {!view.weekEnded && (
         <button type="button" className="chip left-chip" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
-          <span className="switch" aria-hidden />Only what's left this week <span className="left-n tnum">{openCount}</span>
+          <span className="switch" aria-hidden />Only what's left <span className="left-n tnum">{openCount}</span>
         </button>
       )}
 

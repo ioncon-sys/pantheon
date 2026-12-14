@@ -25,17 +25,19 @@ Open, from Casey's "Pantheon" note:
 - [x] One label spec for every button and square bronze brick icon buttons in place of circles (`src/styles/tiles.css`).
 - [x] Session and body-area filters live in one "Showing" dropdown (`src/ui/WeekScreen.tsx`).
 - [x] Every button square-cornered; labels centred on the button box to within half a pixel (`src/styles/tiles.css`).
+- [x] Every button is a bronze plaque from Casey's reference image (2026-12-14): gold rim, Greek key band, inner gold line, brown panel, gold inscription capitals. Pressing one sends a band of light across it (`src/styles/plaque.css`, `src/assets/plaque`). Labels were shortened where they did not fit the panel ("Log sets" lost its plus, "Only what's left").
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
 - [ ] Undecided: move the "Only what's left this week" switch into the Showing dropdown (Claude's suggestion, 2026-12-13; Casey has not answered).
 - [ ] Undecided: give the welcome page the bronze look and helmet logo (it still has the blue night-sky art and crown).
 
 Look and feel, as Casey set it on 2026-12-13 (keep to these):
 - Bronze dusk gradient page, never flat black. Struck-metal relief for icons. Icon-only bottom bar.
-- Every button is square-cornered (10px radius, `--brick-r`). Icon-only buttons are bronze bricks with a gold rim. Only switch knobs, god coins, medals and the progress ring are round.
-- Button labels are centred on the button's own box; `--cap-fix` in `src/styles/tiles.css` corrects the font's high capitals. `tiles.css` loads last and holds the button rules.
+- Every button is a bronze plaque with a Greek key frame (`src/styles/plaque.css`, loaded last; Casey's reference of 2026-12-14 replaced the plain square buttons). Labels are Cinzel capitals, 13px at the smallest, and must fit inside the panel. The small fold arrows and tick boxes stay plain bronze bricks (too small to carry a key), and the bottom bar is unchanged. Only switch knobs, god coins, medals and the progress ring are round.
+- Button labels are centred on the button's own panel; `--cap-fix` corrects each font's high capitals (`tiles.css` for body text, `plaque.css` for the capitals).
+- A pressed button sinks slightly and a band of light crosses it once (still, brighter panel under reduced motion).
 - Gold = achievement or main action, teal = done, ember = overdue or lost gains, blue = Zeus only.
 - App icon and god coins are Casey's own artwork (`design/`); do not redraw them.
-- Not yet checked on a real iPhone: the review deck's motion, the square buttons, the home-screen icon.
+- Not yet checked on a real iPhone: the review deck's motion, the plaque buttons and their shine, the home-screen icon.
 
 ## M7: Cloud sync (built; waiting on a phone test)
 Firebase Auth (Google) and Firestore on the free Spark plan, project `project-pantheon-ad834`.

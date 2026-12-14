@@ -8,7 +8,7 @@ import { formatRx } from '../week/rx';
 import type { VariantInfo } from '../week/targets';
 import type { ItemView } from '../week/views';
 import { check, reset, setTarget } from './actions';
-import { ChevronDown, Options, Plus, Tick } from './Icons';
+import { ChevronDown, Options, Tick } from './Icons';
 import { Stepper } from './Stepper';
 import { Collapse } from './Collapse';
 import { BodyMap } from './body/BodyMap';
@@ -129,7 +129,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
 
         {!readOnly && !done && !settled && (
           <div className="item-actions item-quick">
-            {loggable && <button type="button" className="btn btn-log" aria-label={`Log sets: ${plan.rx.exercise}`} onClick={onLog}><Plus /> Log sets</button>}
+            {loggable && <button type="button" className="btn btn-log" aria-label={`Log sets: ${plan.rx.exercise}`} onClick={onLog}>Log sets</button>}
             <button type="button" className="btn" aria-label={`Skip or excuse: ${plan.rx.exercise}`} onClick={() => onMenu(view)}>Skip</button>
             {target && info.mode !== 'none' && (
               <button type="button" className="btn" aria-expanded={editing} aria-label={`Change target: ${plan.rx.exercise}`} onClick={() => setEditing(!editing)}>Target</button>

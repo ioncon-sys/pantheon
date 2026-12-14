@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="50" height="50" fill="none">
+  <!-- Plaque frame for border-image (slice 18): gold rim, Greek key band, inner gold line. The middle 14 units of each edge are one key. -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="50">
+      <stop offset="0" stop-color="#fbe7a8"/><stop offset=".5" stop-color="#d4a850"/><stop offset="1" stop-color="#9a7230"/>
+    </linearGradient>
+    <clipPath id="c"><rect width="50" height="50" rx="7"/></clipPath>
+    <path id="k" d="M28.5 13.5V5.5H20v4h4.5"/>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect x="9" y="9" width="32" height="32" stroke="#3b2912" stroke-width="18"/>
+    <rect x="2.9" y="2.9" width="44.2" height="44.2" rx="4.4" stroke="#170e05" stroke-width="1"/>
+    <rect x="1.25" y="1.25" width="47.5" height="47.5" rx="5.9" stroke="url(#g)" stroke-width="2.5"/>
+    <g stroke="url(#g)" stroke-width="1.8">
+      <rect x="13.5" y="13.5" width="23" height="23"/>
+      <use href="#k"/><use href="#k" transform="rotate(90 25 25)"/><use href="#k" transform="rotate(180 25 25)"/><use href="#k" transform="rotate(270 25 25)"/>
+      <path d="M5.6 5.6h4.6v4.6H5.6zM39.8 5.6h4.6v4.6h-4.6zM5.6 39.8h4.6v4.6H5.6zM39.8 39.8h4.6v4.6h-4.6z"/>
+    </g>
+    <rect x="17" y="17" width="16" height="16" stroke="url(#g)" stroke-width="1.4"/>
+  </g>
+</svg>

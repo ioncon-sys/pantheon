@@ -3,7 +3,8 @@ import '../styles/press.css';
 const TARGET = 'button, a[href], summary';
 /** A quick tap still shows its press for this long. */
 const HOLD_MS = 130;
-const FADE_MS = 320;
+/** How long the released state lasts: the press fades in 320ms; the plaque's band of light (styles/plaque.css) needs the rest. */
+const FADE_MS = 560;
 /** On touch, wait this long before showing a press, so starting a scroll on a button doesn't flash it. */
 const SCROLL_GUARD_MS = 60;
 
