@@ -22,6 +22,7 @@ Open, from Casey's "Pantheon" note:
 - [x] App logo: a golden Greek helmet (Casey's image, `design/app-icon.webp`; was a lightning bolt).
 - [x] God coins: Casey's artwork for all eight gods replaces the line emblems (`src/assets/gods`, originals in `design/gods`).
 - [x] Weekly review is an animated full-screen deck: it flies in, and each slide plays as you scroll to it (`src/ui/ReviewSheet.tsx`, `src/ui/deck.css`).
+- [x] One label spec for every button and square bronze brick icon buttons in place of circles (`src/styles/tiles.css`).
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
 
 ## M7: Cloud sync (built; waiting on a phone test)

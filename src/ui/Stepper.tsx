@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Minus, Plus } from './Icons';
 
 interface Props {
   label: string;
@@ -45,7 +46,7 @@ export function Stepper({ label, value, onChange, options, step = 1, min = 0, ma
 
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <button type="button" className="stepper-btn" aria-label={`Less ${label}`} onClick={() => move(-1)}>−</button>
+      <button type="button" className="stepper-btn" aria-label={`Less ${label}`} onClick={() => move(-1)}><Minus /></button>
       <span className="stepper-field">
       <input
         className="stepper-input tnum"
@@ -60,7 +61,7 @@ export function Stepper({ label, value, onChange, options, step = 1, min = 0, ma
       />
       {unit && <span className="stepper-unit" aria-hidden>{unit}</span>}
       </span>
-      <button type="button" className="stepper-btn" aria-label={`More ${label}`} onClick={() => move(1)}>+</button>
+      <button type="button" className="stepper-btn" aria-label={`More ${label}`} onClick={() => move(1)}><Plus /></button>
     </div>
   );
 }

@@ -1,0 +1,102 @@
+/* Loaded last. Two jobs:
+   1. One label spec for every button, so text and icons sit the same way everywhere.
+   2. Icon buttons are small bronze-and-gold bricks, not circles. */
+
+/* ---------- 1. How a label sits in a button ----------
+   Reference: 16px label on a 48px control, 15px on a 44px one; label and icon centred as one group;
+   18px icon, 8px from the label; the icon side carries 4px less padding so the group looks centred;
+   one line, never wrapped; cap height centred on the control. */
+.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  font-family: var(--font); font-size: var(--text-m); font-weight: 700; line-height: 1; letter-spacing: 0.01em; text-transform: none;
+  white-space: nowrap; text-align: center;
+  min-height: 48px; padding: 1px var(--s5) 0; /* 1px: Alegreya's capitals ride high in their line box */
+}
+.btn-sm, .chip, .seg-btn, .pick, .rest-btn, .sheet-btn, .item-quick .btn { min-height: var(--tap); font-size: 0.9375rem; padding-inline: var(--s4); }
+.btn-primary { font-weight: 800; letter-spacing: 0.015em; }
+.group-start .btn-primary, .sheet .btn-primary, .deck-next { min-height: 52px; font-size: var(--text-m); }
+.sheet-close { display: flex; width: 100%; }
+/* Chips share a row equally, so they keep a small side padding and let the grid set the width */
+.chip { padding-inline: var(--s2); }
+.left-chip, .toggle-chip { padding-inline: var(--s4); }
+/* Icon + label: icon is 18px, sits on the label's centre line, and its side is 4px tighter */
+:is(.btn, .btn-primary, .seg-btn, .sheet-btn, .chip, .deck-next) > svg { width: 18px; height: 18px; flex: none; margin: -1px 0 0; }
+:is(.btn, .btn-primary, .seg-btn, .sheet-btn):has(> svg:first-child) { padding-left: calc(var(--s5) - 4px); }
+:is(.btn-sm, .seg-btn, .sheet-btn, .item-quick .btn):has(> svg:first-child) { padding-left: calc(var(--s4) - 4px); }
+:is(.btn, .btn-primary, .deck-next):has(> svg:last-child:not(:first-child)) { padding-right: calc(var(--s5) - 4px); }
+/* A switch or a count inside a button is part of the same centred group */
+:is(.btn, .chip) > .switch { flex: none; margin: -1px 0 0; }
+.left-n { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 1px 6px 0; line-height: 1; border-radius: 7px; }
+/* Section fold bars: label left, state right, both on one centre line */
+.fold-btn { align-items: center; line-height: 1; padding-top: 1px; }
+.week-title-btn { align-items: center; }
+
+/* ---------- 2. Bronze bricks ----------
+   A struck tile: gold rim, a dark groove inside it, a fine inner line, lit from above-left. */
+:root {
+  --brick-bg: linear-gradient(168deg, #6a4a25 0%, #46301a 38%, #2a1c0e 100%);
+  --brick-rim: inset 0 0 0 1.5px #d2a044, inset 0 0 0 3px rgb(24 14 4 / 0.9), inset 0 0 0 4px rgb(255 226 160 / 0.2),
+    inset 0 5px 4px -3px rgb(255 236 190 / 0.28), 0 2px 0 #140c04, 0 6px 10px -4px rgb(0 0 0 / 0.8);
+  --brick-on-bg: linear-gradient(168deg, #ffe9a8 0%, #ecbd58 45%, #bd8226 100%);
+  --brick-on-rim: inset 0 0 0 1.5px #fff1c4, inset 0 0 0 3px rgb(150 98 20 / 0.7), inset 0 0 0 4px rgb(255 248 220 / 0.5),
+    0 2px 0 #6b440d, 0 6px 14px -4px rgb(240 180 80 / 0.6);
+  --brick-r: 10px;
+}
+.icon-btn, .disclose, .stepper-btn, .logger-done, .check-box {
+  clip-path: none; border-radius: var(--brick-r); display: grid; place-items: center; padding: 0;
+  background: var(--brick-bg); box-shadow: var(--brick-rim); color: #f6d58a;
+}
+.icon-btn, .stepper-btn, .logger-done { width: var(--tap); height: var(--tap); }
+/* Rivets in the four corners of the full-size bricks */
+.icon-btn, .stepper-btn, .logger-done {
+  background:
+    radial-gradient(circle at 7px 7px, rgb(255 226 160 / 0.6) 0 1px, transparent 1.6px),
+    radial-gradient(circle at calc(100% - 7px) 7px, rgb(255 226 160 / 0.6) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 7px calc(100% - 7px), rgb(255 226 160 / 0.4) 0 1px, transparent 1.6px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), rgb(255 226 160 / 0.4) 0 1px, transparent 1.6px),
+    var(--brick-bg);
+}
+.disclose { width: 36px; height: 36px; border-radius: 9px; }
+.disclose-side { width: 32px; height: 32px; border-radius: 8px; }
+.week-title-btn .disclose { width: 30px; height: 30px; border-radius: 8px; }
+:is(.icon-btn, .disclose, .stepper-btn, .logger-done) > svg { display: block; stroke: url(#pm-gold-24); filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7)); }
+:is(.icon-btn, .stepper-btn) > svg { width: 20px; height: 20px; }
+.disclose > svg { width: 18px; height: 18px; }
+.icon-btn:disabled { opacity: 1; background: linear-gradient(168deg, #3a2a18, #22170c); box-shadow: inset 0 0 0 1.5px #6b5636, inset 0 0 0 3px rgb(24 14 4 / 0.9); }
+.icon-btn:disabled > svg { stroke: #7d6a50; }
+.stepper-btn { font-size: 0; }
+
+/* The tick box: an empty brick with a faint tick, teal once done */
+.check-box { width: 32px; height: 32px; border-radius: 9px; color: rgb(246 213 138 / 0.45); }
+.check-box svg { width: 20px; height: 20px; display: block; }
+@media (hover: hover) { .check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 1.5px var(--teal), inset 0 0 0 3px rgb(24 14 4 / 0.9), 0 2px 0 #140c04; color: var(--teal); } }
+.check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box, .item[data-group] .check[aria-checked='true'] .check-box,
+.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true'] {
+  background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%); color: #06231f;
+  box-shadow: inset 0 0 0 1.5px #c9fff6, inset 0 0 0 3px rgb(12 88 80 / 0.7), 0 2px 0 #0a3b36, 0 6px 12px -4px rgb(60 201 183 / 0.5);
+}
+:is(.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true']) > svg { stroke: #06231f; filter: none; }
+.item[data-settled] .check:not([aria-checked='true']) .check-box { background: linear-gradient(168deg, #3a2a18, #22170c); box-shadow: inset 0 0 0 1.5px #6b5636, inset 0 0 0 3px rgb(24 14 4 / 0.9); }
+
+/* The dock: each tab is a brick slot; the current one is the gold brick */
+.tabs { border-radius: 20px; padding: 7px; }
+.tab, .tab:not([aria-current='page']) { min-height: 50px; border-radius: 13px; }
+.tab[aria-current='page'] { border-radius: 13px; background: var(--brick-on-bg); box-shadow: var(--brick-on-rim); }
+
+/* Pressed: the brick sinks and lights up */
+:is(.icon-btn, .stepper-btn, .logger-done, .disclose)[data-press='down'], [data-press='down'] > .disclose {
+  background: var(--brick-on-bg); box-shadow: var(--brick-on-rim); translate: 0 2px;
+}
+:is(.icon-btn, .stepper-btn, .logger-done, .disclose)[data-press='down'] > svg, [data-press='down'] > .disclose > svg { stroke: #2a1a06; filter: none; }
+
+/* Open/closed: the chevron turns, the brick stays lit from above */
+[aria-expanded='true'] > .disclose, .fold-btn[aria-expanded='true'] .disclose { transform: none; }
+.disclose > svg { transition: rotate var(--dur-base) var(--ease-out); }
+[aria-expanded='true'] > .disclose > svg, .fold-btn[aria-expanded='true'] .disclose > svg { rotate: 180deg; }
+
+/* Narrow phones: the week title stays on one line beside its bricks */
+.week-title-btn { white-space: nowrap; }
+@media (max-width: 350px) {
+  .week-title-btn { font-size: 2.125rem; }
+  .god-chip { white-space: nowrap; }
+}
