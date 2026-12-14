@@ -87,6 +87,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
   const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
   const [area, setArea] = useState<Area>();
+  const [showOpen, setShowOpen] = useState(false);
   const [leftOnly, setLeftOnly] = usePref('leftOnly', false);
   const [menu, setMenu] = useState<{ item: ItemView; session: SessionView }>();
   const [logging, setLogging] = useState<LoggerItem>();
@@ -339,21 +340,34 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       {weekNo === currentWeek && <HabitStrip seed={seed} state={state} today={today} week={currentWeek} />}
 
-      <nav className="pickers" aria-label="Session">
-        {filters.map(({ f, label }) => (
-          <button key={label} type="button" className="chip" aria-pressed={same(f, filter)} onClick={() => pick(f)}>{label}</button>
-        ))}
-        {!view.weekEnded && (
-          <button type="button" className="chip left-chip" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
-            <span className="switch" aria-hidden />Only what's left this week <span className="left-n tnum">{openCount}</span>
-          </button>
+      <div className="showing" data-open={showOpen || undefined}>
+        <button type="button" className="fold-btn showing-btn" aria-expanded={showOpen} aria-controls="showing-panel" onClick={() => setShowOpen(!showOpen)}>
+          <span className="showing-k">Showing</span>
+          <span className="showing-v">{filters.find((x) => same(x.f, filter))?.label ?? 'All'} · {AREAS.find((a) => a.area === area)?.label ?? 'Full body'}</span>
+          <span className="disclose" aria-hidden><ChevronDown /></span>
+        </button>
+        {showOpen && (
+          <div id="showing-panel" className="showing-panel">
+            <p className="mini-h" id="showing-s">Session</p>
+            <div className="showing-grid" role="group" aria-labelledby="showing-s">
+              {filters.map(({ f, label }) => (
+                <button key={label} type="button" className="chip" aria-pressed={same(f, filter)} onClick={() => pick(f)}>{label}</button>
+              ))}
+            </div>
+            <p className="mini-h" id="showing-a">Body area</p>
+            <div className="showing-grid" role="group" aria-labelledby="showing-a">
+              {AREAS.map((a) => (
+                <button key={a.label} type="button" className="chip" aria-pressed={area === a.area} onClick={() => setArea(a.area)}>{a.label}</button>
+              ))}
+            </div>
+          </div>
         )}
-      </nav>
-      <nav className="filters" aria-label="Body area">
-        {AREAS.map((a) => (
-          <button key={a.label} type="button" className="chip" aria-pressed={area === a.area} onClick={() => setArea(a.area)}>{a.label}</button>
-        ))}
-      </nav>
+      </div>
+      {!view.weekEnded && (
+        <button type="button" className="chip left-chip" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
+          <span className="switch" aria-hidden />Only what's left this week <span className="left-n tnum">{openCount}</span>
+        </button>
+      )}
 
       {plan.week.isDeload && !view.weekEnded && (
         <p className="banner">Deload week. Half the sets, lighter loads, sprint reps halved. Recover so next week moves forward.</p>
