@@ -1,0 +1,100 @@
+/* The weekly review deck: a full-screen stack of slides that snap as you scroll. */
+.deck {
+  margin: 0; padding: 0; border: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+  color: var(--text); overflow: hidden;
+  background:
+    radial-gradient(90% 34% at 78% -6%, rgb(240 176 84 / 0.26), transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 36%, var(--bg) 78%) var(--bg);
+}
+.deck::backdrop { background: rgb(10 6 2 / 0.7); }
+/* It flies up onto the screen, overshoots a touch and settles. */
+@media (prefers-reduced-motion: no-preference) {
+  .deck[open] { animation: deck-fly 620ms cubic-bezier(0.2, 1.25, 0.3, 1) both; }
+  @keyframes deck-fly { from { transform: translateY(100%) scale(0.9) rotate(-2deg); opacity: 0.4; border-radius: 40px; } 60% { opacity: 1; } to { transform: none; border-radius: 0; } }
+}
+.deck-track { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; }
+.deck-track::-webkit-scrollbar { display: none; }
+.deck-slide {
+  position: relative; min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+  display: grid; place-items: center;
+  padding: calc(env(safe-area-inset-top) + 72px) var(--gutter) calc(env(safe-area-inset-bottom) + 112px);
+}
+/* A soft light behind each slide, in the slide's own colour */
+.deck-slide::before {
+  content: ''; position: absolute; inset: 12% 0 auto; height: 60%; pointer-events: none; opacity: 0; transform: scale(0.7);
+  background: radial-gradient(50% 50% at 50% 50%, var(--glow, rgb(240 180 80 / 0.20)), transparent 70%);
+  transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out);
+}
+.deck-slide[data-on]::before { opacity: 1; transform: none; }
+.deck-slide[data-tone='teal'] { --glow: rgb(60 201 183 / 0.18); }
+.deck-slide[data-tone='ember'] { --glow: rgb(242 116 76 / 0.18); }
+.deck-inner { position: relative; width: 100%; max-width: 440px; display: grid; justify-items: center; gap: var(--s4); text-align: center; }
+
+/* Each piece rises in, one after the other, when its slide arrives */
+.rise { width: 100%; display: grid; justify-items: center; opacity: 0; transform: translateY(28px) scale(0.97); }
+.deck-slide[data-on] .rise { opacity: 1; transform: none; transition: opacity 520ms var(--ease-out), transform 720ms cubic-bezier(0.2, 1.2, 0.3, 1); transition-delay: calc(var(--i, 0) * 130ms + 120ms); }
+@media (prefers-reduced-motion: reduce) {
+  .rise { opacity: 1; transform: none; }
+  .deck-slide::before { opacity: 1; transform: none; transition: none; }
+}
+
+.deck-eyebrow { font-family: var(--font-label); font-weight: 700; font-size: var(--text-s); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.deck-title { font-family: var(--font-display); font-weight: 700; font-size: 4.5rem; line-height: 0.95; text-shadow: 0 3px 0 rgb(0 0 0 / 0.45), 0 0 40px rgb(240 180 80 / 0.3); }
+.deck-lead { font-size: var(--text-l); line-height: 1.45; max-width: 30ch; text-wrap: balance; }
+.deck-lead b { font-weight: 700; color: #fff; }
+.deck-big { font-weight: 800; font-size: clamp(3.25rem, 17vw, 5rem); line-height: 1; letter-spacing: -0.02em; color: #ffe9a8; text-shadow: 0 3px 0 rgb(0 0 0 / 0.4), 0 0 36px rgb(240 180 80 / 0.4); }
+.deck-big small { font-size: 0.32em; font-weight: 600; letter-spacing: 0; color: var(--text-muted); text-shadow: none; }
+.deck-slide[data-tone='ember'] .deck-big { color: #ffc2a8; text-shadow: 0 3px 0 rgb(0 0 0 / 0.4), 0 0 36px rgb(242 116 76 / 0.4); }
+.deck-seal .medal-face { margin: 0; width: 96px; height: 96px; }
+.deck-seal .medal-face svg { width: 96px; height: 96px; }
+.deck-chip { padding: var(--s2) var(--s4); border-radius: var(--pill); background: rgb(8 5 2 / 0.45); box-shadow: inset 0 0 0 1px var(--line-strong); font-size: var(--text-s); color: var(--text-muted); }
+.deck-chip b { color: var(--text); margin-left: 6px; }
+.deck-lost { color: var(--ember); font-weight: 700; font-size: var(--text-s); }
+
+.deck-ring { position: relative; width: min(62vw, 240px); aspect-ratio: 1; }
+.deck-ring svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 18px rgb(60 201 183 / 0.35)); }
+.deck-ring-track { fill: none; stroke: rgb(0 0 0 / 0.45); stroke-width: 14; }
+.deck-ring-arc { fill: none; stroke: url(#pm-teal); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms; }
+.deck-ring-num { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; font-weight: 800; font-size: 3.75rem; line-height: 1; }
+.deck-ring-num small { font-size: 0.4em; color: var(--text-muted); margin-left: 2px; }
+@media (prefers-reduced-motion: reduce) { .deck-ring-arc { transition: none; } }
+
+.deck-pair { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.deck-pair > div, .deck-panel, .deck-list { background: var(--card-bg); box-shadow: var(--card-rim); border-radius: var(--radius); }
+.deck-pair > div { padding: var(--s4) var(--s3); display: grid; gap: var(--s1); }
+.deck-pair dt { font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.deck-pair dd { font-weight: 800; font-size: 2rem; line-height: 1.1; }
+.deck-panel { width: 100%; padding: var(--s4); text-align: left; }
+.deck-panel .muscle-week-body { margin-top: 0; }
+
+.deck-flame { width: 112px; height: 112px; display: grid; place-items: center; border-radius: 50%; color: var(--gold);
+  background: radial-gradient(circle at 34% 26%, #7a5522, #3f2a12 55%, #1d1308); box-shadow: inset 0 0 0 3px #e8b54f, inset 0 0 0 5px rgb(40 24 4 / 0.8), 0 10px 22px rgb(0 0 0 / 0.6), 0 0 34px -4px rgb(240 180 80 / 0.6); }
+.deck-flame .ico { width: 60px; height: 60px; stroke: url(#pm-gold-24); }
+.deck-flame[data-out='broken'], .deck-flame[data-out='open'] { color: var(--text-muted); box-shadow: inset 0 0 0 3px #7d6a50, 0 10px 22px rgb(0 0 0 / 0.6); }
+.deck-flame[data-out='broken'] .ico, .deck-flame[data-out='open'] .ico { stroke: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .deck-slide[data-on] .deck-flame:not([data-out='broken']):not([data-out='open']) .ico { animation: deck-flicker 1.8s ease-in-out 900ms infinite; transform-origin: 50% 90%; }
+  @keyframes deck-flicker { 0%, 100% { transform: scale(1) rotate(0); } 35% { transform: scale(1.08, 1.14) rotate(-3deg); } 70% { transform: scale(0.97, 1.05) rotate(2deg); } }
+}
+
+.deck-list { width: 100%; padding: var(--s3) var(--s4); text-align: left; }
+.deck-list-h { font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ember); display: flex; gap: var(--s2); align-items: center; }
+.deck-list ul { margin-top: var(--s2); display: grid; }
+.deck-list li { display: grid; gap: 2px; padding: var(--s2) 0; font-size: var(--text-s); color: var(--text-muted); border-top: 1px solid rgb(255 232 180 / 0.10); }
+.deck-list li b { color: var(--text); font-weight: 600; }
+.deck-slide[data-id='slipped'] .deck-inner { gap: var(--s3); }
+
+/* Chrome: progress along the top, Close, and the button that moves you on */
+.deck-dots { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 14px); left: var(--gutter); right: calc(var(--gutter) + 92px); display: flex; gap: 4px; }
+.deck-dots li { flex: 1; }
+.deck-dot { display: block; width: 100%; height: 44px; position: relative; }
+.deck-dot::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: rgb(255 232 180 / 0.22); box-shadow: inset 0 0 0 1px rgb(148 128 95 / 0.9); transition: background 300ms; }
+.deck-dot[data-seen]::before { background: color-mix(in srgb, var(--gold) 55%, transparent); }
+.deck-dot[aria-current]::before { background: linear-gradient(180deg, #ffe7a3, #e4b352); box-shadow: 0 0 10px rgb(240 180 80 / 0.7); }
+.deck-close { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 14px); right: var(--gutter); }
+.deck-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: var(--s6) var(--gutter) calc(env(safe-area-inset-bottom) + var(--s5)); display: grid; justify-items: center; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(18 12 7 / 0.9) 55%); }
+.deck-next { pointer-events: auto; min-width: 180px; min-height: 52px; }
+@media (prefers-reduced-motion: no-preference) {
+  .deck-next .ico { animation: deck-nudge 1.6s ease-in-out infinite; }
+  @keyframes deck-nudge { 0%, 100% { transform: none; } 50% { transform: translateY(4px); } }
+}
