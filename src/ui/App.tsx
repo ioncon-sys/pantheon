@@ -23,6 +23,7 @@ import { transition, type NavKind } from './transition';
 import { Calendar, Gear, Grid, MetalDefs, Summit } from './Icons';
 import { SettingsScreen } from './SettingsScreen';
 import { WeekScreen } from './WeekScreen';
+import type { WeekFacts } from './WeekDetail';
 import { YearMap } from './YearMap';
 import { Olympus } from './Olympus';
 import './app.css';
@@ -100,11 +101,20 @@ export function App() {
   const program = useMemo(() => withProgram(withEquipment(seed, state.equipment), state.program), [state.equipment, state.program]);
   const calendar = useMemo(() => createCalendar(program), [program]);
   const year = useMemo(() => yearMap(calendar, sprintBlocks), [calendar]);
+  /** The week picked on the year screen, on the climb or the grid; this week until one is tapped. */
+  const [pickedWeek, setPickedWeek] = useState<number>();
   const game = useMemo(() => computeGame(program, calendar, state, today), [program, state, today]);
   const sets = useMemo(() => loggedSets(seed, state), [state]);
   const xp = previewXp ?? game.total;
   const standing = standingFor(xp);
   const weekNo = calendar.weekNumberOf(today) ?? 1;
+  // What the year screen says about any week; only worked out while that screen is open.
+  const weekFacts: WeekFacts | undefined = tab !== 'year' ? undefined : {
+    currentWeek: weekNo,
+    deload: seed.program.deload,
+    reviewDate: calendar.review,
+    completion: new Map(weeklyCompletion(seed, calendar, state, today, Math.min(weekNo, year.length)).map((c) => [c.week, c.value])),
+  };
 
   // XP flash: show what an action just earned.
   const prevXp = useRef<number>();
@@ -212,7 +222,7 @@ export function App() {
             }
           />
         )}
-        {tab === 'year' && (
+        {weekFacts && (
           <>
             <header className="wk-head">
               <h1 className="head-title tight">The year</h1>
@@ -222,15 +232,9 @@ export function App() {
               unlocked={calendar.isYearReviewUnlocked(today)}
               daysLeft={calendar.daysUntilReview(today)}
               today={today}
-              climb={<Olympus total={year.length} current={Math.min(weekNo, year.length)} outcomes={new Map(game.weeks.map((w) => [w.week, w.outcome]))} />}
+              climb={<Olympus weeks={year} facts={weekFacts} outcomes={new Map(game.weeks.map((w) => [w.week, w.outcome]))} selected={pickedWeek ?? weekNo} onSelect={setPickedWeek} />}
             />
-            <YearMap
-              weeks={year}
-              currentWeek={weekNo}
-              deload={seed.program.deload}
-              reviewDate={calendar.review}
-              completion={new Map(weeklyCompletion(seed, calendar, state, today, Math.min(weekNo, year.length)).map((c) => [c.week, c.value]))}
-            />
+            <YearMap weeks={year} facts={weekFacts} selected={pickedWeek ?? weekNo} onSelect={setPickedWeek} />
           </>
         )}
         {tab === 'settings' && (

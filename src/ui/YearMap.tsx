@@ -1,16 +1,13 @@
-import { useState, type CSSProperties } from 'react';
-import type { LocalDate } from '../date/civil';
-import { dateRange, fullDate, shortMonth } from '../date/format';
+import { dateRange, shortMonth } from '../date/format';
 import type { YearWeek } from '../program/yearMap';
-import type { Seed } from '../seed/schema';
+import { describeWeek, shareDone, WeekLines, type WeekFacts } from './WeekDetail';
 
 interface Props {
   weeks: YearWeek[];
-  currentWeek: number;
-  deload: Seed['program']['deload'];
-  reviewDate: LocalDate;
-  /** Completion ratio for weeks that have started, by week number. */
-  completion?: Map<number, number>;
+  facts: WeekFacts;
+  /** The week whose plan shows below; shared with the climb picture. */
+  selected: number;
+  onSelect: (week: number) => void;
 }
 
 /** Weeks grouped into rows by the month they start in. */
@@ -25,24 +22,13 @@ function byMonth(weeks: YearWeek[]) {
   return rows;
 }
 
-const pct = (x: number) => `${Math.round(x * 100)}%`;
-
-export function YearMap({ weeks, currentWeek, deload, reviewDate, completion }: Props) {
-  const [selected, setSelected] = useState(currentWeek);
+export function YearMap({ weeks, facts, selected, onSelect }: Props) {
+  const { currentWeek, completion } = facts;
   const sel = weeks.find((w) => w.number === selected) ?? weeks[0]!;
   const rows = byMonth(weeks);
   const deloads = weeks.filter((w) => w.isDeload).length;
-
-  const done = (w: YearWeek) => (w.number <= currentWeek ? completion?.get(w.number) : undefined);
-  const describe = (w: YearWeek): string[] => [
-    w.number === currentWeek ? 'This week.' : '',
-    done(w) !== undefined ? `${Math.round(done(w)! * 100)}% done.` : '',
-    w.isDeload ? `Deload: half the sets, loads at about ${pct(deload.load_multiplier)}.` : '',
-    w.sprintBlock
-      ? `Sprints: ${w.sprintBlock.reps} × ${w.sprintBlock.distance_m} m at ${w.sprintBlock.effort_pct.replace('-', '–')}${/\d$/.test(w.sprintBlock.effort_pct) ? '%' : ''}${w.isDeload ? ', reps halved' : ''}.`
-      : '',
-    w.isReviewWeek ? `Year review on ${fullDate(reviewDate)}.` : '',
-  ].filter(Boolean);
+  const done = (w: YearWeek) => shareDone(w, facts);
+  const describe = (w: YearWeek) => describeWeek(w, facts);
 
   return (
     <section className="block" aria-labelledby="year-h">
@@ -69,7 +55,7 @@ export function YearMap({ weeks, currentWeek, deload, reviewDate, completion }: 
                 data-review={w.isReviewWeek || undefined}
                 aria-pressed={w.number === selected}
                 aria-label={`Week ${w.number}, ${dateRange(w.start, w.end)}. ${describe(w).join(' ')}`}
-                onClick={() => setSelected(w.number)}
+                onClick={() => onSelect(w.number)}
               >
                 <span className="ym-num tnum">{w.number}</span>
                 {w.isDeload && <span className="ym-tag">Deload</span>}
@@ -93,12 +79,7 @@ export function YearMap({ weeks, currentWeek, deload, reviewDate, completion }: 
           <span className="tight">Week {sel.number}</span>
           <span className="muted tnum">{dateRange(sel.start, sel.end)}</span>
         </p>
-        {describe(sel).map((line) => (
-          <p key={line} className="ym-detail-line">
-            {line.endsWith('% done.') && <span className="ym-pie" style={{ '--share': done(sel) ?? 0 } as CSSProperties} aria-hidden />}
-            {line}
-          </p>
-        ))}
+        <WeekLines week={sel} facts={facts} />
       </div>
     </section>
   );
