@@ -26,6 +26,16 @@ Open, from Casey's "Pantheon" note:
 - [x] Session and body-area filters live in one "Showing" dropdown (`src/ui/WeekScreen.tsx`).
 - [x] Every button square-cornered; labels centred on the button box to within half a pixel (`src/styles/tiles.css`).
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
+- [ ] Undecided: move the "Only what's left this week" switch into the Showing dropdown (Claude's suggestion, 2026-12-13; Casey has not answered).
+- [ ] Undecided: give the welcome page the bronze look and helmet logo (it still has the blue night-sky art and crown).
+
+Look and feel, as Casey set it on 2026-12-13 (keep to these):
+- Bronze dusk gradient page, never flat black. Struck-metal relief for icons. Icon-only bottom bar.
+- Every button is square-cornered (10px radius, `--brick-r`). Icon-only buttons are bronze bricks with a gold rim. Only switch knobs, god coins, medals and the progress ring are round.
+- Button labels are centred on the button's own box; `--cap-fix` in `src/styles/tiles.css` corrects the font's high capitals. `tiles.css` loads last and holds the button rules.
+- Gold = achievement or main action, teal = done, ember = overdue or lost gains, blue = Zeus only.
+- App icon and god coins are Casey's own artwork (`design/`); do not redraw them.
+- Not yet checked on a real iPhone: the review deck's motion, the square buttons, the home-screen icon.
 
 ## M7: Cloud sync (built; waiting on a phone test)
 Firebase Auth (Google) and Firestore on the free Spark plan, project `project-pantheon-ad834`.
