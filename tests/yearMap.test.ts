@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCalendar } from '../src/date/program';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { sprintBlockFor, yearMap } from '../src/program/yearMap';
 
 const blocks = seed.sessions.find((s) => s.id === 'sprints_core')!.items.find((i) => i.id === 'sc_1')!.blocks!;

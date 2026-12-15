@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LocalDate } from '../date/civil';
+import { fullDate } from '../date/format';
 import type { YearSummary } from '../game/yearReview';
 import { backUp } from './platform';
 import { liftedLike } from '../game/badges';
@@ -16,11 +17,13 @@ interface Props {
   summary: YearSummary;
   unlocked: boolean;
   daysLeft: number;
+  /** The day the review unlocks. */
+  opens: LocalDate;
   today: LocalDate;
 }
 
-/** SPEC 5.7: countdown until 1 Dec 2027, then the year in full and the plan for year two. */
-export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Props) {
+/** SPEC 5.7: countdown until the review date, then the year in full and the plan for year two. */
+export function YearReview({ summary: s, unlocked, daysLeft, opens, today, climb }: Props) {
   const exportAs = (kind: 'json' | 'csv') => backUp(kind, today);
   const bw = s.bodyweight;
 
@@ -30,7 +33,7 @@ export function YearReview({ summary: s, unlocked, daysLeft, today, climb }: Pro
         <div className="countdown-card">
           <p className="countdown-num tight">{daysLeft}</p>
           <p id="yr-h" className="countdown-label">{daysLeft === 1 ? 'day' : 'days'} to your year review</p>
-          <p className="muted">It opens on Wednesday 1 December 2027. Here is the year so far.</p>
+          <p className="muted">It opens on {fullDate(opens)} {opens.slice(0, 4)}. Here is the year so far.</p>
         </div>
       ) : (
         <div className="yr-hero">

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { withProgram } from '../src/seed/equipment';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 
 let n = 0;

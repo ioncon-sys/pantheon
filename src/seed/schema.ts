@@ -42,7 +42,9 @@ const programSchema = z
       })
       .strict(),
     week_1_overrides: z.array(z.object({ session_id: z.string(), scheduled_date: localDateStr, reason: z.string() }).strict()),
+    /** The Sunday that closes week 1: the first one on or after start_date, or the one after it for a late-week start. */
     first_week_end_date: localDateStr,
+    first_week_note: z.string().optional(),
     streak: z
       .object({
         rule: z.literal('all_items_done_or_excused'),
@@ -323,7 +325,9 @@ export const seedSchema = z
 
     // Program dates.
     const firstSunday = addDays(mondayOf(program.start_date), 6);
-    if (program.first_week_end_date !== firstSunday) issue(`first_week_end_date should be ${firstSunday}`);
+    if (program.first_week_end_date !== firstSunday && program.first_week_end_date !== addDays(firstSunday, 7))
+      issue(`first_week_end_date should be ${firstSunday}, or ${addDays(firstSunday, 7)} for a long first week`);
+    const firstMonday = addDays(program.first_week_end_date, -6);
     if (program.review_date <= program.start_date) issue('review_date must be after start_date');
     if (program.notifications.timezone !== program.timezone) issue('notifications.timezone differs from program.timezone');
     for (const o of program.week_1_overrides) {
@@ -333,7 +337,7 @@ export const seedSchema = z
     }
     // A session whose normal weekday falls before the start date in week 1 needs an override.
     for (const s of seed.sessions) {
-      const normal = addDays(mondayOf(program.start_date), s.scheduled_weekday - 1);
+      const normal = addDays(firstMonday, s.scheduled_weekday - 1);
       const overridden = program.week_1_overrides.some((o) => o.session_id === s.id);
       if (normal < program.start_date && !overridden) issue(`session "${s.id}" falls before start_date in week 1 and has no override`);
     }

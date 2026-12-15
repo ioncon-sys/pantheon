@@ -1,4 +1,5 @@
-import type { LocalDate } from '../date/civil';
+import { mondayOf, type LocalDate } from '../date/civil';
+import { localDateAt } from '../date/zone';
 import type { StoredItemStatus } from '../date/timing';
 import type { SetLog, Technique } from '../engine/progression';
 import type { Area, Location } from '../seed/schema';
@@ -39,8 +40,9 @@ export type PantheonEvent =
   /** Program settings from Settings. The latest wins. */
   | (Base & { kind: 'program'; deloadEvery?: number })
   /**
-   * Start over: everything recorded before this is archived (hidden, never deleted; exports keep it).
-   * archived: false restores it. Settings (equipment, program) are never archived.
+   * Start over: everything recorded before this is set aside (hidden, never deleted; exports keep it).
+   * The weights survive it: logged sessions still feed the next target, and so do his own targets and
+   * body-weight check-ins. archived: false restores the rest. Settings (equipment, program) are never archived.
    */
   | (Base & { kind: 'archive'; archived: boolean })
   /** A body-weight check-in (SPEC 9). */
@@ -71,6 +73,23 @@ export interface ItemRecord {
   excusedOn?: LocalDate;
 }
 
+/** A session logged before a reset. It earns nothing and shows nowhere, but the next target builds on it. */
+export interface CarriedSession {
+  on: LocalDate;
+  at: number;
+  /** The week it was recorded under. */
+  week: number;
+  sets: SetLog[];
+  technique?: Technique;
+}
+
+/** Where the year's count begins. Records dated earlier are set aside like an archive. */
+export interface Since {
+  from: LocalDate;
+  /** Dates the records that carry no date of their own. */
+  timeZone: string;
+}
+
 export interface TargetOverride {
   at: number;
   on: LocalDate;
@@ -90,6 +109,8 @@ export interface WeekState {
   program?: { deloadEvery?: number };
   /** When the log was last archived (Start over), if it still is. */
   archivedAt?: number;
+  /** Sessions from before a reset, per variant, oldest first: the weights that were kept. */
+  carried: Map<string, CarriedSession[]>;
   /** Body-weight check-ins in time order (latest per day wins). */
   checkins: Map<LocalDate, { lb: number; at: number }>;
   /** Habits done, keyed by habitKey(date, habitId). */
@@ -105,12 +126,33 @@ export const locationKey = (week: number, sessionId: string) => `w${week}:${sess
 const byTime = (a: PantheonEvent, b: PantheonEvent) => a.at - b.at || a.id.localeCompare(b.id);
 const SETTINGS = new Set<PantheonEvent['kind']>(['equipment', 'program', 'archive']);
 
-/** Replays events into the current state. The latest event for an item wins. */
-export function foldEvents(all: readonly PantheonEvent[]): WeekState {
-  // Start over: the latest archive marker hides everything before it, settings excepted.
+/** The weights: what a reset keeps. His own targets and body-weight check-ins stay in force as they are. */
+const WEIGHTS = new Set<PantheonEvent['kind']>(['target', 'checkin']);
+
+/**
+ * The current state. Two things set records aside without deleting them: Start over (the latest archive
+ * marker) and `since`, the first day that counts. What is set aside still supplies the weights.
+ */
+export function foldEvents(all: readonly PantheonEvent[], since?: Since): WeekState {
   const marker = [...all].filter((e) => e.kind === 'archive').sort(byTime).at(-1);
   const archivedAt = marker?.kind === 'archive' && marker.archived ? marker.at : undefined;
-  const events = archivedAt === undefined ? all : all.filter((e) => SETTINGS.has(e.kind) || e.at > archivedAt);
+  const early = (e: PantheonEvent) => since !== undefined && ('on' in e ? e.on : localDateAt(new Date(e.at), since.timeZone)) < since.from;
+  const aside = (e: PantheonEvent) => !SETTINGS.has(e.kind) && ((archivedAt !== undefined && e.at <= archivedAt) || early(e));
+  const before = all.filter(aside);
+  const state = replay(all.filter((e) => !aside(e) || WEIGHTS.has(e.kind)));
+  const carried: WeekState['carried'] = new Map();
+  // Warm-up weeks all log under week 1, so tell them apart by the calendar week they were done in.
+  const perWeek = before.map((e) => ('key' in e ? { ...e, key: `${e.key}|${mondayOf(e.on)}` } : e));
+  for (const [key, r] of replay(perWeek).items) {
+    if (r.status !== 'done' || !r.log || !r.completedOn) continue;
+    const session = { on: r.completedOn, at: r.at ?? 0, week: Number(key.slice(1, key.indexOf(':'))), sets: r.log.sets, technique: r.log.technique };
+    carried.set(r.log.variant, [...(carried.get(r.log.variant) ?? []), session].sort((a, b) => a.at - b.at));
+  }
+  return { ...state, archivedAt, carried };
+}
+
+/** Replays events in time order. The latest event for an item wins. */
+function replay(events: readonly PantheonEvent[]): Omit<WeekState, 'archivedAt' | 'carried'> {
   const items = new Map<string, ItemRecord>();
   const locations = new Map<string, Location>();
   const overrides = new Map<string, TargetOverride>();
@@ -173,7 +215,7 @@ export function foldEvents(all: readonly PantheonEvent[]): WeekState {
         break;
     }
   }
-  return { items, locations, overrides, habits, checkins, equipment, program, archivedAt };
+  return { items, locations, overrides, habits, checkins, equipment, program };
 }
 
 export const PENDING: ItemRecord = { status: 'pending' };

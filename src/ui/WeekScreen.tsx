@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isoWeekday, type LocalDate } from '../date/civil';
-import { dateRange, dayOfMonth, shortMonth, shortWeekday } from '../date/format';
+import { diffDays, isoWeekday, type LocalDate } from '../date/civil';
+import { dateRange, dayOfMonth, fullDate, shortMonth, shortWeekday } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
 import type { Area, Seed } from '../seed/schema';
 import type { Standing } from '../config/game';
 import { foldEvents, locationKey } from '../week/events';
+import { countingFrom, isWarmUp } from '../week/season';
 import { planWeek } from '../week/plan';
 import { homeView, isPending, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
 import { backToBackWarnings, recoveryWarnings } from '../week/warnings';
@@ -120,7 +121,8 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [backupSnoozed, setBackupSnoozed] = usePref<string>('backupSnoozed', '');
   const [backedUp, setBackedUp] = useState(lastBackup());
 
-  const state = foldEvents(events ?? []);
+  const warmUp = isWarmUp(seed.program, today);
+  const state = foldEvents(events ?? [], countingFrom(seed.program, today));
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
   /** The whole week, whatever is being shown: workout mode, "rest of this session" and counts use it. */
   const full = homeView(plan, state, today, { kind: 'all' }, shortOnTime);
@@ -231,7 +233,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => goWeek(weekNo - 1)}><ChevronLeft /></button>
             <h1 className="head-title tight">
               <button type="button" className="week-title-btn" aria-expanded={drawer} aria-controls="week-drawer" onClick={() => setDrawer(!drawer)}>
-                Week {weekNo}
+                {warmUp ? 'Warm-up' : `Week ${weekNo}`}
               </button>
             </h1>
             <button type="button" className="icon-btn" aria-label="Next week" disabled={weekNo >= lastWeek} onClick={() => goWeek(weekNo + 1)}><ChevronRight /></button>
@@ -241,7 +243,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         </div>
         <p className="head-meta tnum">
           <span className="head-today">{shortWeekday(today)} {dayOfMonth(today)} {shortMonth(today)}</span>
-          <span> · {dateRange(plan.week.start, plan.week.end)}</span>
+          <span> · {warmUp ? `Week 1 is ${dateRange(plan.week.start, plan.week.end)}` : dateRange(plan.week.start, plan.week.end)}</span>
           {plan.week.isDeload && <> · <span className="deload-word">Deload week</span></>}
           {!view.weekEnded && <span> · {view.minutesLeft > 0 ? `${view.minutesLeft} min ${areaName}left ${scope}` : `no ${areaName || 'work '}left ${scope}`}</span>}
         </p>
@@ -276,6 +278,13 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           )}
         </div>
       </header>
+
+      {warmUp && (
+        <p className="banner warm-up">
+          <strong>The year begins on {fullDate(calendar.start)}, in {diffDays(today, calendar.start)} {diffDays(today, calendar.start) === 1 ? 'day' : 'days'}.</strong>{' '}
+          Until then this is a warm-up: train and log as usual. The weights you log carry over. XP, streaks and badges start on the day, and the list clears each Monday.
+        </p>
+      )}
 
       <Collapse open={drawer} id="week-drawer" className="week-drawer">
         <WeekDrawer weeks={calendarWeeks} current={currentWeek} selected={weekNo} outcomes={game.weeks} onPick={(n) => goWeek(n)} />

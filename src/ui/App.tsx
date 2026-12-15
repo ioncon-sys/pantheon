@@ -7,6 +7,7 @@ import { computeGame } from '../game/xp';
 import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { foldEvents } from '../week/events';
+import { countingFrom, isWarmUp } from '../week/season';
 import { withEquipment, withProgram } from '../seed/equipment';
 import { prescriptionAt } from '../seed/variants';
 import { AscentScreen } from './AscentScreen';
@@ -43,6 +44,8 @@ import '../styles/tiles.css';
 import '../styles/laurel.css';
 import '../styles/plaque.css';
 
+/** An empty log: what the year has counted before its first day. */
+const NOTHING = foldEvents([]);
 const ITEM_NAMES = new Map(seed.sessions.flatMap((x) => x.items.map((i) => [i.id, i.exercise] as const)));
 const sprintBlocks = seed.sessions.flatMap((s) => s.items).find((i) => i.type === 'sprint')?.blocks ?? [];
 
@@ -64,8 +67,8 @@ const previewCelebration = (['level_up', 'ascension', 'summit'] as const).find((
 /** `?frame=ms` holds one frame of the previewed celebration. */
 const previewFrame = params.has('frame') ? Number(params.get('frame')) : undefined;
 
-/** Highest level celebrated on this device, per archive, so a fresh start celebrates again. */
-const celebratedKey = (archivedAt?: number) => (archivedAt ? `pantheon.celebratedLevel.${archivedAt}` : 'pantheon.celebratedLevel');
+/** Highest level celebrated on this device, per archive and per program start, so a fresh start celebrates again. */
+const celebratedKey = (archivedAt?: number) => `pantheon.celebratedLevel.${archivedAt ?? seed.program.start_date}`;
 const readCelebrated = (key: string) => {
   try {
     const v = Number(localStorage.getItem(key));
@@ -97,15 +100,17 @@ export function App() {
   const sync = useCloudSync(events?.length);
   const updateReady = useUpdateReady();
 
-  const state = useMemo(() => foldEvents(events ?? []), [events]);
+  const state = useMemo(() => foldEvents(events ?? [], countingFrom(seed.program, today)), [events, today]);
+  /** What the year counts: nothing until the program's first day. */
+  const counted = isWarmUp(seed.program, today) ? NOTHING : state;
   // The program with Casey's settings applied: equipment (micro-plates, office steps) and deload rhythm.
   const program = useMemo(() => withProgram(withEquipment(seed, state.equipment), state.program), [state.equipment, state.program]);
   const calendar = useMemo(() => createCalendar(program), [program]);
   const year = useMemo(() => yearMap(calendar, sprintBlocks), [calendar]);
   /** The week picked on the year screen, on the climb or the grid; this week until one is tapped. */
   const [pickedWeek, setPickedWeek] = useState<number>();
-  const game = useMemo(() => computeGame(program, calendar, state, today), [program, state, today]);
-  const sets = useMemo(() => loggedSets(seed, state), [state]);
+  const game = useMemo(() => computeGame(program, calendar, counted, today), [program, counted, today]);
+  const sets = useMemo(() => loggedSets(seed, counted), [counted]);
   const xp = previewXp ?? game.total;
   const standing = standingFor(xp);
   const weekNo = calendar.weekNumberOf(today) ?? 1;
@@ -114,7 +119,7 @@ export function App() {
     currentWeek: weekNo,
     deload: seed.program.deload,
     reviewDate: calendar.review,
-    completion: new Map(weeklyCompletion(seed, calendar, state, today, Math.min(weekNo, year.length)).map((c) => [c.week, c.value])),
+    completion: new Map(weeklyCompletion(seed, calendar, counted, today, Math.min(weekNo, year.length)).map((c) => [c.week, c.value])),
   };
 
   // XP flash: show what an action just earned.
@@ -211,11 +216,11 @@ export function App() {
           <AscentScreen
             standing={standing}
             life={lifetime(sets, game)}
-            badges={allBadges(sets, game, sprintTimes(state), ITEM_NAMES)}
+            badges={allBadges(sets, game, sprintTimes(counted), ITEM_NAMES)}
             events={game.events}
             progress={
               <>
-                <ProgressSection seed={seed} calendar={calendar} state={state} sets={sets} today={today} />
+                <ProgressSection seed={seed} calendar={calendar} state={counted} sets={sets} today={today} />
                 <CheckIn points={checkInSeries(state)} today={today} week={weekNo} variant="section" />
               </>
             }
@@ -227,9 +232,10 @@ export function App() {
               <h1 className="head-title tight">The year</h1>
             </header>
             <YearReview
-              summary={summarizeYear(seed, calendar, state, game, sets, today)}
+              summary={summarizeYear(seed, calendar, counted, game, sets, today)}
               unlocked={calendar.isYearReviewUnlocked(today)}
               daysLeft={calendar.daysUntilReview(today)}
+              opens={calendar.review}
               today={today}
               climb={<Olympus weeks={year} facts={weekFacts} outcomes={new Map(game.weeks.map((w) => [w.week, w.outcome]))} selected={pickedWeek ?? weekNo} onSelect={setPickedWeek} />}
             />

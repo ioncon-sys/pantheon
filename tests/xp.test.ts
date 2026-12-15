@@ -3,7 +3,7 @@ import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { XP } from '../src/config/game';
 import { computeGame, multiplierFor, personalRecords, reachedOn, weeklyPace, type XpEvent } from '../src/game/xp';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 import type { LoggedSession } from '../src/engine/progression';
 

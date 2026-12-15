@@ -22,9 +22,12 @@ export function variantInfo(item: ItemPlan, session: SessionPlan, seed: Seed): V
   return { variant: `${t.id}@${session.location}`, equipment, scale: loadScale(equipment, session.location, seed), mode };
 }
 
-/** Logged sessions for a variant before a given week, oldest first. */
+/**
+ * Logged sessions for a variant before a given week, oldest first. Sessions carried over a reset
+ * come first as week 0: the progression builds on them, and nothing else counts them.
+ */
 export function historyFor(state: WeekState, variant: string, beforeWeek: number, calendar: ProgramCalendar): LoggedSession[] {
-  const out: LoggedSession[] = [];
+  const out: LoggedSession[] = (state.carried.get(variant) ?? []).map((c) => ({ on: c.on, at: c.at, week: 0, isDeload: calendar.isDeload(Math.max(1, c.week)), sets: c.sets, technique: c.technique }));
   for (const [key, r] of state.items) {
     if (r.status !== 'done' || !r.log || r.log.variant !== variant || !r.completedOn) continue;
     const week = Number(key.slice(1, key.indexOf(':')));

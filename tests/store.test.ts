@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { allEvents, eventsForWeek, PantheonDb, record, recordAll } from '../src/store/db';
 import { toCsv, toJson } from '../src/store/export';
 import { importEvents, parseExport } from '../src/store/import';

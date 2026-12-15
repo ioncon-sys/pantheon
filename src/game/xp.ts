@@ -108,9 +108,9 @@ export function computeGame(seed: Seed, calendar: ProgramCalendar, state: WeekSt
   let streak = 0;
   let longest = 0;
 
-  // PRs per variant, across the whole log.
+  // PRs per variant, across the whole log. Sessions carried over a reset (week 0) are the bar to beat, never PRs themselves.
   const variants = new Set([...state.items.values()].flatMap((r) => (r.log ? [r.log.variant] : [])));
-  const prs = [...variants].flatMap((v) => personalRecords(historyFor(state, v, Infinity, calendar)).map((s) => ({ variant: v, on: s.on, week: s.week })));
+  const prs = [...variants].flatMap((v) => personalRecords(historyFor(state, v, Infinity, calendar)).filter((s) => s.week > 0).map((s) => ({ variant: v, on: s.on, week: s.week })));
   for (const p of prs) raw.push({ type: 'pr', base: XP.personalRecord, on: p.on, week: p.week, ref: p.variant });
 
   for (let w = 1; w <= lastWeek; w++) {

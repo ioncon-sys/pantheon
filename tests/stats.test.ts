@@ -4,7 +4,7 @@ import { createCalendar } from '../src/date/program';
 import { badges, liftedLike } from '../src/game/badges';
 import { lifetime, loggedSets, sprintTimes } from '../src/game/stats';
 import { computeGame } from '../src/game/xp';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 
 const cal = createCalendar(seed);

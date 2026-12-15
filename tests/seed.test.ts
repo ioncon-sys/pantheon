@@ -35,8 +35,10 @@ describe('program seed', () => {
 
   it('rejects broken references and inconsistent schedule data', () => {
     expect(errorsFor((s) => (s.weekly_schedule[0].session_id = 'upper_z')).join()).toMatch(/unknown session/);
-    expect(errorsFor((s) => (s.program.week_1_overrides = [])).join()).toMatch(/no override/);
-    expect(errorsFor((s) => (s.program.first_week_end_date = '2026-12-07')).join()).toMatch(/first_week_end_date/);
+    // A Friday start with a short first week would leave Monday to Thursday's sessions before day 1.
+    expect(errorsFor((s) => (s.program.first_week_end_date = '2027-01-03')).join()).toMatch(/no override/);
+    expect(errorsFor((s) => (s.program.first_week_end_date = '2027-01-11')).join()).toMatch(/first_week_end_date/);
+    expect(errorsFor((s) => (s.program.first_week_end_date = '2027-01-17')).join()).toMatch(/first_week_end_date/);
     expect(errorsFor((s) => (s.sessions[1].scheduled_weekday = 3)).join()).toMatch(/disagrees/);
   });
 

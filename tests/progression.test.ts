@@ -3,7 +3,7 @@ import { addDays, localDate as d, type LocalDate } from '../src/date/civil';
 import { equipmentOf, loadScale } from '../src/engine/equipment';
 import { nextTarget, type LoggedSession, type Mode, type Override, type SetLog, type Target, type Technique } from '../src/engine/progression';
 import type { Location } from '../src/seed/schema';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { prescriptionAt } from '../src/seed/variants';
 
 const START = d('2026-12-01');

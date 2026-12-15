@@ -1,11 +1,11 @@
-import { addDays, diffDays, mondayOf, type LocalDate } from './civil';
+import { addDays, diffDays, type LocalDate } from './civil';
 import type { Seed } from '../seed/schema';
 
 export interface ProgramWeek {
   number: number;
   /** First day of the week that belongs to the program (week 1 starts on start_date, not Monday). */
   start: LocalDate;
-  /** Monday of the calendar week. */
+  /** Monday of the week's seven scheduled days. A long first week opens before it. */
   monday: LocalDate;
   /** Sunday, the last day of the week. */
   end: LocalDate;
@@ -29,7 +29,9 @@ export interface ProgramCalendar {
 export function createCalendar(seed: Seed): ProgramCalendar {
   const { program } = seed;
   const start = program.start_date;
-  const firstMonday = mondayOf(start);
+  // Week 1 ends on the seed's first_week_end_date. After a late-week start that is the second Sunday,
+  // so week 1 is long: the days before its Monday are a head start and no session is squeezed in.
+  const firstMonday = addDays(program.first_week_end_date, -6);
   const deloadEvery = program.deload.every_n_weeks;
   const weekdayOf = new Map(seed.sessions.map((s) => [s.id, s.scheduled_weekday]));
   const overrides = new Map(program.week_1_overrides.map((o) => [o.session_id, o.scheduled_date]));
@@ -54,7 +56,7 @@ export function createCalendar(seed: Seed): ProgramCalendar {
     },
     weekNumberOf(date) {
       if (date < start) return null;
-      return Math.floor(diffDays(firstMonday, date) / 7) + 1;
+      return Math.max(1, Math.floor(diffDays(firstMonday, date) / 7) + 1);
     },
     scheduledDate(sessionId, n) {
       assertWeek(n);

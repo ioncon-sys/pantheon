@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { planWeek } from '../src/week/plan';
 import { formatRx } from '../src/week/rx';

@@ -105,7 +105,7 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt, sync }: {
         <div className="btn-row"><a className="btn" href="./welcome.html">About Pantheon: the climb</a></div>
         <dl className="facts">
           <dt>Name</dt><dd>{p.name}</dd>
-          <dt>Started</dt><dd>{fullDate(p.start_date)} {p.start_date.slice(0, 4)}</dd>
+          <dt>{today < p.start_date ? 'Starts' : 'Started'}</dt><dd>{fullDate(p.start_date)} {p.start_date.slice(0, 4)}</dd>
           <dt>Year review</dt><dd>{fullDate(p.review_date)} {p.review_date.slice(0, 4)}</dd>
           <dt>Time zone</dt><dd>{p.timezone.replace('_', ' ')}</dd>
         </dl>
@@ -189,12 +189,12 @@ function StartOver({ week, archivedAt }: { week: number; archivedAt?: number }) 
       <h2 id="reset-h" className="block-h">Start over</h2>
       {archivedAt ? (
         <>
-          <p className="block-text">Your history from before {when} is archived. It is still stored and still in every export.</p>
+          <p className="block-text">Your history from before {when} is archived, and your weights carried over. It is still stored and still in every export.</p>
           <div className="btn-row"><button type="button" className="btn" onClick={() => void setArchived(week, false)}>Restore archived history</button></div>
         </>
       ) : confirming ? (
         <>
-          <p className="block-text">Everything logged so far will be hidden: checks, sets, habits, XP and streaks. Equipment and program settings stay. You can restore it from here at any time.</p>
+          <p className="block-text">Everything logged so far will be hidden: checks, sets, habits, XP, streaks and badges. Your weights stay: each exercise carries on from its last logged session, and your own targets and body-weight check-ins are kept. Equipment and program settings stay too. You can restore the rest from here at any time.</p>
           <div className="btn-row">
             <button type="button" className="btn-primary" onClick={() => void setArchived(week, true).then(() => setConfirming(false))}>Archive and start over</button>
             <button type="button" className="btn" onClick={() => setConfirming(false)}>Keep everything</button>
@@ -202,7 +202,7 @@ function StartOver({ week, archivedAt }: { week: number; archivedAt?: number }) 
         </>
       ) : (
         <>
-          <p className="block-text">Clear test taps and begin with a clean log. Nothing is deleted.</p>
+          <p className="block-text">Reset every stat and keep the weights. Nothing is deleted.</p>
           <div className="btn-row"><button type="button" className="btn" onClick={() => setConfirming(true)}>Start over…</button></div>
         </>
       )}

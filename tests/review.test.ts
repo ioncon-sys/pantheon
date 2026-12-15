@@ -3,7 +3,7 @@ import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { loggedSets } from '../src/game/stats';
 import { computeGame } from '../src/game/xp';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { insight, reviewWeek } from '../src/week/review';
 

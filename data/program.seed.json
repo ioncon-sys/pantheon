@@ -3,8 +3,8 @@
   "program": {
     "name": "Pantheon Year 1",
     "version": 1,
-    "start_date": "2026-12-01",
-    "review_date": "2027-12-01",
+    "start_date": "2027-01-01",
+    "review_date": "2028-01-01",
     "timezone": "America/Vancouver",
     "week_starts_on": "monday",
     "default_units": "lb",
@@ -22,14 +22,9 @@
         "note": "Deload load is the heaviest available load at or below load_multiplier x working load. If that is lighter than min_ratio x working load (for example 20 lb would drop to 10 lb), keep the working load and work at the bottom of the rep range with 2 more reps in reserve instead. Sets still halve."
       }
     },
-    "week_1_overrides": [
-      {
-        "session_id": "upper_a",
-        "scheduled_date": "2026-12-04",
-        "reason": "Program starts on a Tuesday, so Monday's Upper A is moved to Friday of week 1."
-      }
-    ],
-    "first_week_end_date": "2026-12-06",
+    "week_1_overrides": [],
+    "first_week_end_date": "2027-01-10",
+    "first_week_note": "The program starts on Friday 1 January 2027. Week 1 runs to Sunday 10 January so all five sessions fit: they sit on their normal weekdays from Monday 4 January, and any of them can be done from 1 January.",
     "streak": {
       "rule": "all_items_done_or_excused",
       "threshold_pct": 100,

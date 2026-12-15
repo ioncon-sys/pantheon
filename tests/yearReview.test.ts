@@ -5,7 +5,7 @@ import { checkInSeries } from '../src/game/checkins';
 import { loggedSets } from '../src/game/stats';
 import { computeGame } from '../src/game/xp';
 import { summarizeYear } from '../src/game/yearReview';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 
 const cal = createCalendar(seed);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { localDate as d } from '../src/date/civil';
-import { seed } from '../src/seed/load';
+import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { habitsOn, habitStreak } from '../src/week/habits';
 
