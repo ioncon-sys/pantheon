@@ -14,7 +14,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Missed exercises, one line per session. */
 function bySession(items: readonly { session: string; exercise: string }[]): [string, string[]][] {
   const out = new Map<string, string[]>();
-  for (const m of items) out.set(m.session, [...(out.get(m.session) ?? []), m.exercise.split(/[,(]/)[0]!.trim()]);
+  for (const m of items) out.set(m.session, [...(out.get(m.session) ?? []), m.exercise]);
   return [...out];
 }
 

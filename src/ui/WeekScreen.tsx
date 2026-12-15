@@ -476,7 +476,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       {undo && (
         <TopLayer key={undo.at} className="undo-bar" role="status">
-          <p><span className="undo-tick" aria-hidden><Tick /></span> Done: {undo.plan.rx.exercise.split(/[,(]/)[0]!.trim()}</p>
+          <p><span className="undo-tick" aria-hidden><Tick /></span> Done: {undo.plan.rx.exercise}</p>
           <button type="button" className="btn btn-sm" onClick={() => void reset(undo.plan, today).then(() => setUndo(undefined))}>Undo</button>
         </TopLayer>
       )}

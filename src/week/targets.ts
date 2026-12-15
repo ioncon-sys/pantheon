@@ -16,7 +16,7 @@ export interface VariantInfo {
 
 export function variantInfo(item: ItemPlan, session: SessionPlan, seed: Seed): VariantInfo {
   const t = item.template;
-  const equipment = equipmentOf(t, item.rx.exercise, session.location, session.template.location);
+  const equipment = equipmentOf(t, item.rx, session.location, session.template.location);
   const mode: VariantInfo['mode'] =
     t.type === 'sprint' || t.type === 'checklist_block' ? 'none' : t.type === 'timed' ? 'timed' : t.type === 'distance' ? 'carry' : equipment === 'bodyweight' ? 'reps' : 'load';
   return { variant: `${t.id}@${session.location}`, equipment, scale: loadScale(equipment, session.location, seed), mode };

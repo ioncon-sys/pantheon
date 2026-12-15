@@ -183,7 +183,19 @@ a.btn, a.btn-primary { text-decoration: none; }
 .check-code { font-size: 0.9375rem; font-weight: 800; line-height: 1; color: var(--gold-pale); }
 .items .item[data-settled] .check:not([aria-checked='true']) .check-box { background: none; box-shadow: inset 0 0 0 1.5px #6b5636; }
 .item[data-settled] .check-code { color: var(--text-faint); }
-.item-name { font-size: 1.0625rem; font-weight: 700; text-wrap: pretty; }
+/* An exercise is one line: its plain name. Kit options and stand-in reasons live in the opened details. */
+.item-name { font-size: 1.0625rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The form hint: one gold line of help, marked with a spark, on the row, the logger and workout mode. */
+.item-cue, .logger-cue, .runner-cue {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 7px; align-items: start;
+  font-size: var(--text-s); font-weight: 600; line-height: 1.4; color: var(--gold-pale); text-wrap: pretty;
+}
+.item-cue { margin-top: 3px; }
+.logger-cue, .runner-cue { margin-top: var(--s3); padding: 9px 12px 9px 10px; border: 0; border-radius: 10px; background: linear-gradient(90deg, rgb(228 179 82 / 0.16), rgb(228 179 82 / 0.05)); box-shadow: inset 0 0 0 1px rgb(228 179 82 / 0.3); font-size: var(--text-m); }
+.logger-cue::before { content: none; }
+.hint-mark { margin-top: 0.2em; color: var(--gold); filter: drop-shadow(0 0 3px rgb(228 179 82 / 0.55)); }
+.logger-note { margin-top: var(--s2); font-size: var(--text-s); color: var(--text-muted); }
+@media (max-width: 350px) { .item-name { font-size: 1rem; } }
 .item-head { gap: var(--s2); padding-right: var(--s2); }
 .item-quick { padding-right: var(--s2); }
 

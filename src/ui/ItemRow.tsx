@@ -8,7 +8,7 @@ import { formatRx } from '../week/rx';
 import type { VariantInfo } from '../week/targets';
 import type { ItemView } from '../week/views';
 import { check, reset, setTarget } from './actions';
-import { ChevronDown, Options, Plus, Tick } from './Icons';
+import { ChevronDown, Hint, Options, Plus, Tick } from './Icons';
 import { Stepper } from './Stepper';
 import { Collapse } from './Collapse';
 import { BodyMap } from './body/BodyMap';
@@ -40,7 +40,6 @@ interface Props {
 const SKIP_LABEL = { time: 'No time', equipment: 'No equipment', travel: 'Travel', other: 'Other' } as const;
 const PRIORITY_LABEL = { 1: 'Essential', 2: 'Important', 3: 'Optional' } as const;
 const lbFmt = new Intl.NumberFormat('en-CA');
-const firstSentence = (s: string) => s.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? s;
 const date = (d: LocalDate) => `${shortWeekday(d)} ${dayOfMonth(d)} ${shortMonth(d)}`;
 
 function statusText(v: ItemView): { text: string; tone?: 'ember' } | undefined {
@@ -114,9 +113,7 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
               </span>
             )
           )}
-          {pairWith && pairWith.length > 0 && !done && <span className="item-note item-pair">Superset with {pairWith.join(' and ')}: alternate their sets</span>}
-          {t.ramp_sets && !done && <span className="item-note">{t.ramp_sets} lighter warm-up sets first</span>}
-          {t.cue && !open && <span className="item-cue">{firstSentence(t.cue)}</span>}
+          {plan.rx.cue && !done && !settled && <span className="item-cue"><Hint />{plan.rx.cue}</span>}
           {status && (
             <span className="item-status" data-tone={status.tone}>
               {status.text}
@@ -176,7 +173,10 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
             )}
 
             <dl className="item-details">
-              {t.cue && <><dt>Cue</dt><dd>{t.cue}</dd></>}
+              {plan.rx.cue && (done || settled) && <><dt>Form</dt><dd>{plan.rx.cue}</dd></>}
+              {pairWith && pairWith.length > 0 && <><dt>Superset</dt><dd>Alternate sets with {pairWith.join(' and ')}</dd></>}
+              {t.ramp_sets && <><dt>Warm-up</dt><dd>{t.ramp_sets} lighter sets first</dd></>}
+              {plan.rx.note && <><dt>Notes</dt><dd>{plan.rx.note}</dd></>}
               {t.equipment && <><dt>Equipment</dt><dd>{t.equipment}</dd></>}
               {plan.rx.rest_sec && <><dt>Rest</dt><dd className="tnum">{plan.rx.rest_sec} s</dd></>}
               {t.fallback && <><dt>Fallback</dt><dd>{t.fallback}</dd></>}

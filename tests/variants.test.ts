@@ -16,7 +16,35 @@ describe('per-location prescriptions', () => {
   });
 
   it('a plain-text variant inherits the item prescription', () => {
-    expect(prescriptionAt(item('ua_1a'), 'home')).toEqual({ exercise: 'Flat DB bench press', sets: 4, reps_min: 6, reps_max: 10, rest_sec: 90, per_side: false });
+    expect(prescriptionAt(item('ua_1a'), 'home')).toMatchObject({ exercise: 'Flat DB bench press', sets: 4, reps_min: 6, reps_max: 10, rest_sec: 90, per_side: false });
+  });
+
+  it('a location can carry its own form cue; otherwise the item cue applies', () => {
+    expect(prescriptionAt(item('la_1'), 'office').cue).toMatch(/^Feet slightly forward/);
+    expect(prescriptionAt(item('la_1'), 'home').cue).toMatch(/^Heels on a plate/);
+    expect(prescriptionAt(item('la_3b'), 'office').cue).toBe('Lean your torso forward.');
+    expect(prescriptionAt(item('la_3b'), 'home').cue).toBeUndefined();
+  });
+
+  it("side notes join the location's own with the item's", () => {
+    expect(prescriptionAt(item('la_2'), 'home').note).toBe('Home dumbbells go up to 50 lb per hand. First to cut if short on time.');
+    expect(prescriptionAt(item('ua_1a'), 'home').note).toBe('4th set can be done alone.');
+    expect(prescriptionAt(item('ua_3'), 'home').note).toBeUndefined();
+  });
+
+  it('every exercise name is short and plain enough for one line', () => {
+    for (const s of seed.sessions) for (const i of s.items) for (const loc of ['home', 'office'] as const) {
+      const name = prescriptionAt(i, loc).exercise;
+      expect(name, `${i.id}@${loc}`).not.toMatch(/[(),]| or /);
+      expect(name.length, `${i.id}@${loc}: ${name}`).toBeLessThanOrEqual(32);
+    }
+  });
+
+  it('the back-safety cues stay on the exercises they protect', () => {
+    expect(prescriptionAt(item('lb_1'), 'home').cue).toBe('Stop before your lower back rounds.');
+    expect(prescriptionAt(item('lb_1'), 'office').cue).toBe('Stop before your lower back rounds.');
+    expect(prescriptionAt(item('sc_1'), 'home').cue).toMatch(/hill sprints or skip/);
+    expect(prescriptionAt(item('la_6'), 'home').cue).toMatch(/Stop before your lower back sags/);
   });
 
   it('items without variants fall back to the exercise name', () => {

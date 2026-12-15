@@ -70,8 +70,7 @@ export function badges(
     const item = p.variant.split('@')[0]!;
     if (!firstPr.has(item)) firstPr.set(item, p.on);
   }
-  const short = (n: string) => n.split(/[,(]/)[0]!.trim();
-  const names = new Map([...[...itemNames].map(([id, n]) => [id, short(n)] as const), ...sets.map((s) => [s.itemId, short(s.exercise)] as const)]);
+  const names = new Map([...itemNames, ...sets.map((s) => [s.itemId, s.exercise] as const)]);
   for (const [item, on] of firstPr) out.push({ id: `pr-${item}`, title: `First PR: ${names.get(item) ?? item}`, detail: 'Beat your own best.', earnedOn: on });
 
   return out;

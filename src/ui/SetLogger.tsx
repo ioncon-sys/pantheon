@@ -7,7 +7,7 @@ import type { VariantInfo } from '../week/targets';
 import { logSets } from './actions';
 import { RestBar, useRest } from './RestTimer';
 import { Stepper } from './Stepper';
-import { Minus, Plus } from './Icons';
+import { Hint, Minus, Plus } from './Icons';
 import { loggedLine, techniqueLabel } from './targetText';
 import { sprintBlockFor } from '../program/yearMap';
 
@@ -132,7 +132,8 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
           </p>
         )}
         {item.previous && <p className="logger-last tnum"><span className="muted">Last time</span> {loggedLine(item.previous, info, sprint)}</p>}
-        {t.cue && <p className="logger-cue">{t.cue}</p>}
+        {plan.rx.cue && <p className="logger-cue"><Hint />{plan.rx.cue}</p>}
+        {t.ramp_sets && <p className="logger-note">{t.ramp_sets} lighter warm-up sets first.</p>}
 
         {sprint ? (
           <div className="logger-sprint">

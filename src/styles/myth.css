@@ -111,7 +111,7 @@ body {
 .block-h, .section-h, .mini-h, .sheet-label, .tile dt, .god-status, .celebrate-eyebrow, .chart-title, .life-k {
   letter-spacing: 0.1em; color: color-mix(in srgb, var(--text-muted) 85%, var(--gold));
 }
-.muted, .item-rx, .item-cue, .group-meta, .head-meta, .block-note, .block-text { color: var(--text-muted); }
+.muted, .item-rx, .group-meta, .head-meta, .block-note, .block-text { color: var(--text-muted); }
 .item-name { font-weight: 600; }
 
 /* Tab bar: a frosted band with a glowing gold mark on the current tab */

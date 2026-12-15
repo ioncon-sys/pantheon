@@ -263,13 +263,17 @@
             "triceps",
             "front delts"
           ],
-          "cue": "Deep stretch at the bottom. 4th set can be done alone.",
+          "cue": "Deep stretch at the bottom.",
+          "note": "4th set can be done alone.",
           "progression": "double_progression",
           "ramp_sets": 3,
           "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "Flat DB bench press",
-            "office": "Flat DB bench press (DBs up to 65 lb) or Smith bench press"
+            "office": {
+              "exercise": "Flat DB bench press",
+              "note": "Smith bench press also works. Office dumbbells go up to 65 lb."
+            }
           }
         },
         {
@@ -290,11 +294,16 @@
             "lats",
             "biceps"
           ],
-          "cue": "Band-assisted if needed.",
           "progression": "bodyweight",
           "variants": {
-            "home": "Pull-up (band-assisted if needed)",
-            "office": "Lat pulldown or pull-up"
+            "home": {
+              "exercise": "Pull-up",
+              "note": "Band-assisted if needed."
+            },
+            "office": {
+              "exercise": "Lat pulldown",
+              "note": "Pull-ups also work."
+            }
           }
         },
         {
@@ -302,7 +311,7 @@
           "order": 3,
           "group": "2",
           "label": "2A",
-          "exercise": "Incline DB press (about 30 degrees)",
+          "exercise": "Incline DB press",
           "area": "upper",
           "equipment": "dumbbells, adjustable bench",
           "sets": 3,
@@ -316,18 +325,20 @@
             "front delts",
             "triceps"
           ],
-          "cue": "No adjustable bench yet: do feet-elevated push-ups to near failure instead.",
+          "cue": "Bench at about 30 degrees.",
           "fallback": "Feet-elevated push-up, 3 sets near failure",
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
-              "exercise": "Feet-elevated push-up (until there is an adjustable bench at home)",
+              "exercise": "Feet-elevated push-up",
               "reps_min": 8,
               "reps_max": 20,
-              "rest_sec": 90
+              "rest_sec": 90,
+              "cue": "Near failure.",
+              "note": "Stands in for the incline press until there is an adjustable bench at home."
             },
-            "office": "Smith incline press (about 30 degrees)"
+            "office": "Smith incline press"
           }
         },
         {
@@ -353,7 +364,10 @@
           "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "One-arm DB row",
-            "office": "One-arm DB row or single-arm cable row"
+            "office": {
+              "exercise": "One-arm DB row",
+              "note": "Single-arm cable row also works."
+            }
           }
         },
         {
@@ -378,7 +392,10 @@
           "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "DB fly",
-            "office": "Cable fly or pec-deck"
+            "office": {
+              "exercise": "Cable fly",
+              "note": "Pec-deck also works."
+            }
           }
         },
         {
@@ -402,8 +419,14 @@
           "harder_variation": "Cable lateral raise at the office (Upper B day)",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "DB lateral raise (use the progression ladder, jumps are 10 lb)",
-            "office": "Cable lateral raise (finer loads)"
+            "home": {
+              "exercise": "DB lateral raise",
+              "note": "Use the progression ladder: home dumbbells jump 10 lb."
+            },
+            "office": {
+              "exercise": "Cable lateral raise",
+              "note": "Finer loads than dumbbells."
+            }
           }
         },
         {
@@ -411,7 +434,7 @@
           "order": 7,
           "group": "5",
           "label": "5A",
-          "exercise": "Seated overhead DB triceps extension",
+          "exercise": "Overhead triceps extension",
           "area": "upper",
           "equipment": "dumbbell",
           "sets": 3,
@@ -427,8 +450,8 @@
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "Seated overhead DB triceps extension, back against a wall",
-            "office": "Cable overhead triceps extension"
+            "home": "Overhead triceps extension",
+            "office": "Overhead cable extension"
           }
         },
         {
@@ -436,7 +459,7 @@
           "order": 8,
           "group": "5",
           "label": "5B",
-          "exercise": "DB curl, arm slightly behind torso",
+          "exercise": "DB curl",
           "area": "upper",
           "equipment": "dumbbells",
           "sets": 3,
@@ -448,11 +471,15 @@
           "muscles": [
             "biceps"
           ],
+          "cue": "Keep your arm slightly behind your torso.",
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "DB curl, arm slightly behind torso",
-            "office": "DB curl, arm slightly behind torso, or cable curl"
+            "home": "DB curl",
+            "office": {
+              "exercise": "DB curl",
+              "note": "Cable curl also works."
+            }
           }
         }
       ]
@@ -490,8 +517,14 @@
           "harder_variation": "Single-leg DB RDL",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "DB Romanian deadlift (up to 50 lb per hand)",
-            "office": "Smith or DB Romanian deadlift (DBs up to 65 lb)"
+            "home": {
+              "exercise": "DB Romanian deadlift",
+              "note": "Home dumbbells go up to 50 lb per hand."
+            },
+            "office": {
+              "exercise": "Smith Romanian deadlift",
+              "note": "DB Romanian deadlift also works. Office dumbbells go up to 65 lb."
+            }
           }
         },
         {
@@ -499,7 +532,7 @@
           "order": 2,
           "group": "2",
           "label": "2A",
-          "exercise": "Prone DB leg curl on bench",
+          "exercise": "Prone DB leg curl",
           "area": "lower",
           "equipment": "dumbbell, flat bench",
           "sets": 3,
@@ -511,18 +544,22 @@
           "muscles": [
             "hamstrings"
           ],
-          "cue": "3-second lowering. Start light at 10 lb (home dumbbells go up in 10s). Alternative: eccentric slider curl, 3 sets of 6 to 8 per leg.",
+          "cue": "3-second lowering.",
           "fallback": "Eccentric slider curl, 3 x 6-8 per leg",
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
-              "exercise": "Prone DB leg curl on the bench",
+              "exercise": "Prone DB leg curl",
               "reps_min": 10,
               "reps_max": 12,
-              "rest_sec": 60
+              "rest_sec": 60,
+              "note": "On the flat bench. Start light at 10 lb (home dumbbells go up in 10s)."
             },
-            "office": "Seated or lying leg curl machine"
+            "office": {
+              "exercise": "Leg curl machine",
+              "note": "Seated or lying."
+            }
           }
         },
         {
@@ -530,7 +567,7 @@
           "order": 3,
           "group": "2",
           "label": "2B",
-          "exercise": "Single-leg standing calf raise off a stair",
+          "exercise": "Single-leg calf raise",
           "area": "lower",
           "equipment": "stair, dumbbell",
           "sets": 3,
@@ -547,8 +584,14 @@
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "Single-leg calf raise off a stair, DB in hand",
-            "office": "Standing calf raise on the Smith or a calf machine"
+            "home": {
+              "exercise": "Single-leg DB calf raise",
+              "cue": "Stand on the edge of a stair. Pause at the bottom for a deep stretch."
+            },
+            "office": {
+              "exercise": "Smith calf raise",
+              "note": "A calf machine also works."
+            }
           }
         },
         {
@@ -573,7 +616,10 @@
           "harder_variation": "Single-leg hip thrust",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "Hip thrust, shoulders on bench, DB on hips",
+            "home": {
+              "exercise": "DB hip thrust",
+              "cue": "Shoulders on the bench, dumbbell on your hips. Full range. Ribs down at the top."
+            },
             "office": "Smith hip thrust"
           }
         },
@@ -582,7 +628,7 @@
           "order": 5,
           "group": "4",
           "label": "4",
-          "exercise": "Roman chair 45-degree hip extension",
+          "exercise": "45-degree hip extension",
           "area": "lower",
           "equipment": "Roman chair",
           "sets": 3,
@@ -596,11 +642,19 @@
             "glutes",
             "hamstrings"
           ],
-          "cue": "Lightest set of the day. Neutral spine, no arching at the top. Hold a DB once it gets easy.",
+          "cue": "Neutral spine, no arching at the top.",
+          "note": "Lightest set of the day. Hold a DB once it gets easy.",
           "progression": "double_progression",
           "variants": {
-            "home": "Roman chair 45-degree hip extension",
-            "office": "45-degree back extension bench if available, otherwise cable pull-through (tbc)"
+            "home": {
+              "exercise": "45-degree hip extension",
+              "note": "On the Roman chair."
+            },
+            "office": {
+              "exercise": "45-degree back extension",
+              "kit": "machine",
+              "note": "If there is no bench for it, do a cable pull-through (tbc)."
+            }
           }
         },
         {
@@ -624,7 +678,10 @@
           "progression": "double_progression",
           "home_ceiling_lb_per_hand": 50,
           "variants": {
-            "home": "Weighted crunch, DB on chest",
+            "home": {
+              "exercise": "Weighted crunch",
+              "note": "Hold a dumbbell on your chest."
+            },
             "office": "Cable crunch"
           }
         },
@@ -633,7 +690,7 @@
           "order": 7,
           "group": "6",
           "label": "6",
-          "exercise": "Half-kneeling band chop (high to low)",
+          "exercise": "Half-kneeling band chop",
           "area": "core",
           "from_week": 3,
           "equipment": "band, anchored high",
@@ -648,11 +705,11 @@
             "obliques",
             "core"
           ],
-          "cue": "Turn your ribs and shoulders together over still hips. Slow and controlled. Stop if your lower back pinches.",
+          "cue": "Chop from high to low. Turn your ribs and shoulders together over still hips. Slow and controlled. Stop if your lower back pinches.",
           "progression": "double_progression",
           "variants": {
-            "home": "Half-kneeling band chop (high to low)",
-            "office": "Half-kneeling cable chop (high to low)"
+            "home": "Half-kneeling band chop",
+            "office": "Half-kneeling cable chop"
           }
         }
       ]
@@ -670,7 +727,7 @@
           "order": 1,
           "group": "1",
           "label": "1A",
-          "exercise": "Smith incline press (about 30 degrees)",
+          "exercise": "Smith incline press",
           "area": "upper",
           "equipment": "Smith machine, adjustable bench",
           "sets": 3,
@@ -684,16 +741,19 @@
             "front delts",
             "triceps"
           ],
+          "cue": "Bench at about 30 degrees.",
           "progression": "double_progression",
           "ramp_sets": 3,
           "variants": {
             "home": {
-              "exercise": "Seated DB overhead press, back against a wall (until there is an adjustable bench at home)",
+              "exercise": "Seated DB overhead press",
               "reps_min": 8,
               "reps_max": 12,
-              "rest_sec": 90
+              "rest_sec": 90,
+              "cue": "Sit with your back against a wall.",
+              "note": "Stands in for the Smith incline press until there is an adjustable bench at home."
             },
-            "office": "Smith incline press (about 30 degrees)"
+            "office": "Smith incline press"
           }
         },
         {
@@ -701,7 +761,7 @@
           "order": 2,
           "group": "1",
           "label": "1B",
-          "exercise": "Pull-up or lat pulldown",
+          "exercise": "Pull-up",
           "area": "upper",
           "equipment": "pull-up bar or pulldown machine",
           "sets": 3,
@@ -717,7 +777,10 @@
           "progression": "double_progression",
           "variants": {
             "home": "Pull-up",
-            "office": "Lat pulldown or pull-up"
+            "office": {
+              "exercise": "Lat pulldown",
+              "note": "Pull-ups also work."
+            }
           }
         },
         {
@@ -741,8 +804,14 @@
           ],
           "progression": "double_progression",
           "variants": {
-            "home": "Face-down DB row on the flat bench raised on blocks, or across the Roman chair pad",
-            "office": "Chest-supported row machine or Smith setup"
+            "home": {
+              "exercise": "Face-down DB row",
+              "cue": "Lie face down on the flat bench raised on blocks, or across the Roman chair pad."
+            },
+            "office": {
+              "exercise": "Chest-supported row",
+              "note": "Row machine or a Smith setup."
+            }
           }
         },
         {
@@ -750,7 +819,7 @@
           "order": 4,
           "group": "2",
           "label": "2B",
-          "exercise": "Lateral raise (DB or cable)",
+          "exercise": "Lateral raise",
           "area": "upper",
           "equipment": "dumbbells or cable",
           "sets": 4,
@@ -762,10 +831,13 @@
           "muscles": [
             "lateral delts"
           ],
-          "cue": "Do the 4th set alone.",
+          "note": "Do the 4th set alone.",
           "progression": "double_progression",
           "variants": {
-            "home": "DB lateral raise (use the progression ladder)",
+            "home": {
+              "exercise": "DB lateral raise",
+              "note": "Use the progression ladder."
+            },
             "office": "Cable lateral raise"
           }
         },
@@ -814,8 +886,14 @@
           "fallback": "Face-down reverse fly on a flat bench with DBs",
           "progression": "double_progression",
           "variants": {
-            "home": "Face-down DB reverse fly on the flat bench",
-            "office": "Rear-delt machine or pec-deck"
+            "home": {
+              "exercise": "Face-down DB reverse fly",
+              "cue": "Lie face down on the flat bench."
+            },
+            "office": {
+              "exercise": "Rear-delt fly",
+              "note": "Rear-delt machine or pec-deck."
+            }
           }
         },
         {
@@ -838,8 +916,14 @@
           "cue": "Let the weight travel slightly behind the head.",
           "progression": "double_progression",
           "variants": {
-            "home": "DB skull crusher on the flat bench",
-            "office": "Skull crusher (DB or EZ bar) or cable overhead extension"
+            "home": {
+              "exercise": "DB skull crusher",
+              "note": "On the flat bench."
+            },
+            "office": {
+              "exercise": "Skull crusher",
+              "note": "DB or EZ bar. Cable overhead extension also works."
+            }
           }
         },
         {
@@ -847,7 +931,7 @@
           "order": 8,
           "group": "4",
           "label": "4B",
-          "exercise": "Preacher-style curl",
+          "exercise": "Preacher curl",
           "area": "upper",
           "equipment": "preacher bench or cable",
           "sets": 3,
@@ -861,8 +945,14 @@
           ],
           "progression": "double_progression",
           "variants": {
-            "home": "Kneeling curl with the upper arm draped over the end of the bench",
-            "office": "Preacher bench or cable curl"
+            "home": {
+              "exercise": "Kneeling DB curl",
+              "cue": "Kneel and drape your upper arm over the end of the bench."
+            },
+            "office": {
+              "exercise": "Preacher curl",
+              "note": "Preacher bench or cable curl."
+            }
           }
         },
         {
@@ -885,8 +975,11 @@
           ],
           "progression": "double_progression",
           "variants": {
-            "home": "Reverse curl with dumbbells",
-            "office": "Reverse curl with barbell or dumbbells"
+            "home": "DB reverse curl",
+            "office": {
+              "exercise": "Reverse curl",
+              "note": "Barbell or dumbbells."
+            }
           }
         },
         {
@@ -909,7 +1002,10 @@
           "progression": "double_progression",
           "variants": {
             "home": "DB wrist curl",
-            "office": "DB or barbell wrist curl"
+            "office": {
+              "exercise": "Wrist curl",
+              "note": "DB or barbell."
+            }
           }
         }
       ]
@@ -946,12 +1042,13 @@
           "ramp_sets": 3,
           "variants": {
             "home": {
-              "exercise": "DB goblet squat, heels on a plate or step if wanted",
+              "exercise": "DB goblet squat",
               "reps_min": 8,
               "reps_max": 12,
-              "rest_sec": 120
+              "rest_sec": 120,
+              "cue": "Heels on a plate or step if wanted. Deepest pain-free depth. Reduce load or depth if your back flares."
             },
-            "office": "Smith squat, feet slightly forward, deepest pain-free depth"
+            "office": "Smith squat"
           }
         },
         {
@@ -973,11 +1070,17 @@
             "quads",
             "glutes"
           ],
-          "cue": "First to cut if short on time.",
+          "note": "First to cut if short on time.",
           "progression": "double_progression",
           "variants": {
-            "home": "DB Bulgarian split squat (up to 50 lb per hand)",
-            "office": "DB Bulgarian split squat (DBs up to 65 lb)"
+            "home": {
+              "exercise": "DB Bulgarian split squat",
+              "note": "Home dumbbells go up to 50 lb per hand."
+            },
+            "office": {
+              "exercise": "DB Bulgarian split squat",
+              "note": "Office dumbbells go up to 65 lb."
+            }
           }
         },
         {
@@ -985,7 +1088,7 @@
           "order": 3,
           "group": "3",
           "label": "3A",
-          "exercise": "Leg extension (lean back)",
+          "exercise": "Leg extension",
           "area": "lower",
           "equipment": "leg extension machine",
           "sets": 3,
@@ -998,18 +1101,22 @@
             "quads",
             "rectus femoris"
           ],
-          "cue": "Recline the seat or lean back.",
           "progression": "double_progression",
           "variants": {
             "home": {
-              "exercise": "Short-stride DB split squat, upright torso (stands in for leg extension)",
+              "exercise": "Short-stride DB split squat",
               "sets": 2,
               "reps_min": 12,
               "reps_max": 15,
               "rest_sec": 60,
-              "per_side": true
+              "per_side": true,
+              "cue": "Short stride, upright torso.",
+              "note": "Stands in for the leg extension."
             },
-            "office": "Leg extension machine, leaning back"
+            "office": {
+              "exercise": "Leg extension",
+              "cue": "Recline the seat or lean back."
+            }
           }
         },
         {
@@ -1017,7 +1124,7 @@
           "order": 4,
           "group": "3",
           "label": "3B",
-          "exercise": "Seated leg curl (torso leaned forward)",
+          "exercise": "Seated leg curl",
           "area": "lower",
           "equipment": "seated leg curl machine",
           "sets": 3,
@@ -1032,12 +1139,16 @@
           "progression": "double_progression",
           "variants": {
             "home": {
-              "exercise": "Prone DB leg curl on the bench",
+              "exercise": "Prone DB leg curl",
               "reps_min": 10,
               "reps_max": 12,
-              "rest_sec": 90
+              "rest_sec": 90,
+              "note": "On the flat bench."
             },
-            "office": "Seated leg curl machine, torso leaned forward"
+            "office": {
+              "exercise": "Seated leg curl",
+              "cue": "Lean your torso forward."
+            }
           }
         },
         {
@@ -1060,8 +1171,14 @@
           "cue": "1 to 2 second pause at the bottom. After failure add extra partial reps in the stretched position.",
           "progression": "double_progression",
           "variants": {
-            "home": "Single-leg DB calf raise on a stair",
-            "office": "Smith or machine standing calf raise"
+            "home": {
+              "exercise": "Single-leg DB calf raise",
+              "note": "On a stair."
+            },
+            "office": {
+              "exercise": "Smith calf raise",
+              "note": "A calf machine also works."
+            }
           }
         },
         {
@@ -1083,8 +1200,14 @@
           ],
           "progression": "bodyweight",
           "variants": {
-            "home": "Hanging leg raise on the pull-up bar",
-            "office": "Hanging leg raise (captain chair or bar)"
+            "home": {
+              "exercise": "Hanging leg raise",
+              "note": "On the pull-up bar."
+            },
+            "office": {
+              "exercise": "Hanging leg raise",
+              "note": "Captain chair or bar."
+            }
           }
         },
         {
@@ -1092,7 +1215,7 @@
           "order": 7,
           "group": "6",
           "label": "6",
-          "exercise": "Ab wheel rollout (from knees)",
+          "exercise": "Ab wheel rollout",
           "area": "core",
           "equipment": "ab wheel",
           "sets": 3,
@@ -1105,11 +1228,11 @@
             "abs",
             "core"
           ],
-          "cue": "Stop before your lower back sags.",
+          "cue": "From your knees. Stop before your lower back sags.",
           "progression": "bodyweight",
           "variants": {
-            "home": "Ab wheel rollout from knees",
-            "office": "Ab wheel rollout from knees"
+            "home": "Ab wheel rollout",
+            "office": "Ab wheel rollout"
           }
         },
         {
@@ -1130,11 +1253,11 @@
           "muscles": [
             "core (anti-rotation)"
           ],
-          "cue": "Optional. Drop this first if the session runs past 70 minutes.",
+          "note": "Optional. Drop this first if the session runs past 70 minutes.",
           "progression": "double_progression",
           "variants": {
-            "home": "Pallof press with a band",
-            "office": "Pallof press with a cable"
+            "home": "Band Pallof press",
+            "office": "Cable Pallof press"
           }
         }
       ]
@@ -1258,7 +1381,7 @@
             "lats",
             "biceps"
           ],
-          "cue": "Do pull-ups before dead hangs so a tired grip does not cost you reps.",
+          "note": "Do pull-ups before dead hangs so a tired grip does not cost you reps.",
           "progression": "bodyweight"
         },
         {

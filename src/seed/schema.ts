@@ -161,6 +161,12 @@ const variant = z.union([
       reps_max: posInt.optional(),
       rest_sec: posInt.optional(),
       per_side: z.boolean().optional(),
+      /** Form hint for this location; replaces the item's cue. */
+      cue: z.string().min(1).optional(),
+      /** Kit options and other side notes for this location; shown with the item's note. */
+      note: z.string().min(1).optional(),
+      /** What it is loaded with, when the name alone does not say (engine/equipment.ts). */
+      kit: z.enum(['dumbbell', 'smith', 'machine', 'barbell', 'bodyweight']).optional(),
     })
     .strict(),
 ]);
@@ -199,7 +205,10 @@ export const itemSchema = z
     priority: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     per_side: z.boolean().optional(),
     muscles: z.array(z.string()).optional(),
+    /** How to do the movement well: position, posture, range, tempo, when to stop. Shown as the gold hint. */
     cue: z.string().optional(),
+    /** Everything else worth knowing (kit, what to cut first). Shown only in the opened details. */
+    note: z.string().optional(),
     fallback: z.string().optional(),
     progression: z.enum(['double_progression', 'bodyweight', 'time_progression', 'sprint_blocks']).optional(),
     ramp_sets: posInt.optional(),

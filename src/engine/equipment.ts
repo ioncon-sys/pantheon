@@ -1,4 +1,5 @@
 import type { ItemTemplate, Location, Seed } from '../seed/schema';
+import type { Prescription } from '../seed/variants';
 
 export type Equipment = 'dumbbell' | 'smith' | 'machine' | 'barbell' | 'bodyweight' | 'none';
 
@@ -8,8 +9,8 @@ export type LoadScale =
   | { kind: 'step'; step: number; min: number; max?: number };
 
 /**
- * The seed names equipment in prose ("Smith or DB Romanian deadlift"), so the first
- * equipment word in the variant's name decides. Covered for every variant in tests.
+ * The seed names equipment in prose ("Smith Romanian deadlift"), so the first equipment
+ * word in the variant's name decides, unless the variant states its kit. Covered for every variant in tests.
  */
 const KEYWORDS: [RegExp, Equipment][] = [
   [/\bsmith\b/, 'smith'],
@@ -19,12 +20,13 @@ const KEYWORDS: [RegExp, Equipment][] = [
   [/\broman chair\b|\bpush-up\b|\bpull-up\b|\bhanging\b|\bab wheel\b|\bdead bug\b|\bband\b/, 'bodyweight'],
 ];
 
-export function equipmentOf(item: ItemTemplate, exerciseName: string, location: Location, sessionLocation: Location): Equipment {
+export function equipmentOf(item: ItemTemplate, rx: Pick<Prescription, 'exercise' | 'kit'>, location: Location, sessionLocation: Location): Equipment {
   if (item.type === 'sprint' || item.type === 'checklist_block') return 'none';
   if (item.progression === 'bodyweight' || item.type === 'timed') return 'bodyweight';
+  if (rx.kit) return rx.kit;
   // The item's equipment field describes the default location's exercise (or both, without variants).
   const extra = location === sessionLocation || !item.variants ? (item.equipment ?? '') : '';
-  const text = `${exerciseName} ${extra}`.toLowerCase();
+  const text = `${rx.exercise} ${extra}`.toLowerCase();
   let best: { at: number; eq: Equipment } | undefined;
   for (const [re, eq] of KEYWORDS) {
     const m = re.exec(text);

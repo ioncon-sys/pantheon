@@ -8,6 +8,7 @@ import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { foldEvents } from '../week/events';
 import { withEquipment, withProgram } from '../seed/equipment';
+import { prescriptionAt } from '../seed/variants';
 import { AscentScreen } from './AscentScreen';
 import { YearReview } from './YearReview';
 import { CheckIn } from './CheckIn';
@@ -143,9 +144,7 @@ export function App() {
     if (!fresh) return;
     const [itemId, location] = fresh.variant.split('@') as [string, 'home' | 'office'];
     const item = program.sessions.flatMap((s) => s.items).find((i) => i.id === itemId);
-    const v = item?.variants?.[location];
-    const name = ((typeof v === 'string' ? v : v?.exercise) ?? item?.exercise ?? itemId).split(/[,(]/)[0]!.trim();
-    setNewPr({ name, id: Date.now() });
+    setNewPr({ name: item ? prescriptionAt(item, location).exercise : itemId, id: Date.now() });
   }, [game.prs, events, program]);
   useEffect(() => {
     if (!newPr) return;

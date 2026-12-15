@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { ItemView, SessionView } from '../week/views';
 import { check } from './actions';
-import { ChevronDown, ChevronLeft, ChevronRight, Tick } from './Icons';
+import { ChevronDown, ChevronLeft, ChevronRight, Hint, Tick } from './Icons';
 import { Collapse } from './Collapse';
 import { SetForm, type LoggerItem } from './SetLogger';
 import { formatRx } from '../week/rx';
@@ -92,7 +92,7 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
         {!isPending(current) && <span className="runner-badge">Done</span>}
       </p>
       {t.muscles && <BodyMap muscles={t.muscles} />}
-      {pairs && <p className="runner-pair">Superset with {next.plan.template.label}, {next.plan.rx.exercise.split(/[,(]/)[0]!.trim()}: rest 20 s between them, full rest after {next.plan.template.label}.</p>}
+      {pairs && <p className="runner-pair">Superset with {next.plan.template.label}, {next.plan.rx.exercise}: rest 20 s between them, full rest after {next.plan.template.label}.</p>}
     </>
   );
   const standing = standingFor(xp);
@@ -128,7 +128,7 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
                   onClick={() => { setIndex(i); setListOpen(false); }}
                 >
                   <span className="runner-code">{v.plan.template.label}</span>
-                  <span className="runner-jump-name">{v.plan.rx.exercise.split(/[,(]/)[0]!.trim()}</span>
+                  <span className="runner-jump-name">{v.plan.rx.exercise}</span>
                   <span className="runner-jump-state">{!isPending(v) ? 'Done' : i === index && !finished ? 'Now' : ''}</span>
                 </button>
               </li>
@@ -168,7 +168,7 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
               <>
                 <h2 id="runner-h" className="sheet-title">{current.plan.rx.exercise}</h2>
                 {subtitle}
-                {t.cue && <p className="runner-cue">{t.cue}</p>}
+                {current.plan.rx.cue && <p className="runner-cue"><Hint />{current.plan.rx.cue}</p>}
                 <div className="logger-actions">
                   <button type="button" className="sheet-close" onClick={advance}>Skip for now</button>
                   <button type="button" className="btn-primary" onClick={() => void check(current.plan, today, loggerItem(current, false).info.variant).then(advance)}>Mark done</button>

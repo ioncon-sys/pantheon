@@ -7,7 +7,7 @@ describe('equipment per variant', () => {
   it('classifies every variant (reviewable snapshot)', () => {
     const map = Object.fromEntries(
       seed.sessions.flatMap((s) =>
-        s.items.flatMap((i) => (['home', 'office'] as const).map((loc) => [`${i.id}@${loc}`, equipmentOf(i, prescriptionAt(i, loc).exercise, loc, s.location)])),
+        s.items.flatMap((i) => (['home', 'office'] as const).map((loc) => [`${i.id}@${loc}`, equipmentOf(i, prescriptionAt(i, loc), loc, s.location)])),
       ),
     );
     expect(map).toMatchInlineSnapshot(`

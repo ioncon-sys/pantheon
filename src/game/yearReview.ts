@@ -38,7 +38,7 @@ export interface YearSummary {
 
 const nameOf = (sets: LoggedSet[], variant: string) => {
   const s = sets.find((x) => x.variant === variant);
-  return s ? `${s.exercise.split(/[,(]/)[0]!.trim()} · ${variant.endsWith('@home') ? 'Home' : 'Office'}` : variant;
+  return s ? `${s.exercise} · ${variant.endsWith('@home') ? 'Home' : 'Office'}` : variant;
 };
 
 /** SPEC 5.7: the year in numbers. Works part-way through the year too (it covers weeks that have ended). */

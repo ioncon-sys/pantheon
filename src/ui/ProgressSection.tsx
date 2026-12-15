@@ -30,7 +30,7 @@ export function ProgressSection({ seed, calendar, state, sets, today }: Props) {
 
   const variants = useMemo(() => {
     const names = new Map<string, string>();
-    for (const s of sets) if (!names.has(s.variant)) names.set(s.variant, `${s.exercise.split(/[,(]/)[0]!.trim()} · ${s.variant.endsWith('@home') ? 'Home' : 'Office'}`);
+    for (const s of sets) if (!names.has(s.variant)) names.set(s.variant, `${s.exercise} · ${s.variant.endsWith('@home') ? 'Home' : 'Office'}`);
     return [...names].sort((a, b) => a[1].localeCompare(b[1]));
   }, [sets]);
   const [picked, setPicked] = useState<string>();

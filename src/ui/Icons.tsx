@@ -93,6 +93,8 @@ export const Gear = () => (
 );
 
 export const Lock = () => <I s={18}><path d="M6 11h12v9H6z" {...body(0.35)} /><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></I>;
+/** The mark in front of a form hint: a four-point spark, the gilt "pay attention here". */
+export const Hint = () => <svg className="hint-mark" width="14" height="14" viewBox="0 0 16 16" aria-hidden><path d="M8 0.8c.5 3.9 2.4 5.8 6.4 6.4v1.6c-4 .6-5.900 2.500-6.400 6.400C7.500 11.300 5.600 9.400 1.600 8.800V7.200C5.600 6.600 7.500 4.700 8 .8z" fill="currentColor" /></svg>;
 export const Plus = () => <I s={18}><path d="M12 5v14 M5 12h14" /></I>;
 export const Minus = () => <I s={18}><path d="M5 12h14" /></I>;
 export const Table = () => <I s={16}><path d="M4 5h16v5H4z" {...body(0.3)} /><path d="M4 5h16v14H4z M4 10h16 M4 15h16 M10 5v14" /></I>;

@@ -13,7 +13,7 @@ function setup(id: string, location: Location) {
   const session = sessionOf(id);
   const item = session.items.find((i) => i.id === id)!;
   const rx = prescriptionAt(item, location);
-  const eq = equipmentOf(item, rx.exercise, location, session.location);
+  const eq = equipmentOf(item, rx, location, session.location);
   const mode: Mode = item.type === 'timed' ? 'timed' : item.type === 'distance' ? 'carry' : eq === 'bodyweight' ? 'reps' : 'load';
   return { item, rx, scale: loadScale(eq, location, seed), mode };
 }
