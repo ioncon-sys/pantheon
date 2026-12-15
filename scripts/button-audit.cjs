@@ -6,7 +6,7 @@
  */
 const { chromium } = require('playwright');
 const base = process.env.BASE ?? 'http://localhost:4173';
-const date = process.env.FIXTURE ? '2027-02-24' : '2026-12-03';
+const date = process.env.FIXTURE ? '2027-02-24' : '2027-01-07';
 
 const screens = [
   ['This week', `/?date=${date}`, null],

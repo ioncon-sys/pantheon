@@ -119,3 +119,16 @@ function badgeFrame(rim, line, key) {
 }
 writeFileSync(new URL('badge.svg', OUT), badgeFrame(['#d9b667', '#a57c33', '#7d5b22'], '#8e6b2c', '#b08a43'));
 writeFileSync(new URL('badge-on.svg', OUT), badgeFrame(['#fff1c4', '#f3cb6b', '#c9942f'], '#d2a64a', '#f0cf7e'));
+
+// Settings cards: a small Greek-key bracket tucked inside each corner (Casey's Settings mockup, 2026-12-15).
+// Only the corners are drawn, so as a border-image the edges and middle stay clear.
+function keyCorners() {
+  const size = 64;
+  const one = '<path d="M1 23V1h22M4.6 10.6v-6h6v6h-3.3V7.9"/>';
+  const at = (sx, sy) => `<g transform="translate(${sx < 0 ? size : 0} ${sy < 0 ? size : 0}) scale(${sx} ${sy})">${one}</g>`;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+    `<g fill="none" stroke="#c79a45" stroke-width="1.1" stroke-linecap="square">${at(1, 1)}${at(-1, 1)}${at(1, -1)}${at(-1, -1)}</g></svg>\n`
+  );
+}
+writeFileSync(new URL('key-corners.svg', OUT), keyCorners());

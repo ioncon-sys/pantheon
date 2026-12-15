@@ -1,6 +1,6 @@
 # Pantheon: Product Spec (v0.1 draft)
 
-Owner: Casey. Program start: **Tuesday 1 December 2026**. Year-one review: **Wednesday 1 December 2027**.
+Owner: Casey. Program start: **Friday 1 January 2027**. Year-one review: **Saturday 1 January 2028**. (Moved from 1 December 2026 at Casey's request on 15 December 2026; anything logged before the start only sets the weights.)
 Status: draft. Open decisions are in section 14. Where a decision is open, build to the stated default.
 
 Program content (exercises, sets, reps, order, schedule) lives in `data/program.seed.json`. That file is the source of truth. Do not edit program content without asking Casey.
@@ -19,7 +19,7 @@ It also logs weights and reps, applies progressive overload automatically, and t
 3. **Fast in the gym.** One tap to check off an exercise as prescribed. Logging real numbers takes two or three taps. Works offline.
 4. **Honest about what is overdue.** The app shows what was missed without guilt-tripping.
 5. **High-end look and feel.** It should feel like a premium product, not a generated template. See section 11.
-6. **Built to last a year.** Data must survive a full year and be exportable for the 1 December 2027 review.
+6. **Built to last a year.** Data must survive a full year and be exportable for the 1 January 2028 review.
 
 ---
 
@@ -132,7 +132,7 @@ Morning mobility, evening mobility and walk appear as a compact daily strip on H
 - Per-exercise history: a chart of load and estimated one-rep max over time, PR list, current target.
 - Weekly tonnage and adherence charts. Use the `dataviz` skill for all charts.
 
-### 5.7 Year review (unlocks 1 December 2027)
+### 5.7 Year review (unlocks 1 January 2028)
 - Full-year summary: weeks completed, adherence, total tonnage, PRs, biggest improvements per exercise, level reached, best streak.
 - Compare start and end check-in numbers (section 9).
 - Prompt to plan year two: carry forward all current loads as the new baselines, and export everything (JSON and CSV).
@@ -375,15 +375,16 @@ Accept when: micro-plates change home targets; a date-range pass excuses the rig
 Later milestones are proposed in `docs/ROADMAP.md`.
 
 ### Required date-logic test cases (America/Vancouver)
-1. 1 Dec 2026 is Tuesday = program day 1, Lower B day. Week 1 is the week containing it.
-2. On Wed 2 Dec 2026, an unchecked Lower B item is **overdue** (1 day late). On Mon 7 Dec 2026 it is **missed**.
-3. An item completed Thu 3 Dec for a session scheduled Tue 1 Dec shows `late-done`, with `completed_on` = 3 Dec and `scheduled_date` unchanged.
+1. 1 Jan 2027 is Friday = program day 1. Week 1 is long: it runs from Fri 1 Jan to Sun 10 Jan, so no session is squeezed into the first three days. 31 Dec 2026 is before the program (the warm-up).
+2. Lower B in week 1 is scheduled on Tue 5 Jan 2027. On Wed 6 Jan an unchecked Lower B item is **overdue** (1 day late). On Mon 11 Jan it is **missed**.
+3. An item completed Thu 7 Jan for a session scheduled Tue 5 Jan shows `late-done`, with `completed_on` = 7 Jan and `scheduled_date` unchanged.
 4. Week 6 and week 12 are deload weeks.
 5. Week boundaries stay Monday to Sunday around Sunday 14 March 2027 (no clock change in Vancouver; DST handling is proven on a zone that still changes, America/Los_Angeles).
-6. Wed 1 Dec 2027 triggers the year-review screen.
+6. Sat 1 Jan 2028 triggers the year-review screen.
 7. Short-on-time mode shows only priority 1 items and updates the remaining-minutes estimate.
-8. In week 1, Upper A is scheduled on Fri 4 Dec 2026 (from `week_1_overrides`), and from week 2 onward on Mondays.
+8. In week 1 every session sits on its normal weekday from Mon 4 Jan 2027 (Upper A on the Monday), with no `week_1_overrides`. A mid-week start that keeps a seven-day first week still uses `week_1_overrides`; that rule stays under test on the December 2026 calendar (`tests/decemberSeed.ts`).
 9. Home dumbbell targets only use 10, 20, 30, 40 and 50 lb per hand; a jump is recommended only when predicted reps at the next load are at least `reps_min - 2`; at 50 lb with the ladder exhausted the app shows 'Equipment ceiling'.
+10. Records dated before 1 Jan 2027 count for nothing in the year (no checks, XP, streaks, badges or weight lifted) but still set the weights: week 1's target builds on the last session logged before the start. Before 1 Jan the app is a warm-up that shows the current Monday to Sunday week only.
 
 ---
 
@@ -394,7 +395,7 @@ Later milestones are proposed in `docs/ROADMAP.md`.
 | 1 | Platform and stack | **DECIDED:** web app (PWA) installed on the phone. React + TypeScript + Vite, Dexie, offline-first. Native iOS may be wrapped later |
 | 2 | New app or successor to Gear Up v1? | **DECIDED:** brand-new codebase. Hosting on Firebase is still fine |
 | 3 | Missed items at week end | **DECIDED:** count as missed, do not roll over; show in the weekly review |
-| 4 | Week 1 handling | **DECIDED:** week 1 runs Tue 1 Dec to Sun 6 Dec. Upper A is scheduled on Fri 4 Dec. All five sessions are available |
+| 4 | Week 1 handling | **DECIDED** for the December 2026 start: week 1 runs Tue 1 Dec to Sun 6 Dec. Upper A is scheduled on Fri 4 Dec. All five sessions are available. Superseded by the 1 January 2027 start: see question 14 |
 | 5 | Units and equipment loads | **DECIDED:** lb. Home dumbbells: fixed pairs 10 to 50 lb in 10 lb jumps. Office: Smith machine with 30 lb empty bar and small plate jumps, dumbbells up to 65 lb. **Still open:** office dumbbell step size (assumed 5 lb), whether the office has a 45-degree back extension bench and an adjustable bench, and whether micro-plates will be added at home |
 | 6 | Equipment variants | **DECIDED:** show home and office versions. Session toggle plus per-exercise switch (section 5.2). Progression is tracked per variant |
 | 7 | Reminders and notifications | **DECIDED:** light daily nudge (section 5.9) |
@@ -404,6 +405,7 @@ Later milestones are proposed in `docs/ROADMAP.md`.
 | 11 | Sync and backup | **DECIDED:** cloud sync via Firebase, offline-first. **DECIDED:** sign in with a Google account |
 | 12 | Streak threshold | **DECIDED:** 100% of items, with the sick and injury pass and sprint substitution (section 4) |
 | 13 | Rest timer and haptics default | **DECIDED:** both on, each can be toggled |
+| 14 | First week after the Friday 1 January 2027 start | Week 1 runs ten days, Fri 1 Jan to Sun 10 Jan, with the five sessions on their normal weekdays from Mon 4 Jan and free to be done earlier. Alternatives: a three-day mini week, or starting week 1 on Mon 4 Jan. Review date assumed to be 1 Jan 2028. Casey has not confirmed either. |
 
 10. Switching Upper B from Office to Home shows the home variants (for example incline DB press on an adjustable bench) and uses the home load list (10 to 50 lb per hand). Progression state for each variant stays separate.
 11. Reaching level 35 (Zeus) plays the summit celebration with electric blue lightning; reaching level 10 (Ares) plays the ascension lightning in gold; reaching level 6 plays the level-up lightning.

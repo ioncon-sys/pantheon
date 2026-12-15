@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 const base = process.env.BASE ?? 'http://localhost:4173';
 // With imported history, audit the fixture's current week so there are open items to interact with.
-const date = process.env.FIXTURE ? '2027-02-24' : '2026-12-03';
+const date = process.env.FIXTURE ? '2027-02-24' : '2027-01-07';
 
 const pages = [
   ['This week', `/?date=${date}`, null],
@@ -20,12 +20,14 @@ const pages = [
   ['Year', `/?date=${date}#year`, null],
   ['Settings', `/?date=${date}#prefs`, null],
   ['Celebration', `/?date=${date}&celebrate=summit&frame=1600`, null],
+  // Before the program's first day the week screen is the warm-up.
+  ['Warm-up', '/?date=2026-12-15', null],
 ];
 // With FIXTURE=<export.json>, history is imported first and the screens with data are audited too.
 if (process.env.FIXTURE) {
   pages.push(
     ['Weekly review', '/?date=2027-02-24', async (p) => p.getByRole('button', { name: /review/ }).first().click()],
-    ['Year review (unlocked)', '/?date=2027-12-02#year', null],
+    ['Year review (unlocked)', '/?date=2028-01-02#year', null],
     ['Sunday weigh-in', '/?date=2027-02-21', null],
     ['God page', '/?date=2027-02-24#ascent', async (p) => p.locator('.ascent-btn').nth(4).click()],
     ['Progress charts', '/?date=2027-02-24#ascent', async (p) => { const s = p.locator('figure.chart svg').first(); await s.focus(); await p.keyboard.press('ArrowRight'); }],

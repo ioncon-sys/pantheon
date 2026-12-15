@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { localDate as d, type LocalDate } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { seed } from './decemberSeed';
+import { seed as live } from '../src/seed/load';
 import { foldEvents, locationKey, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { planWeek } from '../src/week/plan';
 import { homeView, type Filter, type Narrow } from '../src/week/views';
@@ -187,5 +188,37 @@ describe('deload estimate', () => {
     const normal = view(5, '2027-01-02').minutesLeft;
     const deload = view(6, '2027-01-04').minutesLeft;
     expect(deload).toBeLessThan(normal * 0.75);
+  });
+});
+
+describe('the live calendar: week 1 from Fri 1 Jan to Sun 10 Jan 2027', () => {
+  const year = createCalendar(live);
+  const liveView = (today: string, events: NewEvent[] = []) => {
+    const state = foldEvents(events.map(ev));
+    return homeView(planWeek(live, year, 1, (id) => state.locations.get(locationKey(1, id))), state, d(today), { kind: 'all' }, false, {});
+  };
+
+  it('on day 1 nothing is due yet: all five sessions are coming up, from Mon 4 Jan', () => {
+    const v = liveView('2027-01-01');
+    expect(sectionsOf(v)).toEqual({ upcoming: ['upper_a', 'lower_b', 'upper_b', 'lower_a', 'sprints_core'] });
+    expect(v.weekEnded).toBe(false);
+  });
+
+  it('case 2: on Wed 6 Jan an untouched Lower B is one day overdue; on Mon 11 Jan it is missed', () => {
+    const wed = liveView('2027-01-06');
+    expect(sectionsOf(wed).overdue).toEqual(['upper_a', 'lower_b']);
+    expect(wed.sections[0]!.sessions.find((s) => s.plan.template.id === 'lower_b')!.daysLate).toBe(1);
+    const monday = liveView('2027-01-11');
+    expect(monday.weekEnded).toBe(true);
+    expect(item(monday, 'w1:lb_2a').timing).toEqual({ kind: 'missed' });
+  });
+
+  it('case 3: done on Thu 7 Jan for Tue 5 Jan is late-done and keeps both dates; done on Sat 2 Jan is simply done', () => {
+    const late = item(liveView('2027-01-07', [{ kind: 'done', week: 1, key: 'w1:lb_1', on: d('2027-01-07') }]), 'w1:lb_1');
+    expect(late.plan.scheduledDate).toBe('2027-01-05');
+    expect(late.record.completedOn).toBe('2027-01-07');
+    expect(late.timing).toEqual({ kind: 'done', daysLate: 2 });
+    const early = item(liveView('2027-01-02', [{ kind: 'done', week: 1, key: 'w1:lb_1', on: d('2027-01-02') }]), 'w1:lb_1');
+    expect(early.timing).toEqual({ kind: 'done', daysLate: 0 });
   });
 });

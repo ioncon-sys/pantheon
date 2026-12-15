@@ -8,7 +8,7 @@ html, body { background: #120c07; }
   --gold: #e4b352;
   --zeus: #3da9ff;
   --display: 'Cinzel', Georgia, serif;
-  --body: 'Alegreya Sans', system-ui, sans-serif;
+  --body: 'Lato', system-ui, sans-serif;
   /* Design unit: a 1280 x 800 frame, scaled to the viewport. */
   --u: min(calc(100vh / 800), calc(100vw / 716));
   --gutter: clamp(20px, 4vw, 56px);

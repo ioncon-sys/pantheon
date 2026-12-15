@@ -29,6 +29,7 @@ export interface ProgramCalendar {
 export function createCalendar(seed: Seed): ProgramCalendar {
   const { program } = seed;
   const start = program.start_date;
+  // OPEN: Q14 the ten-day first week (Fri 1 Jan to Sun 10 Jan 2027) is the default until Casey confirms it.
   // Week 1 ends on the seed's first_week_end_date. After a late-week start that is the second Sunday,
   // so week 1 is long: the days before its Monday are a head start and no session is squeezed in.
   const firstMonday = addDays(program.first_week_end_date, -6);

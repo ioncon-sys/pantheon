@@ -1,5 +1,5 @@
-import '@fontsource/alegreya-sans/latin-400.css';
-import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
 import '@fontsource/cinzel/latin-700.css';
 import './welcome.css';
 import { initPressFeedback } from '../ui/press';

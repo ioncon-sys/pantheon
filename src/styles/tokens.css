@@ -38,7 +38,7 @@
 
   /* Type: Roman inscription capitals for titles, god names and labels (Cinzel's lower case is small capitals),
      a humanist sans for reading. */
-  --font: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Lato', 'Segoe UI', system-ui, sans-serif;
   --font-label: 'Cinzel', Georgia, serif;
   --font-display: 'Cinzel', Georgia, serif;
   --font-inscription: var(--font-display);

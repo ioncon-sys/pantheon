@@ -3,7 +3,7 @@
 You are building **Pantheon**, a list-based fitness app themed on the Greek gods, for Casey. Read this file, then `SPEC.md`, then `data/program.seed.json`, before writing any code.
 
 ## What to build, in one paragraph
-A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, Lower A, Sprints + Core) that starts 1 December 2026 and is reviewed on 1 December 2027. Each exercise is its own checkbox. Sessions have a suggested day but can be done on any day of the Monday to Sunday week. The app shows what is overdue, supports a filter for each session and an "All" view, logs sets, applies progressive overload, and gamifies the year with XP, levels and total weight lifted.
+A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, Lower A, Sprints + Core) that starts 1 January 2027 and is reviewed on 1 January 2028. Each exercise is its own checkbox. Sessions have a suggested day but can be done on any day of the Monday to Sunday week. The app shows what is overdue, supports a filter for each session and an "All" view, logs sets, applies progressive overload, and gamifies the year with XP, levels and total weight lifted.
 
 ## Ground rules
 1. **The seed file is the program.** `data/program.seed.json` is the single source of truth for exercises, sets, reps, order, priorities and schedule. Never hard-code program content in the UI. Never change it without asking Casey.

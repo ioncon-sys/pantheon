@@ -5,7 +5,7 @@
 /* ---------- 1. How a label sits in a button ----------
    Reference: 16px label on a 48px control, 15px on a 44px one. Label and icon are one group, centred on
    the button's own box both ways: equal padding left and right, and the capital height on the box's
-   middle line (--cap-fix: Alegreya's capitals sit 0.09em high in their line box, so the label is pushed down by that much).
+   middle line (--cap-fix: tuned when the text face was Alegreya Sans, whose capitals sit 0.09em high in their line box, so the label is pushed down by that much).
    18px icon, 8px from the label; one line, never wrapped. */
 :root { --cap-fix: 0.18em; }
 .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next {

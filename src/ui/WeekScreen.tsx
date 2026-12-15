@@ -231,7 +231,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         <div className="wk-row">
           <div className="wk-nav">
             <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => goWeek(weekNo - 1)}><ChevronLeft /></button>
-            <h1 className="head-title tight">
+            <h1 className="head-title tight" data-warm-up={warmUp || undefined}>
               <button type="button" className="week-title-btn" aria-expanded={drawer} aria-controls="week-drawer" onClick={() => setDrawer(!drawer)}>
                 {warmUp ? 'Warm-up' : `Week ${weekNo}`}
               </button>
