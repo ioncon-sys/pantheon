@@ -55,12 +55,12 @@ export function ProgressSection({ seed, calendar, state, sets, today }: Props) {
       <h2 id="progress-h" className="block-h">Progress</h2>
       {sets.length === 0 ? (
         <>
-          <MuscleWeek seed={seed} calendar={calendar} sets={sets} today={today} />
+          <MuscleWeek seed={seed} calendar={calendar} sets={sets} today={today} locations={state.locations} />
           <p className="chart-empty">Log your first sets and the figures light up muscle by muscle. Weekly totals, completion and each exercise's history appear here too.</p>
         </>
       ) : (
         <>
-          <MuscleWeek seed={seed} calendar={calendar} sets={sets} today={today} />
+          <MuscleWeek seed={seed} calendar={calendar} sets={sets} today={today} locations={state.locations} />
           <ColumnChart
             title="Lifted per week, lb"
             data={tonnage.map((t) => ({ key: `w${t.week}`, label: `Week ${t.week}`, tick: `W${t.week}`, value: t.value, valueText: `${fmt.format(t.value)} lb` }))}

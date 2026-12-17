@@ -34,6 +34,7 @@ Open, from Casey's "Pantheon" note:
 - [x] Exercise names are one plain line (2026-12-15, Casey's request): brackets, "or" options and stand-in reasons are gone from every name in `data/program.seed.json`. Each item has a `cue` (how to do the movement well: position, posture, range, tempo, when to stop), shown as the gold hint with a spark on the row, in the logger and in workout mode, and a `note` (kit options, limits, what to cut first), shown only in the opened details with the superset and warm-up lines. A location can carry its own cue and note. Sets, reps, rest, order, priorities and the detected equipment are unchanged.
 - [x] The year starts on Friday 1 January 2027 and is reviewed on Saturday 1 January 2028 (2026-12-15, Casey's request). Week 1 runs ten days, to Sunday 10 January (SPEC question 14, not yet confirmed by Casey). Records dated before the start are set aside, never deleted: they count for nothing but still set the weights (`foldEvents` in `src/week/events.ts`, `src/week/season.ts`). Start over keeps the weights the same way. Until 1 January the week screen is a warm-up that shows the current Monday to Sunday week and earns nothing.
 - [x] Settings follows Casey's mockup of 2026-12-15: a Greek-key bracket inside each card corner (`key-corners.svg`), switches as a dark slot with a gold rim and a coin knob, and the reading face is now Lato (self-hosted, `@fontsource/lato`) in place of Alegreya Sans, across the app and the welcome page, for clearer small text. Proposed, not yet confirmed by Casey.
+- [x] Tap a muscle on the Progress statues to see every exercise that trains it (2026-12-17, Casey's request): the muscle is outlined, and a panel under the statues lists the exercises session by session, with main or also worked, the week's sets and reps, and sets logged that week. The statues are larger so muscles can be tapped, a tap just outside a small muscle still counts, and a "Exercises for a muscle" list does the same job for keyboard and screen-reader use. Names follow each session's Home or Office choice; all of it is read from the seed's `muscles` (`src/ui/body/exercises.ts`, `hit.ts`, `MusclePanel.tsx`, `MuscleWeek.tsx`).
 - [ ] Undecided: SPEC question 14, the ten-day first week and the 1 January 2028 review date.
 - [ ] Once a set is ticked done, lock its weight and reps until the tick is removed.
 - [ ] Undecided: move the "Only what's left this week" switch into the Showing dropdown (Claude's suggestion, 2026-12-13; Casey has not answered).
@@ -87,7 +88,8 @@ check-off animations; `npm run audit:buttons`).
   screen. Level-ups, PRs, +XP and Undo appear above it (top-layer popovers).
 - **Undo** for five seconds after a one-tap check or skip; a **rest chime** (Settings switch).
 - **Muscle maps** from the seed's `muscles`: per exercise, per session (thumbnail), and weekly sets
-  per muscle as a heat map (Progress and the weekly review).
+  per muscle as a heat map (Progress and the weekly review). On Progress, tapping a muscle lists
+  the exercises that train it.
 - **Medals** for badges, **seals** for the gods (pages, ascension, standing card, year review),
   the god ladder drawn as a climb, and the year drawn as a switchback path up Olympus.
 - **PR notice** naming the exercise, and a **trend line** in each exercise's history.

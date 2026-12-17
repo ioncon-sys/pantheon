@@ -17,6 +17,7 @@ const pages = [
   ['Workout mode', `/?date=${date}`, async (p) => p.getByRole('button', { name: /Start session|Continue session/ }).first().click()],
   ['Undo bar', `/?date=${date}`, async (p) => p.locator('.item:not([data-done]) .check:visible').first().click()],
   ['Ascent', `/?date=${date}#ascent`, null],
+  ['Muscle exercises', `/?date=${date}#ascent`, async (p) => p.locator('.muscle-pick select:visible').selectOption('chest')],
   ['Year', `/?date=${date}#year`, null],
   ['Settings', `/?date=${date}#prefs`, null],
   ['Celebration', `/?date=${date}&celebrate=summit&frame=1600`, null],
