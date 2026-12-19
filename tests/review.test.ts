@@ -20,9 +20,9 @@ const doneSession = (week: number, sessionId: string, on: string): NewEvent[] =>
 describe('weekly review', () => {
   it('lists missed items, names the session and offers a way forward', () => {
     const r = review([...doneSession(1, 'lower_b', '2026-12-01'), ...doneSession(1, 'upper_b', '2026-12-02')], 1, '2026-12-07');
-    expect(r.missed).toHaveLength(38 - 16);
+    expect(r.missed).toHaveLength(39 - 16);
     expect(r.outcome).toBe('broken');
-    expect(r.insight).toMatch(/22 items left undone, mostly in/);
+    expect(r.insight).toMatch(/23 items left undone, mostly in/);
     expect(r.next).toMatchObject({ week: 2, isDeload: false, sprints: '6 × 40 m' });
   });
 

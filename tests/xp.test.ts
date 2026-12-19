@@ -33,7 +33,7 @@ describe('XP', () => {
     const by = (t: string) => g.events.filter((e) => e.type === t).length;
     expect(by('session')).toBe(5);
     expect(by('week')).toBe(1);
-    expect(g.total).toBe(38 * XP.exerciseCompleted + 5 * XP.sessionCompleted + XP.weekCompleted);
+    expect(g.total).toBe(39 * XP.exerciseCompleted + 5 * XP.sessionCompleted + XP.weekCompleted);
   });
 
   it('late completion earns the same XP', () => {

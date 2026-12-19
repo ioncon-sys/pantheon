@@ -3,6 +3,7 @@ import { localDate as d } from '../src/date/civil';
 import { createCalendar } from '../src/date/program';
 import { badges, liftedLike } from '../src/game/badges';
 import { lifetime, loggedSets, sprintTimes } from '../src/game/stats';
+import { sprintSummary } from '../src/week/sprintLog';
 import { computeGame } from '../src/game/xp';
 import { seed } from './decemberSeed';
 import { foldEvents, type NewEvent, type PantheonEvent } from '../src/week/events';
@@ -50,6 +51,17 @@ describe('sprint time', () => {
     ]);
     const b = badges(loggedSets(seed, st), computeGame(seed, cal, st, d('2026-12-13')), sprintTimes(st));
     expect(b.find((x) => x.id === 'sprint-sub-30')?.earnedOn).toBe('2026-12-12');
+  });
+
+  it('per-run times add up to the block time, and a run with no time leaves the block untimed', () => {
+    const run = (time_sec?: number) => ({ reps: 1, distance_m: 40, seconds: 90, time_sec });
+    const st = fold([
+      { kind: 'sets', week: 1, key: 'w1:sc_1', on: d('2026-12-05'), variant: 'sc_1@home', sets: [run(5), run(5.2), run(4.9), run(5), run(5.1), run(4.6)] },
+      { kind: 'sets', week: 2, key: 'w2:sc_1', on: d('2026-12-12'), variant: 'sc_1@home', sets: [run(5), run()] },
+    ]);
+    expect(sprintTimes(st)).toEqual([{ on: '2026-12-05', sec: 29.8 }]);
+    expect(sprintSummary([run(5), run()])).toMatchObject({ runs: 2, times: [5], total: undefined, rest: 90 });
+    expect(sprintSummary([{ reps: 6, distance_m: 40, time_sec: 38.5 }])).toMatchObject({ runs: 6, times: [], total: 38.5 });
   });
 });
 

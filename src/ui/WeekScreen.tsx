@@ -173,7 +173,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const loggerItem = (v: ItemView, pairsWithNext: boolean): LoggerItem => {
     const e = extras(v);
     const before = e.history.filter((h) => h.week < v.plan.week);
-    return { plan: v.plan, info: e.info, target: e.target, pairsWithNext, previous: before.at(-1)?.sets, existing: v.record.log?.sets };
+    return { plan: v.plan, info: e.info, target: e.target, pairsWithNext, previous: before.at(-1)?.sets, existing: v.record.log?.sets, isDeload: plan.week.isDeload };
   };
   const openLogger = (v: ItemView, pairsWithNext: boolean) => setLogging(loggerItem(v, pairsWithNext));
   // Workout mode follows the live session, so checks made in it show straight away.

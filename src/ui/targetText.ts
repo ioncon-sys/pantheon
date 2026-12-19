@@ -1,5 +1,6 @@
 import type { Flag, SetLog, Target, Technique } from '../engine/progression';
 import type { VariantInfo } from '../week/targets';
+import { sprintSummary } from '../week/sprintLog';
 
 const TECH: Record<Technique, string> = { tempo: '3 s lowering', pause: '1 s pause', harder: 'Harder variation' };
 export const techniqueLabel = (t: Technique) => TECH[t];
@@ -26,8 +27,10 @@ export function targetLine(t: Target, info: VariantInfo): string {
 /** What was logged: "135 × 8, 8, 7", "45, 40 s", "6 × 40 m". */
 export function loggedLine(sets: SetLog[], info: VariantInfo, sprint: boolean): string {
   if (sprint) {
-    const s = sets[0];
-    return s ? `${s.reps ?? 0} × ${s.distance_m ?? '?'} m${s.time_sec ? ` in ${s.time_sec} s` : ''}${s.seconds ? `, ${s.seconds} s rest` : ''}` : '';
+    if (!sets.length) return '';
+    const s = sprintSummary(sets);
+    const time = s.times.length > 1 ? `: ${s.times.join(', ')} s` : s.times.length ? ` in ${s.times[0]} s` : s.total ? ` in ${s.total} s` : '';
+    return `${s.runs} × ${s.distance_m ?? '?'} m${time}${s.rest ? `, ${s.rest} s rest` : ''}`;
   }
   if (info.mode === 'timed') return `${sets.map((s) => s.seconds ?? 0).join(', ')} s`;
   if (info.mode === 'carry') return `${n(sets[0]?.load ?? 0)} lb · ${sets.map((s) => s.distance_m ?? 0).join(', ')} m`;

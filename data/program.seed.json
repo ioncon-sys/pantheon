@@ -1263,7 +1263,7 @@
       "subtitle": "Speed, grip, trunk",
       "scheduled_weekday": 6,
       "location": "home",
-      "est_minutes": 45,
+      "est_minutes": 50,
       "items": [
         {
           "id": "sc_0",
@@ -1461,6 +1461,29 @@
             "core"
           ],
           "cue": "Pivot your back foot and turn from the hips and upper back, not the lower back. Stop if your lower back pinches.",
+          "progression": "bodyweight"
+        },
+        {
+          "id": "sc_7",
+          "order": 8,
+          "group": "7",
+          "label": "7",
+          "exercise": "Ab wheel rollout",
+          "area": "core",
+          "equipment": "ab wheel",
+          "sets": 3,
+          "reps_min": 6,
+          "reps_max": 10,
+          "rest_sec": 60,
+          "rir": "2-3",
+          "priority": 2,
+          "muscles": [
+            "abs",
+            "lats"
+          ],
+          "cue": "From your knees, brace and squeeze your glutes, then roll out only as far as you can keep your lower back flat. Stop before it sags or arches.",
+          "note": "Added 19 Dec 2026 at Casey's request. Start with short rollouts and go further as you get stronger.",
+          "harder_variation": "Longer rollouts, then rollouts towards a wall from standing",
           "progression": "bodyweight"
         }
       ]

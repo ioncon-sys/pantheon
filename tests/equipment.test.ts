@@ -56,6 +56,8 @@ describe('equipment per variant', () => {
         "sc_5@office": "bodyweight",
         "sc_6@home": "bodyweight",
         "sc_6@office": "bodyweight",
+        "sc_7@home": "bodyweight",
+        "sc_7@office": "bodyweight",
         "ua_1a@home": "dumbbell",
         "ua_1a@office": "dumbbell",
         "ua_1b@home": "bodyweight",
