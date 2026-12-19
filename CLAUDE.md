@@ -22,7 +22,7 @@ A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, 
 - Mobile-first, one-handed use, 44 px minimum tap targets, dark theme first, respect reduced-motion.
 - Self-host fonts. Avoid emoji as UI, default component-library looks and generic card grids.
 - Take screenshots of key screens at phone width while building and compare them to the spec before calling a milestone done.
-- **Lightning celebrations are a signature feature** (SPEC section 10): gold-white lightning on every level-up, larger on each ascension to a new god, and the biggest, brightest **electric blue** lightning when Casey ascends to Zeus (level 35). Blue is reserved for that moment. Build it as polished SVG or canvas with a bright core and glow, not a cartoon sticker. Respect reduced-motion, cap flashing at 3 per second, and add a setting to turn flashing off.
+- **Lightning celebrations are a signature feature** (SPEC section 10): gold-white lightning on every level-up, larger on each ascension to a new god, and the biggest, brightest **electric blue** lightning when Casey ascends to Zeus (level 35). Blue is reserved for that moment. Build it as polished SVG or canvas with a bright core and glow, not a cartoon sticker. Respect reduced-motion and cap flashing at 3 per second. (Casey removed the Settings switch for flashing on 19 Dec 2026; reduced-motion still calms it.)
 - **Home and Office toggle:** every session can be done at either location, using `variants.home` and `variants.office` from the seed file. Track progression separately per variant.
 
 ## How to work
@@ -37,7 +37,7 @@ A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, 
 ## Safety notes about the program (do not remove)
 - Casey has lower back pain. Keep the cues in the seed file visible, including "stop before your lower back rounds" and the sprint fallback to hill sprints or skipping.
 - Warn when Lower B falls within 72 hours before sprints. Warn only, never block.
-- The app gives training guidance, not medical advice. Add a short note in Settings recommending he see a physiotherapist or doctor if pain radiates, causes numbness, or does not improve.
+- The app gives training guidance, not medical advice. The week screen's long-injury card recommends a physiotherapist or doctor if pain radiates, causes numbness, or does not improve. (Casey removed the Settings note about his back on 19 Dec 2026; don't add it back unless he asks.)
 
 ## Definition of done for any task
 Tests pass, the feature matches the SPEC, it works offline, the UI has been checked at phone width, and the code is committed.

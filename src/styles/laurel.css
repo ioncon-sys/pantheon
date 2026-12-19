@@ -3,7 +3,7 @@
  * Titles are Roman capitals in gold, flanked by laurel; cards and controls carry one fine gold line;
  * the week's progress sits in a wreath; switches are gold; chevrons are plain.
  * Ornaments are drawn by scripts/ornaments.mjs into assets/ornament.
- * The optional plaque buttons (plaque.css, Settings > Look) load after this and replace the button frames.
+ * The plaque buttons (plaque.css, always on) load after this and replace the button frames.
  */
 :root {
   --gold-ink: linear-gradient(180deg, #fbe6a6 0%, #e4b655 52%, #b98630 100%);

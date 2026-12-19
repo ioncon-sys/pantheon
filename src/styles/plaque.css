@@ -1,6 +1,6 @@
 /*
- * Bronze plaques (Casey's reference, 2026-12-14). Optional: on when Settings > Look > "Bronze plaque
- * buttons" sets data-plaque on <html>. Every button becomes a struck plaque with a gold rim, a Greek key
+ * Bronze plaques (Casey's reference, 2026-12-14). Always on since 19 Dec 2026 (data-plaque is set in index.html;
+ * the Settings switch is gone). Every button becomes a struck plaque with a gold rim, a Greek key
  * band and an inner gold line around a brown panel, lettered in gold capitals.
  * The frame is one border-image (assets/plaque/frame*.svg), so it keeps whole keys at any size.
  * The band of light on press comes from laurel.css; here it is only widened to cover the frame.

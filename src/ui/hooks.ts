@@ -48,13 +48,3 @@ export function usePref<T>(key: string, initial: T): [T, (v: T) => void] {
   };
   return [value, set];
 }
-
-/** Reads a boolean preference outside React (for haptics in event handlers). */
-export function readPref(key: string, fallback: boolean): boolean {
-  try {
-    const raw = localStorage.getItem(`pantheon.${key}`);
-    return raw === null ? fallback : raw === 'true';
-  } catch {
-    return fallback;
-  }
-}

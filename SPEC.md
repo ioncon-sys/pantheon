@@ -164,7 +164,7 @@ The engine decides the **target weight and reps for every exercise every week**.
 - Otherwise keep the same load and ask for one more rep on the sets that fell short.
 - **Hold rule**: if the lifter misses `reps_min` on two sessions in a row, hold the load. On a third miss, suggest reducing load by 5 to 10 percent.
 - **Stall flag**: if no progress in any metric for 3 weeks, surface a gentle "stalled" note with suggestions (check sleep, food, swap variation, deload early).
-- Increments for plates and stacks come from `progression.increments_lb` in the seed file and are editable in settings.
+- **Decided 19 Dec 2026 (Casey):** every load goes up in plain 5 lb steps with no ceiling, at home and at the office, dumbbells and added bodyweight load included. Casey adjusts for his 10 lb home pairs himself. The Equipment section in Settings is gone. The rest of this subsection describes the earlier fixed-list design; the engine still supports a fixed list, but the app no longer uses one.
 
 ### Discrete loads at home (important)
 Home dumbbells are **fixed pairs: 10, 20, 30, 40 and 50 lb per hand**. Jumps are 10 lb, which is huge for small muscles (10 to 20 lb on a lateral raise doubles the load). The engine therefore uses the rules in `progression.discrete_load_rules`:
@@ -267,7 +267,7 @@ Un-checking an item removes its XP. Late completion earns the same XP as on-time
   - **Becoming Zeus (level 35):** the biggest and brightest effect in the app. Huge **electric blue** lightning, a full-screen flash, a deep haptic pattern, a God title card, about 3 seconds, skippable. Later level-ups as Zeus also use blue lightning.
   - Blue lightning is **reserved for Zeus only** so it always feels special. It is the only blue in the app.
   - Build the effect with SVG or canvas: branching bolts with a bright core and soft outer glow, jittered per strike and layered with a brief screen flash and bloom. It must look electric and premium, not like a cartoon sticker.
-  - Accessibility: respect `prefers-reduced-motion` (replace bolts with a soft static glow and a title card), never flash more than 3 times per second, and add a Settings switch to turn flashing off.
+  - Accessibility: respect `prefers-reduced-motion` (replace bolts with a soft static glow and a title card), never flash more than 3 times per second, and the lightning is always on otherwise (the Settings switch was removed at Casey's request, 19 Dec 2026).
 
 ### Lift counters and milestones
 - **Total weight lifted** (tonnage): sum of weight x reps, counting both sides for per-side exercises. Bodyweight movements count added load only; track their reps separately.
@@ -384,7 +384,7 @@ Later milestones are proposed in `docs/ROADMAP.md`.
 6. Sat 1 Jan 2028 triggers the year-review screen.
 7. Every view lists all of the week's items, whatever their priority (short-on-time mode was removed).
 8. In week 1 every session sits on its normal weekday from Mon 4 Jan 2027 (Upper A on the Monday), with no `week_1_overrides`. A mid-week start that keeps a seven-day first week still uses `week_1_overrides`; that rule stays under test on the December 2026 calendar (`tests/decemberSeed.ts`).
-9. Home dumbbell targets only use 10, 20, 30, 40 and 50 lb per hand; a jump is recommended only when predicted reps at the next load are at least `reps_min - 2`; at 50 lb with the ladder exhausted the app shows 'Equipment ceiling'.
+9. Every target, home dumbbells included, goes up in 5 lb steps with no ceiling (was: the fixed 10 to 50 lb list and its ladder, replaced 19 Dec 2026).
 10. Records dated before 1 Jan 2027 count for nothing in the year (no checks, XP, streaks, badges or weight lifted) but still set the weights: week 1's target builds on the last session logged before the start. Before 1 Jan the app is a warm-up that shows the current Monday to Sunday week only.
 
 ---
@@ -405,8 +405,8 @@ Later milestones are proposed in `docs/ROADMAP.md`.
 | 10 | Body check-ins | **DECIDED:** body weight only, weekly prompt on **Sunday** (section 9) |
 | 11 | Sync and backup | **DECIDED:** cloud sync via Firebase, offline-first. **DECIDED:** sign in with a Google account |
 | 12 | Streak threshold | **DECIDED:** 100% of items, with the sick and injury pass and sprint substitution (section 4) |
-| 13 | Rest timer and haptics default | **DECIDED:** both on, each can be toggled |
+| 13 | Rest timer and haptics default | **DECIDED:** always on, with the rest chime, Sunday weigh-in card, lightning and bronze plaque buttons. No switches in Settings (19 Dec 2026) |
 | 14 | First week after the Friday 1 January 2027 start | Week 1 runs ten days, Fri 1 Jan to Sun 10 Jan, with the five sessions on their normal weekdays from Mon 4 Jan and free to be done earlier. Alternatives: a three-day mini week, or starting week 1 on Mon 4 Jan. Review date assumed to be 1 Jan 2028. Casey has not confirmed either. |
 
-10. Switching Upper B from Office to Home shows the home variants (for example incline DB press on an adjustable bench) and uses the home load list (10 to 50 lb per hand). Progression state for each variant stays separate.
+10. Switching Upper B from Office to Home shows the home variants (for example incline DB press on an adjustable bench) and its own 5 lb load steps. Progression state for each variant stays separate.
 11. Reaching level 35 (Zeus) plays the summit celebration with electric blue lightning; reaching level 10 (Ares) plays the ascension lightning in gold; reaching level 6 plays the level-up lightning.

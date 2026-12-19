@@ -9,8 +9,6 @@ interface Props {
   kind: Exclude<Kind, 'none'>;
   level: number;
   god: God;
-  /** False when the person turned flashing off. */
-  flashes: boolean;
   onDone: () => void;
   /** Preview: draw one frame at this time (ms) and hold it. For screenshots. */
   frameAt?: number;
@@ -56,7 +54,7 @@ function drawStrike(ctx: CanvasRenderingContext2D, segs: Segment[], width: numbe
 }
 
 /** Full-screen lightning for level-ups, ascensions and the summit (SPEC 10). Tap or Escape to skip. */
-export function Celebration({ kind, level, god, flashes, onDone, frameAt }: Props) {
+export function Celebration({ kind, level, god, onDone, frameAt }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // In the top layer, so the lightning plays above an open dialog such as workout mode.
   const layer = useRef<HTMLDivElement>(null);
@@ -68,7 +66,7 @@ export function Celebration({ kind, level, god, flashes, onDone, frameAt }: Prop
     }
   }, []);
   const tl = TIMELINES[kind];
-  const calm = !flashes || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const colors = kind === 'summit' ? PALETTE.god : PALETTE.gold;
 
   useEffect(() => {

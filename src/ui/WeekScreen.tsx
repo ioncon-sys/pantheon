@@ -51,7 +51,6 @@ interface Props {
   events: PantheonEvent[] | undefined;
   game: GameState;
   sets: LoggedSet[];
-  weighIn: boolean;
   lastWeek: number;
   onOpenAscent: () => void;
 }
@@ -82,7 +81,7 @@ export interface ItemExtras {
   lostLb?: number;
 }
 
-export function WeekScreen({ seed, calendar, today, standing, events, game, sets, weighIn, lastWeek, onOpenAscent }: Props) {
+export function WeekScreen({ seed, calendar, today, standing, events, game, sets, lastWeek, onOpenAscent }: Props) {
   const currentWeek = Math.min(lastWeek, calendar.weekNumberOf(today) ?? 1);
   const [weekNo, setWeekNo] = useState(currentWeek);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
@@ -332,7 +331,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         </div>
       )}
 
-      {weekNo === currentWeek && weighIn && WEIGH_DAY[seed.program.notifications.weigh_in_prompt.day] === isoWeekday(today) && !state.checkins.has(today) && weighSkipped !== today && (
+      {weekNo === currentWeek && WEIGH_DAY[seed.program.notifications.weigh_in_prompt.day] === isoWeekday(today) && !state.checkins.has(today) && weighSkipped !== today && (
         <CheckIn points={checkInSeries(state)} today={today} week={currentWeek} variant="card" onDismiss={() => setWeighSkipped(today)} />
       )}
 

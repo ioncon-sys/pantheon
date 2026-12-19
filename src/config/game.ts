@@ -8,11 +8,14 @@ export const XP = {
   exerciseCompleted: 15,
   sessionCompleted: 100,
   weekCompleted: 250,
-  /** Tuned so PRs are about a third of a perfect year's XP (Casey's call). */
-  personalRecord: 65,
+  /**
+   * Tuned so PRs are about a third of a perfect year's XP (Casey's call). Retuned 19 Dec 2026 (65 to 48, and
+   * 1 to 0.7 per 100 lb) when every load moved to 5 lb steps: smaller jumps mean more PRs and heavier loads.
+   */
+  personalRecord: 48,
   habitCompleted: 10,
   /** XP per 100 lb actually lifted. */
-  per100LbLifted: 1,
+  per100LbLifted: 0.7,
 } as const;
 
 /** Lost gains (missed or skipped work) cost this many times the XP the same weight earns when lifted. */
