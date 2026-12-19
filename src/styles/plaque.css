@@ -111,3 +111,23 @@ html[data-plaque] {
     .showing-btn > .showing-k, .showing-v { letter-spacing: 0; }
   }
 }
+
+/* Set logger: slimmer minus and plus, and a wider weight column, so a three-digit weight such as 102.5 shows in full on an iPhone. */
+.logger-row .stepper, html[data-plaque] .logger-row .stepper { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 2px; }
+.logger-row .stepper-btn, html[data-plaque] .logger-row .stepper-btn { width: 34px; height: 40px; }
+.logger-row .stepper-btn > svg, html[data-plaque] .logger-row .stepper-btn > svg { width: 16px; height: 16px; }
+.logger-row .stepper-input, html[data-plaque] .logger-row .stepper-input { padding-inline: 0; }
+@media (min-width: 375px) {
+  .logger-table:has(.logger-row > .stepper:nth-of-type(2)) :is(.logger-head, .logger-row) { grid-template-columns: 22px minmax(0, 1.35fr) minmax(0, 1fr) 44px; }
+}
+
+/* Inside the workout sections (session cards, the set logger, workout mode) the plaques keep their bronze panel
+   and gold lettering but drop the Greek-key frame, so the buttons read cleaner and give the numbers more room (Casey, 19 Dec 2026). */
+html[data-plaque] :is(.group, .logger, .runner) :is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .icon-btn, .stepper-btn, .logger-done, .fold-btn, .toggle, .select, .runner-jump) {
+  --pq-b: 0px; border: 0; border-image: none; border-radius: 10px;
+  box-shadow: var(--pq-drop), var(--pq-well), inset 0 0 0 1px rgb(255 226 170 / 0.16);
+}
+html[data-plaque] :is(.group, .logger, .runner) :is(.btn-primary, .btn-log, .pick[aria-checked='true'], .chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'], .toggle[aria-checked='true'], .runner-jump[data-state='current']) {
+  box-shadow: var(--pq-drop), var(--pq-well), inset 0 0 0 1px rgb(240 196 110 / 0.55), 0 0 14px -5px rgb(240 190 90 / 0.6);
+}
+html[data-plaque] :is(.group, .logger, .runner) :is(.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true']) { box-shadow: var(--pq-drop), 0 0 12px -4px rgb(60 201 183 / 0.6); }
