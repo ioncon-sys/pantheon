@@ -30,9 +30,11 @@ export const STREAK_MULTIPLIERS = [
 
 /**
  * XP to reach level n is round(base * (n - 1) ^ exponent). SPEC 10 starts at 1.6; the calibration
- * (npm run calibrate) plays a perfect year through the real engine and needs 1.86 to land on level 34.
+ * (npm run calibrate) plays a year through the real engine. 1.86 kept a perfect year at level 34, below Zeus.
+ * 19 Dec 2026, Casey: "Reach Zeus in year one". At 1.7 Zeus (level 35) costs about 200k XP: a near-perfect
+ * year reaches him in August and ends near level 47, and a good year with some misses reaches him in the autumn.
  */
-export const LEVEL_CURVE = { base: 500, exponent: 1.86 } as const;
+export const LEVEL_CURVE = { base: 500, exponent: 1.7 } as const;
 
 /** Total XP needed to reach level n. Level 1 is 0 XP. */
 export function xpForLevel(n: number): number {
