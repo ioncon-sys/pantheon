@@ -392,3 +392,27 @@
 .habits .habit-check { width: 52px; height: 48px; }
 .habits .habit-name { min-height: 48px; }
 .habits .habits-row { margin-top: var(--s1); }
+
+/* Myths: one real story per level, read after a level-up or from the god's page */
+.story-sheet { max-height: 92dvh; }
+.story-body { display: grid; gap: var(--s2); }
+.story-eyebrow { font-size: var(--text-xs); letter-spacing: 0.04em; color: var(--gold); }
+.story-sheet[data-summit] .story-eyebrow { color: var(--bolt-god-core); }
+.story-title { font-size: 1.75rem; line-height: 1.15; }
+.story-about { font-size: var(--text-s); color: var(--text-muted); }
+.story-text { margin-top: var(--s2); display: grid; gap: var(--s3); font-size: var(--text-m); line-height: 1.6; max-width: 62ch; }
+.story-sources { margin-top: var(--s3); padding-top: var(--s3); border-top: var(--hairline); font-size: var(--text-xs); color: var(--text-muted); }
+.story-sources-h { font-weight: 600; margin-bottom: var(--s1); }
+.story-sources ul { display: grid; gap: var(--s1); list-style: none; padding: 0; margin: 0; }
+.god-stories { width: 100%; margin-top: var(--s4); text-align: left; }
+.god-stories-h { font-size: var(--text-s); font-weight: 600; color: var(--text-muted); margin-bottom: var(--s2); }
+.god-stories ol { list-style: none; padding: 0; margin: 0; border-top: var(--hairline); }
+.god-stories li { border-bottom: var(--hairline); }
+.story-row { width: 100%; min-height: var(--tap); display: flex; align-items: center; gap: var(--s3); padding: var(--s2) 0; text-align: left; }
+.story-row:disabled { cursor: default; }
+.story-row-lvl { min-width: 3.5ch; font-size: var(--text-xs); color: var(--gold); }
+.story-row:disabled .story-row-lvl { color: var(--text-faint); }
+.story-row-text { flex: 1; display: grid; }
+.story-row-title { font-size: var(--text-s); }
+.story-row:disabled .story-row-title { color: var(--text-muted); }
+.story-row-about { font-size: var(--text-xs); color: var(--text-muted); }

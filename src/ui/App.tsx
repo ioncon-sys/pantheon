@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { celebrationFor, godForLevel, standingFor, type Celebration as Kind } from '../config/game';
+import { mythForLevel } from '../config/myths';
 import { createCalendar } from '../date/program';
 import { badges as allBadges } from '../game/badges';
 import { lifetime, loggedSets, sprintTimes } from '../game/stats';
@@ -18,6 +19,7 @@ import { weeklyCompletion } from '../game/progress';
 import { checkInSeries } from '../game/checkins';
 import { ProgressSection } from './ProgressSection';
 import { Celebration } from './Celebration';
+import { StorySheet } from './StorySheet';
 import { useAllEvents, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
 import { installUpdate, useUpdateReady } from './platform';
@@ -167,7 +169,15 @@ export function App() {
       writeCelebrated(key, standing.level);
     }
   }, [standing.level, events, state.archivedAt]);
-  const endCelebration = useCallback(() => setCelebration(undefined), []);
+  // After the lightning, the new level's myth (Casey: a real story on every level-up).
+  const [story, setStory] = useState<number>();
+  const celebrating = useRef(celebration);
+  celebrating.current = celebration;
+  const endCelebration = useCallback(() => {
+    const level = celebrating.current?.level;
+    setCelebration(undefined);
+    if (level !== undefined && !previewCelebration) setStory(level);
+  }, []);
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
@@ -259,6 +269,8 @@ export function App() {
       {celebration && (
         <Celebration kind={celebration.kind} level={celebration.level} god={godForLevel(celebration.level)} onDone={endCelebration} frameAt={previewCelebration ? previewFrame : undefined} />
       )}
+
+      <StorySheet myth={story === undefined ? undefined : mythForLevel(story)} level={story} onClose={() => setStory(undefined)} />
 
       <MetalDefs />
       <nav className="tabs" aria-label="Sections">

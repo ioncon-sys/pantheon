@@ -257,8 +257,9 @@ Tone: aspirational and classical (Greek mythology). Motivating, not childish. Th
 Un-checking an item removes its XP. Late completion earns the same XP as on-time (the week is the unit).
 
 ### Levels and ranks
-- XP needed to reach level n: `round(500 * (n - 1) ^ 1.86)`. Level 1 is 0 XP. (Started at 1.6; the calibration in `tests/calibration.test.ts` showed a perfect year reaching level 52, so the exponent was raised; with lifted-weight XP and PRs at a third of XP it is 1.86, landing a perfect year on level 34.)
-- Calibrate with a simulation: a year of near-perfect adherence should end around level 33 to 35, so the top rank is a real stretch goal. Adjust the exponent or XP values to hit that.
+- XP needed to reach level n: `round(500 * (n - 1) ^ 1.7)`. Level 1 is 0 XP. (Started at 1.6, then 1.86, which held a perfect year at level 34, below Zeus. On 19 Dec 2026 Casey chose to reach Zeus in year one, so it is 1.7: Zeus costs about 200k XP, a near-perfect year reaches him around August and ends near level 47, and a good year with some misses reaches him in the autumn.)
+- Calibrate with a simulation: a year of near-perfect adherence should reach Zeus (level 35) partway through the year and end in the mid 40s, so the Zeus stories and his children's stories (see Myths) fill the rest of the year. Adjust the exponent or XP values to hit that.
+- **Myths:** every level has a real Greek myth about its god (`src/config/myths.ts`), retold from the ancient sources and cited. Levels 35 to 41 are myths of Zeus and 42 to 50 myths of his children; above 50 the Zeus stories repeat. The level-up celebration opens the new level's story, and every unlocked story can be reread from its god's page in Ascent.
 - **Ranks are gods (decided).** Casey ascends through the pantheon: Hermes, The Swift (1-4) · Apollo, The Radiant (5-9) · Ares, The Warlike (10-14) · Hephaestus, The Forger (15-19) · Dionysus, The Unbound (20-24) · Poseidon, The Earth-Shaker (25-29) · Hades, The Unseen (30-34) · Zeus, King of the Gods (35+). Each god has a line emblem (winged sandal, sun, helmet, anvil, grapes, trident, bident, thunderbolt). Reaching a new god is an "ascension" (the rank-up celebration); reaching Zeus is the summit. Ranks live in `src/config/game.ts`.
 - God names are set in Cinzel, an inscriptional capital face, and nowhere else. The current god's emblem is gold; Zeus's is electric blue, the only blue in the app.
 - **Lightning celebrations (decided).**
@@ -362,7 +363,7 @@ Accept when: on any date I can see which items are overdue; "All" and each sessi
 Accept when: hitting the top of every rep range raises next week's target by the right increment; a manual edit persists; deload weeks apply correctly.
 
 **M3: Gamification.** XP, levels, ranks, streaks, tonnage and rep counters, milestone badges, celebration screens, XP config and calibration script.
-Accept when: the calibration script shows a perfect year ending at level 33 to 35; un-checking removes XP.
+Accept when: the calibration script shows a perfect year reaching Zeus partway through and ending in the mid 40s; un-checking removes XP.
 
 **M4: Polish and habits.** Daily habit strip, weekly review, charts, empty states, accessibility pass, PWA install, optional sync.
 Accept when: the app passes a contrast and screen-reader pass, and works fully offline.
