@@ -23,7 +23,7 @@ export function weeklyCompletion(seed: Seed, calendar: ProgramCalendar, state: W
   return Array.from({ length: upTo }, (_, i) => {
     const w = i + 1;
     const plan = planWeek(seed, calendar, w, (id) => state.locations.get(locationKey(w, id)));
-    return { week: w, value: homeView(plan, state, today, { kind: 'all' }, false).week.ratio };
+    return { week: w, value: homeView(plan, state, today, { kind: 'all' }).week.ratio };
   });
 }
 

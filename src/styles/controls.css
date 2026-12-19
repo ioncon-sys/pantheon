@@ -120,7 +120,6 @@ details[open] > .fold-btn .fold-label-open { display: inline; }
 details[open] > .fold-btn svg:last-child { transform: rotate(180deg); }
 .fold-sm { min-height: var(--tap); margin-top: var(--s2); font-size: var(--text-xs); text-transform: none; letter-spacing: 0; }
 .fold-sm > span { flex: 1; }
-.more-items { width: calc(100% - 2 * var(--s4)); margin: var(--s2) var(--s4) var(--s3); border-top: 0; }
 
 /* Steppers, picks, sheet buttons */
 .stepper { background: transparent; gap: 2px; grid-template-columns: var(--tap) minmax(44px, 1fr) var(--tap); }
@@ -198,11 +197,9 @@ details[open] > .fold-btn svg:last-child { transform: rotate(180deg); }
 .god-chip-meter { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 3px; background: var(--line); }
 .god-chip-meter > span { display: block; height: 100%; background: var(--gold); }
 
-/* Compact header: status row and the short-on-time switch as a chip */
+/* Compact header: status row */
 .head-status { margin-top: var(--s2); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .head-status .god-chip { margin-top: 0; }
 .head-status .head-streak { margin-top: 0; text-align: right; }
-.toggle-chip { gap: var(--s2); }
-.toggle-chip .switch { transform: scale(0.85); margin-left: -2px; }
 .head-meta { margin-top: 0; }
 .head-today { color: var(--text); font-weight: 600; }

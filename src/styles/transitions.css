@@ -1,6 +1,6 @@
 /*
  * Navigation animations (View Transitions API) and push-down drawers.
- * drop: tabs drop in from above while the old page sinks. next / prev: weeks slide sideways.
+ * drop: tabs drop in from above while the old page sinks. next / prev: weeks slide sideways and lock into place.
  * morph: shared elements (god chip to god card, ladder emblem to god page) morph in place.
  * Everything is off with reduced motion; without the API, navigation is simply instant.
  */
@@ -29,11 +29,12 @@
   html[data-nav='drop']::view-transition-old(root) { animation: nav-sink 240ms cubic-bezier(0.4, 0, 1, 1) both; }
   html[data-nav='drop']::view-transition-new(root) { animation: nav-drop 520ms cubic-bezier(0.2, 1.25, 0.35, 1) both; }
 
-  /* Weeks slide: next comes in from the right, previous from the left. */
-  html[data-nav='next']::view-transition-old(root) { animation: slide-out-left 280ms cubic-bezier(0.4, 0, 1, 1) both; }
-  html[data-nav='next']::view-transition-new(root) { animation: slide-in-right 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  html[data-nav='prev']::view-transition-old(root) { animation: slide-out-right 280ms cubic-bezier(0.4, 0, 1, 1) both; }
-  html[data-nav='prev']::view-transition-new(root) { animation: slide-in-left 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  /* Weeks slide: the old week is pushed off one side while the next slides in from the other,
+     runs a touch past centre, then snaps back and locks like a detent. */
+  html[data-nav='next']::view-transition-old(root) { animation: push-out-left 360ms cubic-bezier(0.5, 0, 0.75, 0) both; }
+  html[data-nav='next']::view-transition-new(root) { animation: lock-in-right 540ms linear both; }
+  html[data-nav='prev']::view-transition-old(root) { animation: push-out-right 360ms cubic-bezier(0.5, 0, 0.75, 0) both; }
+  html[data-nav='prev']::view-transition-new(root) { animation: lock-in-left 540ms linear both; }
 
   /* Morph: the page itself cross-fades quickly while named elements fly between positions. */
   html[data-nav='morph']::view-transition-old(root) { animation: fade-out 200ms ease both; }
@@ -48,10 +49,20 @@
 
 @keyframes nav-sink { to { opacity: 0; transform: translateY(24px) scale(0.97); } }
 @keyframes nav-drop { from { opacity: 0; transform: translateY(-48px); } }
-@keyframes slide-out-left { to { opacity: 0; transform: translateX(-28%); } }
-@keyframes slide-in-right { from { opacity: 0; transform: translateX(28%); } }
-@keyframes slide-out-right { to { opacity: 0; transform: translateX(28%); } }
-@keyframes slide-in-left { from { opacity: 0; transform: translateX(-28%); } }
+@keyframes push-out-left { to { opacity: 0.4; transform: translateX(-100%); } }
+@keyframes push-out-right { to { opacity: 0.4; transform: translateX(100%); } }
+@keyframes lock-in-right {
+  0% { transform: translateX(100%); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  66% { transform: translateX(-3.5%); animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1); }
+  84% { transform: translateX(0.8%); animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1); }
+  100% { transform: translateX(0); }
+}
+@keyframes lock-in-left {
+  0% { transform: translateX(-100%); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  66% { transform: translateX(3.5%); animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1); }
+  84% { transform: translateX(-0.8%); animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1); }
+  100% { transform: translateX(0); }
+}
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes drawer-item { from { opacity: 0; transform: translateY(-14px) scale(0.92); } }

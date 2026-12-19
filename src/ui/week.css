@@ -122,7 +122,6 @@ details.section[open] > summary::after { transform: rotate(-135deg); }
 .item-details { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s3); padding: 0 var(--s4) var(--s3) 0; font-size: var(--text-s); }
 .item-details dt { color: var(--text-muted); }
 
-.more-items { width: 100%; min-height: var(--tap); border-top: var(--hairline); color: var(--text-muted); font-size: var(--text-s); }
 
 /* Empty state */
 .empty { margin-top: var(--s8); }

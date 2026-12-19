@@ -33,7 +33,7 @@ html[data-plaque] {
 
   /* Chosen: the frame brightens and the panel is lit */
   .chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'],
-  .left-chip[aria-checked='true'], .toggle-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
+  .left-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
   .wd-week[aria-current='page'], .runner-jump[data-state='current'] {
     border-image-source: url('../assets/plaque/frame-on.svg');
     background: var(--pq-panel-on) padding-box; box-shadow: var(--pq-drop), var(--pq-well), 0 0 14px -4px rgb(240 190 90 / 0.6);
@@ -59,7 +59,7 @@ html[data-plaque] {
   .wd-week[data-current] { border-image-source: url('../assets/plaque/frame-on.svg'); color: var(--pq-ink-on); }
 
   /* ---------- The lettering: inscription capitals, centred on the panel ---------- */
-  .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .section .fold-btn, .toggle-chip {
+  .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .section .fold-btn {
     --cap-fix: 0.09em;
     font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
     min-height: 48px; padding: var(--cap-fix) var(--s3) 0;

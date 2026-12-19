@@ -88,8 +88,8 @@ At the end of Sunday (local), any `pending` item becomes `missed`. Default behav
 - Excused items are visible in the weekly review and the year review. There is no cap on passes, but a running count is shown ("4 excused days this year"). For injury or pain lasting more than 2 weeks, show a gentle prompt to see a physiotherapist or doctor.
 
 ### Time-flexible use
-- **Short on time mode**: a toggle that filters every view down to priority 1 items only. A header shows the estimated minutes for what remains (see `est_minutes`, scaled by remaining sets).
-- Priority tiers in the seed data: 1 essential, 2 important, 3 optional. The app must never hide tier 3 items permanently; it only collapses them in short-on-time mode.
+- Every view lists all of the week's items. There is no short-on-time mode (removed 19 Dec 2026 at Casey's request). Session cards show the estimated minutes for what remains (see `est_minutes`, scaled by remaining sets).
+- Priority tiers in the seed data: 1 essential, 2 important, 3 optional. They drive the essentials completion % in the weekly review; no view hides any tier.
 
 ---
 
@@ -97,7 +97,8 @@ At the end of Sunday (local), any `pending` item becomes `missed`. Default behav
 
 ### 5.1 Home (default view): "This week"
 - Header: week number, date range, week completion ring, streak flame, level chip.
-- **Filter bar** (segmented, sticky, horizontally scrollable): `All` · `Today` · `Upper A` · `Lower B` · `Upper B` · `Lower A` · `Sprints` · plus a "Short on time" toggle.
+- The arrows either side of the week number move to the previous or next week: the old week is pushed off, the new one slides in, runs slightly past centre and locks into place, and the week title gives a small click. Off with reduced motion.
+- **Filter bar** (segmented, sticky, horizontally scrollable): `All` · `Today` · `Upper A` · `Lower B` · `Upper B` · `Lower A` · `Sprints`.
   - **Session chip**: shows only that session's items for the current week.
   - **All**: shows every session for the week, grouped by session, ordered by scheduled date. Overdue items and sessions are pinned to the top in a clearly marked "Overdue" section, then "Today", then "Coming up", then "Done" (collapsed).
   - **Today**: shows today's scheduled session plus anything overdue. On rest days it shows habits and a "do a session early" shortcut.
@@ -144,7 +145,7 @@ Morning mobility, evening mobility and walk appear as a compact daily strip on H
 One notification each morning on a session day, and a Friday check when items are still open.
 - Time: default 6:30 AM local, editable. Never send on rest days except the Friday check.
 - Session-day message: the session name, location (Home or Office), number of exercises and estimated minutes. Do not send it if the session is already done.
-- Friday check: only if items are still open for the week. Lists how many items are left and offers a one-tap link to short-on-time mode.
+- Friday check: only if items are still open for the week. Lists how many items are left and the minutes they take.
 - Technical note: Web Push on iPhone works only for an installed (Add to Home Screen) web app on iOS 16.4 or later, and needs a server to send notifications. Use Firebase Cloud Messaging with a scheduled Cloud Function, and respect the America/Vancouver timezone. Ask for permission at a sensible moment (after the first completed session), not on first launch.
 - Add "Notifications" to Settings: on and off, time, Friday check on and off.
 
@@ -354,7 +355,7 @@ Work in milestones. Finish and demo each before starting the next. Write tests a
 **M0: Foundations.** Project scaffold, seed loader, date engine (week boundaries, week numbers, deload weeks, DST-safe), design tokens, fonts. 
 Accept when: unit tests pass for the date cases below, and the seed file loads and validates with no unknown fields.
 
-**M1: Checklist.** Weekly generation, Home screen with filter bar (All, Today, each session), item states, one-tap check, skip, overdue and missed logic, short-on-time toggle, offline persistence.
+**M1: Checklist.** Weekly generation, Home screen with filter bar (All, Today, each session), item states, one-tap check, skip, overdue and missed logic, offline persistence.
 Accept when: on any date I can see which items are overdue; "All" and each session chip show the right items; completing an item late keeps its scheduled date and records the actual date.
 
 **M2: Logging and progression.** Set logger, rest timer, double progression, deload, manual overrides, first-session starting-weight flow, exercise history.
@@ -381,7 +382,7 @@ Later milestones are proposed in `docs/ROADMAP.md`.
 4. Week 6 and week 12 are deload weeks.
 5. Week boundaries stay Monday to Sunday around Sunday 14 March 2027 (no clock change in Vancouver; DST handling is proven on a zone that still changes, America/Los_Angeles).
 6. Sat 1 Jan 2028 triggers the year-review screen.
-7. Short-on-time mode shows only priority 1 items and updates the remaining-minutes estimate.
+7. Every view lists all of the week's items, whatever their priority (short-on-time mode was removed).
 8. In week 1 every session sits on its normal weekday from Mon 4 Jan 2027 (Upper A on the Monday), with no `week_1_overrides`. A mid-week start that keeps a seven-day first week still uses `week_1_overrides`; that rule stays under test on the December 2026 calendar (`tests/decemberSeed.ts`).
 9. Home dumbbell targets only use 10, 20, 30, 40 and 50 lb per hand; a jump is recommended only when predicted reps at the next load are at least `reps_min - 2`; at 50 lb with the ladder exhausted the app shows 'Equipment ceiling'.
 10. Records dated before 1 Jan 2027 count for nothing in the year (no checks, XP, streaks, badges or weight lifted) but still set the weights: week 1's target builds on the last session logged before the start. Before 1 Jan the app is a warm-up that shows the current Monday to Sunday week only.

@@ -24,10 +24,8 @@ export type SectionId = 'overdue' | 'today' | 'upcoming' | 'missed' | 'done';
 
 export interface SessionView {
   plan: SessionPlan;
-  /** Items shown (priority 1 only in short-on-time mode). */
+  /** Items shown. */
   items: ItemView[];
-  /** Items collapsed by short-on-time mode. Never hidden for good. */
-  collapsed: ItemView[];
   section: SectionId;
   doneCount: number;
   countable: number;
@@ -70,7 +68,7 @@ function sectionFor(items: readonly ItemView[], scheduled: LocalDate, today: Loc
 
 const ORDER: SectionId[] = ['overdue', 'today', 'upcoming', 'missed', 'done'];
 
-export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, filter: Filter, shortOnTime: boolean, { area, leftOnly = false }: Narrow = {}): HomeView {
+export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, filter: Filter, { area, leftOnly = false }: Narrow = {}): HomeView {
   const weekEnded = today > plan.week.end;
   const everything: ItemView[] = [];
   const all: SessionView[] = plan.sessions.flatMap((s) => {
@@ -82,18 +80,16 @@ export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, fil
     const views = area ? whole.filter((v) => v.plan.template.area === area) : whole;
     if (!views.length || (leftOnly && !views.some(isPending))) return [];
     const listed = leftOnly ? views.filter(isPending) : views;
-    const shown = shortOnTime ? listed.filter((v) => v.plan.template.priority === 1) : listed;
     const c = completion(views);
     const overdue = views.find((v) => v.timing.kind === 'overdue');
     return [{
       plan: s,
-      items: shown,
-      collapsed: shortOnTime ? listed.filter((v) => v.plan.template.priority !== 1) : [],
+      items: listed,
       section: sectionFor(views, s.scheduledDate, today, weekEnded),
       doneCount: c.done,
       countable: c.total,
       daysLate: overdue?.timing.kind === 'overdue' ? overdue.timing.daysLate : 0,
-      minutesLeft: weekEnded ? 0 : minutesFor(s, shown.filter(isPending).map((v) => v.plan), plan.week.isDeload),
+      minutesLeft: weekEnded ? 0 : minutesFor(s, listed.filter(isPending).map((v) => v.plan), plan.week.isDeload),
     }];
   });
 

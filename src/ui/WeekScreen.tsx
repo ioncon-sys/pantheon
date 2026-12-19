@@ -16,7 +16,7 @@ import { HabitStrip } from './HabitStrip';
 import { Collapse } from './Collapse';
 import { SessionRunner } from './SessionRunner';
 import { WeekDrawer } from './WeekDrawer';
-import { transition } from './transition';
+import { lockIn, transition } from './transition';
 import { backUp, isInstalled, isIos, lastBackup } from './platform';
 import { backupDue } from '../week/backup';
 import { localDateAt } from '../date/zone';
@@ -86,7 +86,6 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const currentWeek = Math.min(lastWeek, calendar.weekNumberOf(today) ?? 1);
   const [weekNo, setWeekNo] = useState(currentWeek);
   const [filter, setFilter] = useState<Filter>({ kind: 'all' });
-  const [shortOnTime, setShortOnTime] = usePref('shortOnTime', false);
   const [area, setArea] = useState<Area>();
   const [showOpen, setShowOpen] = useState(false);
   const [leftOnly, setLeftOnly] = usePref('leftOnly', false);
@@ -107,13 +106,14 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const [openSections, setOpenSections] = useState<Partial<Record<SectionId, boolean>>>({});
   /** Workout cards opened or closed by hand. Untouched, today's is open and the rest are folded. */
   const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
-  /** The week slides sideways to its neighbour; the drawer closes as you go. */
+  /** The week slides sideways to its neighbour and locks into place; the drawer closes as you go. */
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const goWeek = (n: number) => {
     if (n === weekNo) return setDrawer(false);
     void transition(n > weekNo ? 'next' : 'prev', () => {
       setWeekNo(n);
       setDrawer(false);
-    });
+    }).then(() => lockIn(titleRef.current));
   };
   const calendarWeeks = Array.from({ length: lastWeek }, (_, i) => calendar.week(i + 1));
   const [installDismissed, setInstallDismissed] = usePref('installHintDismissed', false);
@@ -125,10 +125,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const state = foldEvents(events ?? [], countingFrom(seed.program, today));
   const plan = planWeek(seed, calendar, weekNo, (id) => state.locations.get(locationKey(weekNo, id)));
   /** The whole week, whatever is being shown: workout mode, "rest of this session" and counts use it. */
-  const full = homeView(plan, state, today, { kind: 'all' }, shortOnTime);
+  const full = homeView(plan, state, today, { kind: 'all' });
   const fullSessions = full.sections.flatMap((x) => x.sessions);
   const narrowed = leftOnly && !full.weekEnded;
-  const computed = homeView(plan, state, today, filter, shortOnTime, { area, leftOnly: narrowed });
+  const computed = homeView(plan, state, today, filter, { area, leftOnly: narrowed });
   // A session finished while you're looking stays where it was (with its stamp) until you leave,
   // instead of jumping into the folded "Done" list under your thumb.
   const lastSection = useRef(new Map<string, SectionId>());
@@ -178,7 +178,6 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   const openLogger = (v: ItemView, pairsWithNext: boolean) => setLogging(loggerItem(v, pairsWithNext));
   // Workout mode follows the live session, so checks made in it show straight away.
   const running = runnerId ? fullSessions.find((x) => x.plan.template.id === runnerId) : undefined;
-  const ring = shortOnTime ? view.essentials : view.week;
 
   const filters: { f: Filter; label: string }[] = [
     { f: { kind: 'all' }, label: 'All' },
@@ -201,7 +200,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
     !syncedRecently &&
     backupDue(today, events?.length ?? 0, firstAt === undefined ? undefined : localDateAt(new Date(firstAt), calendar.timeZone), backedUp, (backupSnoozed || undefined) as LocalDate | undefined);
   const saved = weekNo === currentWeek && view.week.ratio === 1 && isoWeekday(today) >= 6 && weekSaved(seed, calendar, events ?? [], weekNo);
-  const openCount = fullSessions.flatMap((x) => [...x.items, ...x.collapsed]).filter(isPending).length;
+  const openCount = fullSessions.flatMap((x) => x.items).filter(isPending).length;
   const fridayCheck = weekNo === currentWeek && seed.program.notifications.friday_check && isoWeekday(today) === 5 && filter.kind === 'all' && view.week.ratio < 1;
 
   // The review covers the week on screen once it has ended, otherwise the week before it.
@@ -231,7 +230,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         <div className="wk-row">
           <div className="wk-nav">
             <button type="button" className="icon-btn" aria-label="Previous week" disabled={weekNo <= 1} onClick={() => goWeek(weekNo - 1)}><ChevronLeft /></button>
-            <h1 className="head-title tight" data-warm-up={warmUp || undefined}>
+            <h1 ref={titleRef} className="head-title tight" data-warm-up={warmUp || undefined}>
               <button type="button" className="week-title-btn" aria-expanded={drawer} aria-controls="week-drawer" onClick={() => setDrawer(!drawer)}>
                 {warmUp ? 'Warm-up' : `Week ${weekNo}`}
               </button>
@@ -239,7 +238,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             <button type="button" className="icon-btn" aria-label="Next week" disabled={weekNo >= lastWeek} onClick={() => goWeek(weekNo + 1)}><ChevronRight /></button>
           </div>
           <span className="wk-rule" aria-hidden />
-          <Ring ratio={ring.ratio} label={shortOnTime ? 'Essentials done' : 'Week done'} />
+          <Ring ratio={view.week.ratio} label="Week done" />
         </div>
         <p className="head-meta tnum">
           <span className="head-today">{shortWeekday(today)} {dayOfMonth(today)} {shortMonth(today)}</span>
@@ -264,11 +263,6 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         <div className="head-actions">
           {weekNo !== currentWeek && (
             <button type="button" className="btn btn-sm" onClick={() => goWeek(currentWeek)}><Back /> This week</button>
-          )}
-          {!view.weekEnded && (
-            <button type="button" className="btn btn-sm toggle-chip" role="switch" aria-checked={shortOnTime} onClick={() => setShortOnTime(!shortOnTime)}>
-              <span className="switch" aria-hidden />Short on time
-            </button>
           )}
           {weekNo === currentWeek && !view.weekEnded && (
             <button type="button" className="btn btn-sm" onClick={() => setPassOpen(true)}><Shield /> Sick or hurt</button>
@@ -325,11 +319,6 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       {fridayCheck && (
         <div className="review-card">
           <p><strong>Friday check.</strong> {openCount} {openCount === 1 ? 'item' : 'items'} left this week, about {full.minutesLeft} minutes.</p>
-          {!shortOnTime && (
-            <div className="item-actions">
-              <button type="button" className="btn-primary" onClick={() => setShortOnTime(true)}>Essentials only</button>
-            </div>
-          )}
         </div>
       )}
 
@@ -504,7 +493,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       <ItemSheet
         view={menu?.item}
-        sessionPending={menu ? fullSessions.filter((x) => x.plan.template.id === menu.session.plan.template.id).flatMap((x) => [...x.items, ...x.collapsed]).filter(isPending) : []}
+        sessionPending={menu ? fullSessions.filter((x) => x.plan.template.id === menu.session.plan.template.id).flatMap((x) => x.items).filter(isPending) : []}
         today={today}
         onClose={() => setMenu(undefined)}
       />

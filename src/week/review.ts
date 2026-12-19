@@ -38,7 +38,7 @@ const days = (n: number) => `${words[n] ?? n} ${n === 1 ? 'day' : 'days'}`;
 /** SPEC 5.5: the numbers for one week, and one line of plain English about it. */
 export function reviewWeek(seed: Seed, calendar: ProgramCalendar, state: WeekState, game: GameState, sets: LoggedSet[], week: number, today: LocalDate): WeekReview {
   const plan = planWeek(seed, calendar, week, (id) => state.locations.get(locationKey(week, id)));
-  const view = homeView(plan, state, today, { kind: 'all' }, false);
+  const view = homeView(plan, state, today, { kind: 'all' });
   const sessions = view.sections.flatMap((s) => s.sessions);
   const items = sessions.flatMap((s) => s.items.map((i) => ({ s, i })));
 
@@ -104,7 +104,7 @@ export function insight(r: { late: { session: string; days: number }[]; missed: 
     const counts = new Map<string, number>();
     for (const m of r.missed) counts.set(m.session, (counts.get(m.session) ?? 0) + 1);
     const [top] = [...counts].sort((a, b) => b[1] - a[1]);
-    return `${r.missed.length} ${r.missed.length === 1 ? 'item' : 'items'} left undone, ${counts.size === 1 ? 'all' : 'mostly'} in ${top![0]}. Short-on-time mode keeps the essentials when the week gets tight.`;
+    return `${r.missed.length} ${r.missed.length === 1 ? 'item' : 'items'} left undone, ${counts.size === 1 ? 'all' : 'mostly'} in ${top![0]}. Anything done by Sunday still counts.`;
   }
   if (worstLate) return `${worstLate.session} was done ${days(worstLate.days)} late. It still counts: the week is the unit.`;
   if (r.skipped.length) return `${r.skipped.length} skipped. Everything else is done.`;
