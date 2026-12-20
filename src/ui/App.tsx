@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { celebrationFor, godForLevel, standingFor, type Celebration as Kind } from '../config/game';
+import { mythForLevel } from '../config/myths';
 import { createCalendar } from '../date/program';
 import { badges as allBadges } from '../game/badges';
 import { lifetime, loggedSets, sprintTimes } from '../game/stats';
@@ -8,7 +9,7 @@ import { yearMap } from '../program/yearMap';
 import { seed } from '../seed/load';
 import { foldEvents } from '../week/events';
 import { countingFrom, isWarmUp } from '../week/season';
-import { withEquipment, withProgram } from '../seed/equipment';
+import { withProgram } from '../seed/equipment';
 import { prescriptionAt } from '../seed/variants';
 import { AscentScreen } from './AscentScreen';
 import { YearReview } from './YearReview';
@@ -18,7 +19,8 @@ import { weeklyCompletion } from '../game/progress';
 import { checkInSeries } from '../game/checkins';
 import { ProgressSection } from './ProgressSection';
 import { Celebration } from './Celebration';
-import { useAllEvents, usePref, useToday } from './hooks';
+import { StorySheet } from './StorySheet';
+import { useAllEvents, useToday } from './hooks';
 import { RestTimerProvider } from './RestTimer';
 import { installUpdate, useUpdateReady } from './platform';
 import { transition, type NavKind } from './transition';
@@ -88,14 +90,6 @@ const writeCelebrated = (key: string, v: number) => {
 export function App() {
   const today = useToday(seed.program.timezone);
   const [tab, setTab] = useState<Tab>(tabFromHash);
-  const [restOn, setRestOn] = usePref('restTimer', seed.program.rest_timer_default);
-  const [hapticsOn, setHapticsOn] = usePref('haptics', seed.program.haptics_default);
-  const [flashes, setFlashes] = usePref('flashes', true);
-  // Casey's plaque reference (heavy Greek-key frames) against his later mockups (fine frames): the mockups are the default.
-  const [plaques, setPlaques] = usePref('plaqueButtons', false);
-  useEffect(() => void document.documentElement.toggleAttribute('data-plaque', plaques), [plaques]);
-  const [restSound, setRestSound] = usePref('restSound', true);
-  const [weighIn, setWeighIn] = usePref('weighInPrompt', seed.program.notifications.weigh_in_prompt.in_app_card);
   const events = useAllEvents();
   const sync = useCloudSync(events?.length);
   const updateReady = useUpdateReady();
@@ -104,7 +98,7 @@ export function App() {
   /** What the year counts: nothing until the program's first day. */
   const counted = isWarmUp(seed.program, today) ? NOTHING : state;
   // The program with Casey's settings applied: equipment (micro-plates, office steps) and deload rhythm.
-  const program = useMemo(() => withProgram(withEquipment(seed, state.equipment), state.program), [state.equipment, state.program]);
+  const program = useMemo(() => withProgram(seed, state.program), [state.program]);
   const calendar = useMemo(() => createCalendar(program), [program]);
   const year = useMemo(() => yearMap(calendar, sprintBlocks), [calendar]);
   /** The week picked on the year screen, on the climb or the grid; this week until one is tapped. */
@@ -175,7 +169,15 @@ export function App() {
       writeCelebrated(key, standing.level);
     }
   }, [standing.level, events, state.archivedAt]);
-  const endCelebration = useCallback(() => setCelebration(undefined), []);
+  // After the lightning, the new level's myth (Casey: a real story on every level-up).
+  const [story, setStory] = useState<number>();
+  const celebrating = useRef(celebration);
+  celebrating.current = celebration;
+  const endCelebration = useCallback(() => {
+    const level = celebrating.current?.level;
+    setCelebration(undefined);
+    if (level !== undefined && !previewCelebration) setStory(level);
+  }, []);
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
@@ -193,7 +195,7 @@ export function App() {
   };
 
   return (
-    <RestTimerProvider enabled={restOn} sound={restSound}>
+    <RestTimerProvider>
       <main className="shell">
         {import.meta.env.VITE_DEMO && (
           <p className="demo-note">Demo with sample history, pinned to Wednesday 24 February 2027. Nothing here is your real data.</p>
@@ -207,7 +209,6 @@ export function App() {
             standing={standing}
             game={game}
             sets={sets}
-            weighIn={weighIn}
             lastWeek={year.length}
             onOpenAscent={() => go('ascent', 'morph')}
           />
@@ -243,7 +244,7 @@ export function App() {
           </>
         )}
         {tab === 'settings' && (
-          <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} sync={<SyncSection state={sync.state} signIn={() => void sync.signIn()} signOut={() => void sync.signOut()} syncNow={() => void sync.syncNow()} />} prefs={{ restOn, setRestOn, restSound, setRestSound, hapticsOn, setHapticsOn, flashes, setFlashes, weighIn, setWeighIn, plaques, setPlaques }} />
+          <SettingsScreen seed={program} today={today} week={weekNo} archivedAt={state.archivedAt} sync={<SyncSection state={sync.state} signIn={() => void sync.signIn()} signOut={() => void sync.signOut()} syncNow={() => void sync.syncNow()} />} />
         )}
       </main>
 
@@ -266,8 +267,10 @@ export function App() {
       )}
 
       {celebration && (
-        <Celebration kind={celebration.kind} level={celebration.level} god={godForLevel(celebration.level)} flashes={flashes} onDone={endCelebration} frameAt={previewCelebration ? previewFrame : undefined} />
+        <Celebration kind={celebration.kind} level={celebration.level} god={godForLevel(celebration.level)} onDone={endCelebration} frameAt={previewCelebration ? previewFrame : undefined} />
       )}
+
+      <StorySheet myth={story === undefined ? undefined : mythForLevel(story)} level={story} onClose={() => setStory(undefined)} />
 
       <MetalDefs />
       <nav className="tabs" aria-label="Sections">

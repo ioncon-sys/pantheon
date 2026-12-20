@@ -2,6 +2,7 @@ import type { LocalDate } from '../date/civil';
 import type { Seed } from '../seed/schema';
 import { prescriptionAt } from '../seed/variants';
 import type { WeekState } from '../week/events';
+import { sprintSummary } from '../week/sprintLog';
 import type { GameState } from './xp';
 
 export interface LoggedSet {
@@ -69,11 +70,11 @@ export function tonnageByWeek(sets: LoggedSet[], weekOf: (d: LocalDate) => numbe
   return m;
 }
 
-/** Sprint block times, oldest first (for the sub-30-second badge). */
+/** Sprint block times (all runs added up), oldest first (for the sub-30-second badge). */
 export function sprintTimes(state: WeekState): { on: LocalDate; sec: number }[] {
   const out: { on: LocalDate; sec: number }[] = [];
   for (const r of state.items.values()) {
-    const t = r.log?.sets[0]?.time_sec;
+    const t = r.log ? sprintSummary(r.log.sets).total : undefined;
     if (r.status === 'done' && r.completedOn && t !== undefined && r.log?.variant.startsWith('sc_1@')) out.push({ on: r.completedOn, sec: t });
   }
   return out.sort((a, b) => a.on.localeCompare(b.on));

@@ -1,6 +1,6 @@
 /*
- * Bronze plaques (Casey's reference, 2026-12-14). Optional: on when Settings > Look > "Bronze plaque
- * buttons" sets data-plaque on <html>. Every button becomes a struck plaque with a gold rim, a Greek key
+ * Bronze plaques (Casey's reference, 2026-12-14). Always on since 19 Dec 2026 (data-plaque is set in index.html;
+ * the Settings switch is gone). Every button becomes a struck plaque with a gold rim, a Greek key
  * band and an inner gold line around a brown panel, lettered in gold capitals.
  * The frame is one border-image (assets/plaque/frame*.svg), so it keeps whole keys at any size.
  * The band of light on press comes from laurel.css; here it is only widened to cover the frame.
@@ -33,7 +33,7 @@ html[data-plaque] {
 
   /* Chosen: the frame brightens and the panel is lit */
   .chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'],
-  .left-chip[aria-checked='true'], .toggle-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
+  .left-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
   .wd-week[aria-current='page'], .runner-jump[data-state='current'] {
     border-image-source: url('../assets/plaque/frame-on.svg');
     background: var(--pq-panel-on) padding-box; box-shadow: var(--pq-drop), var(--pq-well);
@@ -59,7 +59,7 @@ html[data-plaque] {
   .wd-week[data-current] { border-image-source: url('../assets/plaque/frame-on.svg'); color: var(--pq-ink-on); }
 
   /* ---------- The lettering: inscription capitals, centred on the panel ---------- */
-  .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .section .fold-btn, .toggle-chip {
+  .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .section .fold-btn {
     --cap-fix: 0.09em;
     font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
     min-height: 48px; padding: var(--cap-fix) var(--s3) 0;
@@ -113,3 +113,25 @@ html[data-plaque] {
     .showing-btn > .showing-k, .showing-v { letter-spacing: 0; }
   }
 }
+
+/* Set logger: slimmer minus and plus, and a wider weight column, so a three-digit weight such as 102.5 shows in full on an iPhone. */
+.logger-row .stepper, html[data-plaque] .logger-row .stepper { grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 2px; } /* space-ok: 2px, not 4, keeps the reps box 44px wide and fits 102.5 in the weight box */
+.logger-row .stepper-btn, html[data-plaque] .logger-row .stepper-btn { width: 34px; height: 40px; }
+.logger-row .stepper-btn > svg, html[data-plaque] .logger-row .stepper-btn > svg { width: 16px; height: 16px; }
+.logger-row .stepper-input, html[data-plaque] .logger-row .stepper-input { padding-inline: 0; }
+@media (min-width: 375px) {
+  .logger-table:has(.logger-row > .stepper:nth-of-type(2)) :is(.logger-head, .logger-row) { grid-template-columns: 22px minmax(0, 1.35fr) minmax(0, 1fr) 44px; }
+}
+
+/* Inside the workout sections (session cards, the set logger, workout mode) the plaques keep their bronze panel
+   and gold lettering but drop the Greek-key frame, so the buttons read cleaner and give the numbers more room (Casey, 19 Dec 2026). */
+html[data-plaque] :is(.group, .logger, .runner) :is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .icon-btn, .stepper-btn, .logger-done, .fold-btn, .toggle, .select, .runner-jump) {
+  --pq-b: 0px; border: 0; border-image: none; border-radius: 10px;
+  box-shadow: var(--pq-drop), var(--pq-well), inset 0 0 0 1px rgb(255 226 170 / 0.16);
+}
+html[data-plaque] :is(.group, .logger, .runner) :is(.btn-primary, .btn-log, .pick[aria-checked='true'], .chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'], .toggle[aria-checked='true'], .runner-jump[data-state='current']) {
+  box-shadow: var(--pq-drop), var(--pq-well), inset 0 0 0 1.5px rgb(240 196 110 / 0.7);
+}
+html[data-plaque] :is(.group, .logger, .runner) :is(.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true']) { box-shadow: var(--pq-drop); }
+/* Without the 7px frame the small buttons in a session card need side padding of their own. */
+html[data-plaque] .group :is(.btn-sm, .seg-btn, .item-quick .btn) { padding-inline: var(--s3); }

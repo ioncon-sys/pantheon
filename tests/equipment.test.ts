@@ -56,6 +56,8 @@ describe('equipment per variant', () => {
         "sc_5@office": "bodyweight",
         "sc_6@home": "bodyweight",
         "sc_6@office": "bodyweight",
+        "sc_7@home": "bodyweight",
+        "sc_7@office": "bodyweight",
         "ua_1a@home": "dumbbell",
         "ua_1a@office": "dumbbell",
         "ua_1b@home": "bodyweight",
@@ -96,20 +98,20 @@ describe('equipment per variant', () => {
     `);
   });
 
-  it('home dumbbells come from the fixed list only', () => {
-    const s = loadScale('dumbbell', 'home', seed)!;
-    expect(s).toEqual({ kind: 'discrete', loads: [10, 20, 30, 40, 50] });
-    expect(nextLoad(s, 20)).toBe(30);
-    expect(nextLoad(s, 50)).toBeUndefined();
-    expect(loadAtOrBelow(s, 27)).toBe(20);
+  it('every load steps 5 lb with no ceiling, home dumbbells included', () => {
+    for (const loc of ['home', 'office'] as const) {
+      const db = loadScale('dumbbell', loc, seed)!;
+      expect(db).toEqual({ kind: 'step', step: 5, min: 5 });
+      expect(nextLoad(db, 20)).toBe(25);
+      expect(nextLoad(db, 65)).toBe(70);
+    }
+    expect(loadScale('bodyweight', 'home', seed)).toEqual({ kind: 'step', step: 5, min: 0 });
   });
 
-  it('Smith steps 5 lb from a 30 lb bar; office dumbbells cap at 65', () => {
+  it('Smith steps 5 lb from its 30 lb empty bar', () => {
     const smith = loadScale('smith', 'office', seed)!;
+    expect(smith.kind === 'step' && smith.min).toBe(30);
     expect(nextLoad(smith, 95)).toBe(100);
     expect(loadAtOrBelow(smith, 121.5)).toBe(120);
-    const db = loadScale('dumbbell', 'office', seed)!;
-    expect(nextLoad(db, 60)).toBe(65);
-    expect(nextLoad(db, 65)).toBeUndefined();
   });
 });

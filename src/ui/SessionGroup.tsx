@@ -45,9 +45,8 @@ const LOCATIONS: { id: Location; label: string; Icon: () => JSX.Element }[] = [
 ];
 
 export function SessionGroup({ s, open, onToggle, today, isDeload, readOnly, warnings, onMenu, extras, onLog, onStart, lead, onChecked }: Props) {
-  const [showCollapsed, setShowCollapsed] = useState(false);
   const { plan } = s;
-  const items = showCollapsed ? [...s.items, ...s.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : s.items;
+  const items = s.items;
   const pos = groupPositions(items);
   const hasVariants = plan.items.some((i) => i.template.variants);
   const isToday = plan.scheduledDate === today;
@@ -119,7 +118,7 @@ export function SessionGroup({ s, open, onToggle, today, isDeload, readOnly, war
         </p>
       ))}
 
-      {[...s.items, ...s.collapsed].some((v) => /ski/i.test(v.record.substitution?.activity ?? '')) && (
+      {s.items.some((v) => /ski/i.test(v.record.substitution?.activity ?? '')) && (
         <p className="warn" role="note">A hard ski day is heavy leg work. Keep the next Lower session to normal effort, and keep Lower B 72 hours clear of the next sprints.</p>
       )}
 
@@ -142,11 +141,6 @@ export function SessionGroup({ s, open, onToggle, today, isDeload, readOnly, war
         ))}
       </ul>
 
-      {s.collapsed.length > 0 && (
-        <button type="button" className="btn more-items" aria-expanded={showCollapsed} onClick={() => setShowCollapsed(!showCollapsed)}>
-          <ChevronDown /> {showCollapsed ? 'Hide' : 'Show'} {s.collapsed.length} more if time allows
-        </button>
-      )}
       </Collapse>
     </section>
   );

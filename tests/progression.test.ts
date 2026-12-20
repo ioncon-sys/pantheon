@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, localDate as d, type LocalDate } from '../src/date/civil';
-import { equipmentOf, loadScale } from '../src/engine/equipment';
+import { equipmentOf, loadScale, type LoadScale } from '../src/engine/equipment';
 import { nextTarget, type LoggedSession, type Mode, type Override, type SetLog, type Target, type Technique } from '../src/engine/progression';
 import type { Location } from '../src/seed/schema';
 import { seed } from './decemberSeed';
@@ -29,9 +29,11 @@ const s = (week: number, sets: SetLog[], technique?: Technique, isDeload = false
 });
 const sets = (load: number, ...reps: number[]): SetLog[] => reps.map((r) => ({ load, reps: r }));
 
-function target(id: string, location: Location, history: LoggedSession[], opts: { isDeload?: boolean; today?: LocalDate; override?: Override; excused?: boolean } = {}): Target {
+function target(id: string, location: Location, history: LoggedSession[], opts: { isDeload?: boolean; today?: LocalDate; override?: Override; excused?: boolean; scale?: LoadScale } = {}): Target {
+  const base = setup(id, location);
   return nextTarget({
-    ...setup(id, location),
+    ...base,
+    scale: opts.scale ?? base.scale,
     history,
     override: opts.override,
     isDeload: opts.isDeload ?? false,
@@ -73,25 +75,30 @@ describe('double progression on fine steps (M2 acceptance)', () => {
     expect(t.load).toBe(135);
   });
 
-  it('office dumbbells stop at 65 and flag the ceiling', () => {
-    const t = target('ua_1a', 'office', [s(1, sets(65, 10, 10, 10, 10))]);
-    expect(t.flags).toEqual(['ceiling']);
-    expect(t.load).toBe(65);
+  it('dumbbells have no ceiling: 65 lb goes to 70 at the office and at home', () => {
+    expect(target('ua_1a', 'office', [s(1, sets(65, 10, 10, 10, 10))])).toMatchObject({ load: 70, flags: ['jump'] });
+    expect(target('ua_1a', 'home', [s(1, sets(50, 10, 10, 10, 10))])).toMatchObject({ load: 55, flags: ['jump'] });
   });
 
-  it('bodyweight work adds 2.5 lb once every set hits the top', () => {
-    expect(target('ua_1b', 'home', [s(1, sets(0, 10, 10, 10))])).toMatchObject({ load: 2.5, reps: [6, 6, 6] });
+  it('home dumbbells step 5 lb like everything else', () => {
+    expect(target('ua_1a', 'home', [s(1, sets(40, 10, 10, 10, 10))]).load).toBe(45);
+  });
+
+  it('bodyweight work adds 5 lb once every set hits the top', () => {
+    expect(target('ua_1b', 'home', [s(1, sets(0, 10, 10, 10))])).toMatchObject({ load: 5, reps: [6, 6, 6] });
     expect(target('ua_1b', 'home', [s(1, sets(0, 10, 10, 10))]).why).toMatch(/belt or backpack/);
   });
 });
 
-describe('fixed home dumbbells (SPEC case 9)', () => {
+describe('fixed dumbbell lists (engine, SPEC case 9)', () => {
+  // Targets now use 5 lb steps everywhere; the engine still handles a fixed list of loads.
   const homeLoads = [10, 20, 30, 40, 50];
+  const HOME: LoadScale = { kind: 'discrete', loads: homeLoads };
 
   it('only ever targets 10, 20, 30, 40 or 50 lb', () => {
     let history: LoggedSession[] = [s(1, sets(10, 12, 12, 12, 12))];
     for (let w = 2; w < 60; w++) {
-      const t = target('ua_4', 'home', history);
+      const t = target('ua_4', 'home', history, { scale: HOME });
       expect(homeLoads).toContain(t.load);
       const reps = t.reps!.map((r) => r + 3); // Casey beats every target
       history = [...history, s(w, sets(t.load!, ...reps), t.technique)];
@@ -100,11 +107,11 @@ describe('fixed home dumbbells (SPEC case 9)', () => {
 
   it('jumps only when the predicted reps at the next load reach reps_min - 2', () => {
     // DB bench 40 x 10 on 4 sets: e1RM 53.3 lb, about 2 reps at 50 lb. Need 4. No jump.
-    const notYet = target('ua_1a', 'home', [s(1, sets(40, 10, 10, 10, 10))]);
+    const notYet = target('ua_1a', 'home', [s(1, sets(40, 10, 10, 10, 10))], { scale: HOME });
     expect(notYet).toMatchObject({ load: 40, reps: [11, 11, 11, 11], flags: [] });
     expect(notYet.why).toBe('You hit the top of the range at 40 lb, but 50 lb is still too big a jump: you would likely get about 2 reps there, and you need 4. Stay at 40 lb and build to 15 reps first.');
     // 40 x 15: e1RM 60 lb, about 6 reps at 50 lb. Jump.
-    const ready = target('ua_1a', 'home', [s(1, sets(40, 15, 15, 15, 15))]);
+    const ready = target('ua_1a', 'home', [s(1, sets(40, 15, 15, 15, 15))], { scale: HOME });
     expect(ready).toMatchObject({ load: 50, reps: [6, 6, 6, 6], flags: ['jump'] });
   });
 
@@ -120,19 +127,19 @@ describe('fixed home dumbbells (SPEC case 9)', () => {
     const seen: (Technique | undefined)[] = [];
     steps.forEach((st, i) => {
       history = [...history, s(i + 1, sets(10, ...st.reps), st.tech)];
-      seen.push(target('lb_1', 'home', history).technique);
+      seen.push(target('lb_1', 'home', history, { scale: HOME }).technique);
     });
     expect(seen).toEqual([undefined, 'tempo', 'pause', 'harder']);
-    expect(target('lb_1', 'home', history).why).toMatch(/Next: Single-leg DB RDL, reset to 8 reps/);
+    expect(target('lb_1', 'home', history, { scale: HOME }).why).toMatch(/Next: Single-leg DB RDL, reset to 8 reps/);
   });
 
   it('after the ladder, offers the jump with a confirm flag', () => {
-    const t = target('lb_1', 'home', [s(1, sets(10, 10, 10, 10), 'harder')]);
+    const t = target('lb_1', 'home', [s(1, sets(10, 10, 10, 10), 'harder')], { scale: HOME });
     expect(t).toMatchObject({ load: 20, flags: ['confirm_jump'] });
   });
 
   it('at 50 lb with the ladder used up, shows "Equipment ceiling"', () => {
-    const t = target('lb_1', 'home', [s(1, sets(50, 10, 10, 10), 'harder')]);
+    const t = target('lb_1', 'home', [s(1, sets(50, 10, 10, 10), 'harder')], { scale: HOME });
     expect(t.flags).toEqual(['ceiling']);
     expect(t.load).toBe(50);
     expect(t.why).toMatch(/^Equipment ceiling: 50 lb is the heaviest you have here/);
@@ -141,7 +148,7 @@ describe('fixed home dumbbells (SPEC case 9)', () => {
 
   it('falling below the range right after a jump is not a miss', () => {
     const history = [s(1, sets(30, 15, 15, 15, 15)), s(2, sets(40, 7, 6, 5, 5)), s(3, sets(40, 8, 7, 5, 5))];
-    const t = target('ua_1a', 'home', history);
+    const t = target('ua_1a', 'home', history, { scale: HOME });
     expect(t.flags).toEqual(['after_jump']);
     expect(t.load).toBe(40);
   });
@@ -162,8 +169,8 @@ describe('deload weeks (M2 acceptance)', () => {
     expect(t).toMatchObject({ sets: 2, load: 120, reps: [6, 6], flags: ['deload'] });
   });
 
-  it('keeps the dumbbell at home when the next one down is too far', () => {
-    const t = target('ua_4', 'home', [s(5, sets(20, 15, 15, 14, 14))], { isDeload: true });
+  it('keeps a fixed dumbbell when the next one down is too far', () => {
+    const t = target('ua_4', 'home', [s(5, sets(20, 15, 15, 14, 14))], { isDeload: true, scale: { kind: 'discrete', loads: [10, 20, 30, 40, 50] } });
     expect(t).toMatchObject({ sets: 2, load: 20, flags: ['deload'] });
     expect(t.why).toMatch(/keep 20 lb/);
   });
@@ -211,11 +218,11 @@ describe('stall flag', () => {
 describe('timed holds and carries', () => {
   it('dead hangs add 5 s up to 60 s, then add load', () => {
     expect(target('sc_3', 'home', [s(1, [{ seconds: 40 }, { seconds: 35 }, { seconds: 30 }])])).toMatchObject({ seconds: [45, 40, 35] });
-    expect(target('sc_3', 'home', [s(1, [{ seconds: 60 }, { seconds: 60 }, { seconds: 60 }])])).toMatchObject({ load: 2.5, seconds: [30, 30, 30] });
+    expect(target('sc_3', 'home', [s(1, [{ seconds: 60 }, { seconds: 60 }, { seconds: 60 }])])).toMatchObject({ load: 5, seconds: [30, 30, 30] });
   });
 
   it('carries add load first, then distance at the heaviest dumbbell', () => {
-    expect(target('sc_4', 'home', [s(1, [30, 30, 30].map((m) => ({ load: 30, distance_m: m })))])).toMatchObject({ load: 40, distance_m: 30 });
-    expect(target('sc_4', 'home', [s(1, [30, 30, 30].map((m) => ({ load: 50, distance_m: m })))])).toMatchObject({ load: 50, distance_m: 40 });
+    expect(target('sc_4', 'home', [s(1, [30, 30, 30].map((m) => ({ load: 30, distance_m: m })))])).toMatchObject({ load: 35, distance_m: 30 });
+    expect(target('sc_4', 'home', [s(1, [30, 30, 30].map((m) => ({ load: 50, distance_m: m })))], { scale: { kind: 'discrete', loads: [10, 20, 30, 40, 50] } })).toMatchObject({ load: 50, distance_m: 40 });
   });
 });

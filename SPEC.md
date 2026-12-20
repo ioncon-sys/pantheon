@@ -88,8 +88,8 @@ At the end of Sunday (local), any `pending` item becomes `missed`. Default behav
 - Excused items are visible in the weekly review and the year review. There is no cap on passes, but a running count is shown ("4 excused days this year"). For injury or pain lasting more than 2 weeks, show a gentle prompt to see a physiotherapist or doctor.
 
 ### Time-flexible use
-- **Short on time mode**: a toggle that filters every view down to priority 1 items only. A header shows the estimated minutes for what remains (see `est_minutes`, scaled by remaining sets).
-- Priority tiers in the seed data: 1 essential, 2 important, 3 optional. The app must never hide tier 3 items permanently; it only collapses them in short-on-time mode.
+- Every view lists all of the week's items. There is no short-on-time mode (removed 19 Dec 2026 at Casey's request). Session cards show the estimated minutes for what remains (see `est_minutes`, scaled by remaining sets).
+- Priority tiers in the seed data: 1 essential, 2 important, 3 optional. They drive the essentials completion % in the weekly review; no view hides any tier.
 
 ---
 
@@ -97,7 +97,8 @@ At the end of Sunday (local), any `pending` item becomes `missed`. Default behav
 
 ### 5.1 Home (default view): "This week"
 - Header: week number, date range, week completion ring, streak flame, level chip.
-- **Filter bar** (segmented, sticky, horizontally scrollable): `All` · `Today` · `Upper A` · `Lower B` · `Upper B` · `Lower A` · `Sprints` · plus a "Short on time" toggle.
+- The arrows either side of the week number move to the previous or next week: the old week is pushed off, the new one slides in, runs slightly past centre and locks into place, and the week title gives a small click. Off with reduced motion.
+- **Filter bar** (segmented, sticky, horizontally scrollable): `All` · `Today` · `Upper A` · `Lower B` · `Upper B` · `Lower A` · `Sprints`.
   - **Session chip**: shows only that session's items for the current week.
   - **All**: shows every session for the week, grouped by session, ordered by scheduled date. Overdue items and sessions are pinned to the top in a clearly marked "Overdue" section, then "Today", then "Coming up", then "Done" (collapsed).
   - **Today**: shows today's scheduled session plus anything overdue. On rest days it shows habits and a "do a session early" shortcut.
@@ -144,7 +145,7 @@ Morning mobility, evening mobility and walk appear as a compact daily strip on H
 One notification each morning on a session day, and a Friday check when items are still open.
 - Time: default 6:30 AM local, editable. Never send on rest days except the Friday check.
 - Session-day message: the session name, location (Home or Office), number of exercises and estimated minutes. Do not send it if the session is already done.
-- Friday check: only if items are still open for the week. Lists how many items are left and offers a one-tap link to short-on-time mode.
+- Friday check: only if items are still open for the week. Lists how many items are left and the minutes they take.
 - Technical note: Web Push on iPhone works only for an installed (Add to Home Screen) web app on iOS 16.4 or later, and needs a server to send notifications. Use Firebase Cloud Messaging with a scheduled Cloud Function, and respect the America/Vancouver timezone. Ask for permission at a sensible moment (after the first completed session), not on first launch.
 - Add "Notifications" to Settings: on and off, time, Friday check on and off.
 
@@ -163,7 +164,7 @@ The engine decides the **target weight and reps for every exercise every week**.
 - Otherwise keep the same load and ask for one more rep on the sets that fell short.
 - **Hold rule**: if the lifter misses `reps_min` on two sessions in a row, hold the load. On a third miss, suggest reducing load by 5 to 10 percent.
 - **Stall flag**: if no progress in any metric for 3 weeks, surface a gentle "stalled" note with suggestions (check sleep, food, swap variation, deload early).
-- Increments for plates and stacks come from `progression.increments_lb` in the seed file and are editable in settings.
+- **Decided 19 Dec 2026 (Casey):** every load goes up in plain 5 lb steps with no ceiling, at home and at the office, dumbbells and added bodyweight load included. Casey adjusts for his 10 lb home pairs himself. The Equipment section in Settings is gone. The rest of this subsection describes the earlier fixed-list design; the engine still supports a fixed list, but the app no longer uses one.
 
 ### Discrete loads at home (important)
 Home dumbbells are **fixed pairs: 10, 20, 30, 40 and 50 lb per hand**. Jumps are 10 lb, which is huge for small muscles (10 to 20 lb on a lateral raise doubles the load). The engine therefore uses the rules in `progression.discrete_load_rules`:
@@ -256,8 +257,9 @@ Tone: aspirational and classical (Greek mythology). Motivating, not childish. Th
 Un-checking an item removes its XP. Late completion earns the same XP as on-time (the week is the unit).
 
 ### Levels and ranks
-- XP needed to reach level n: `round(500 * (n - 1) ^ 1.86)`. Level 1 is 0 XP. (Started at 1.6; the calibration in `tests/calibration.test.ts` showed a perfect year reaching level 52, so the exponent was raised; with lifted-weight XP and PRs at a third of XP it is 1.86, landing a perfect year on level 34.)
-- Calibrate with a simulation: a year of near-perfect adherence should end around level 33 to 35, so the top rank is a real stretch goal. Adjust the exponent or XP values to hit that.
+- XP needed to reach level n: `round(500 * (n - 1) ^ 1.7)`. Level 1 is 0 XP. (Started at 1.6, then 1.86, which held a perfect year at level 34, below Zeus. On 19 Dec 2026 Casey chose to reach Zeus in year one, so it is 1.7: Zeus costs about 200k XP, a near-perfect year reaches him around August and ends near level 47, and a good year with some misses reaches him in the autumn.)
+- Calibrate with a simulation: a year of near-perfect adherence should reach Zeus (level 35) partway through the year and end in the mid 40s, so the Zeus stories and his children's stories (see Myths) fill the rest of the year. Adjust the exponent or XP values to hit that.
+- **Myths:** every level has a real Greek myth about its god (`src/config/myths.ts`), retold from the ancient sources and cited. Levels 35 to 41 are myths of Zeus and 42 to 50 myths of his children; above 50 the Zeus stories repeat. The level-up celebration opens the new level's story, and every unlocked story can be reread from its god's page in Ascent.
 - **Ranks are gods (decided).** Casey ascends through the pantheon: Hermes, The Swift (1-4) · Apollo, The Radiant (5-9) · Ares, The Warlike (10-14) · Hephaestus, The Forger (15-19) · Dionysus, The Unbound (20-24) · Poseidon, The Earth-Shaker (25-29) · Hades, The Unseen (30-34) · Zeus, King of the Gods (35+). Each god has a line emblem (winged sandal, sun, helmet, anvil, grapes, trident, bident, thunderbolt). Reaching a new god is an "ascension" (the rank-up celebration); reaching Zeus is the summit. Ranks live in `src/config/game.ts`.
 - God names are set in Cinzel, an inscriptional capital face, shared only with titles and small labels (section 11, Type). The current god's emblem is gold; Zeus's is electric blue, the only blue in the app.
 - **Lightning celebrations (decided).**
@@ -266,7 +268,7 @@ Un-checking an item removes its XP. Late completion earns the same XP as on-time
   - **Becoming Zeus (level 35):** the biggest and brightest effect in the app. Huge **electric blue** lightning, a full-screen flash, a deep haptic pattern, a God title card, about 3 seconds, skippable. Later level-ups as Zeus also use blue lightning.
   - Blue lightning is **reserved for Zeus only** so it always feels special. It is the only blue in the app.
   - Build the effect with SVG or canvas: branching bolts with a bright core and soft outer glow, jittered per strike and layered with a brief screen flash and bloom. It must look electric and premium, not like a cartoon sticker.
-  - Accessibility: respect `prefers-reduced-motion` (replace bolts with a soft static glow and a title card), never flash more than 3 times per second, and add a Settings switch to turn flashing off.
+  - Accessibility: respect `prefers-reduced-motion` (replace bolts with a soft static glow and a title card), never flash more than 3 times per second, and the lightning is always on otherwise (the Settings switch was removed at Casey's request, 19 Dec 2026).
 
 ### Lift counters and milestones
 - **Total weight lifted** (tonnage): sum of weight x reps, counting both sides for per-side exercises. Bodyweight movements count added load only; track their reps separately.
@@ -318,7 +320,7 @@ Gold and teal sit opposite each other, so progress feels rewarding next to achie
 - **8 px grid.** Padding, margins and gaps are multiples of 8, with 4, 12 and 20 as the only smaller steps (`--s1` to `--s16`). No one-off values. A value that has to differ carries a `space-ok:` comment saying why.
 - **Containers:** 16 px page gutter, 32 px between sections, 16 px inside a card, 16 px from a heading to its content (`--gutter`, `--section-gap`, `--card-pad`).
 - **Inside components:** 8 px between rows and controls, 4 px between a label and its value (`--stack-gap`, `--pair-gap`).
-- **One main button per screen.** Only one gold filled button is in view at a time (on the week it is the session to do next, see `leadSessionId`). Other actions are outlined. Rarely used actions (Skip, Change target) sit inside the opened exercise.
+- **One main button per screen.** Only one lit gold button is in view at a time (on the week it is the session to do next, see `leadSessionId`). Other actions are plain bronze. Rarely used actions (Skip, Change target) sit inside the opened exercise.
 - **No soft drop shadows or glows** on cards and buttons: depth comes from a fine line or a change of surface. The lightning celebration is the one exception.
 
 ### Layout and motion
@@ -363,14 +365,14 @@ Work in milestones. Finish and demo each before starting the next. Write tests a
 **M0: Foundations.** Project scaffold, seed loader, date engine (week boundaries, week numbers, deload weeks, DST-safe), design tokens, fonts. 
 Accept when: unit tests pass for the date cases below, and the seed file loads and validates with no unknown fields.
 
-**M1: Checklist.** Weekly generation, Home screen with filter bar (All, Today, each session), item states, one-tap check, skip, overdue and missed logic, short-on-time toggle, offline persistence.
+**M1: Checklist.** Weekly generation, Home screen with filter bar (All, Today, each session), item states, one-tap check, skip, overdue and missed logic, offline persistence.
 Accept when: on any date I can see which items are overdue; "All" and each session chip show the right items; completing an item late keeps its scheduled date and records the actual date.
 
 **M2: Logging and progression.** Set logger, rest timer, double progression, deload, manual overrides, first-session starting-weight flow, exercise history.
 Accept when: hitting the top of every rep range raises next week's target by the right increment; a manual edit persists; deload weeks apply correctly.
 
 **M3: Gamification.** XP, levels, ranks, streaks, tonnage and rep counters, milestone badges, celebration screens, XP config and calibration script.
-Accept when: the calibration script shows a perfect year ending at level 33 to 35; un-checking removes XP.
+Accept when: the calibration script shows a perfect year reaching Zeus partway through and ending in the mid 40s; un-checking removes XP.
 
 **M4: Polish and habits.** Daily habit strip, weekly review, charts, empty states, accessibility pass, PWA install, optional sync.
 Accept when: the app passes a contrast and screen-reader pass, and works fully offline.
@@ -390,9 +392,9 @@ Later milestones are proposed in `docs/ROADMAP.md`.
 4. Week 6 and week 12 are deload weeks.
 5. Week boundaries stay Monday to Sunday around Sunday 14 March 2027 (no clock change in Vancouver; DST handling is proven on a zone that still changes, America/Los_Angeles).
 6. Sat 1 Jan 2028 triggers the year-review screen.
-7. Short-on-time mode shows only priority 1 items and updates the remaining-minutes estimate.
+7. Every view lists all of the week's items, whatever their priority (short-on-time mode was removed).
 8. In week 1 every session sits on its normal weekday from Mon 4 Jan 2027 (Upper A on the Monday), with no `week_1_overrides`. A mid-week start that keeps a seven-day first week still uses `week_1_overrides`; that rule stays under test on the December 2026 calendar (`tests/decemberSeed.ts`).
-9. Home dumbbell targets only use 10, 20, 30, 40 and 50 lb per hand; a jump is recommended only when predicted reps at the next load are at least `reps_min - 2`; at 50 lb with the ladder exhausted the app shows 'Equipment ceiling'.
+9. Every target, home dumbbells included, goes up in 5 lb steps with no ceiling (was: the fixed 10 to 50 lb list and its ladder, replaced 19 Dec 2026).
 10. Records dated before 1 Jan 2027 count for nothing in the year (no checks, XP, streaks, badges or weight lifted) but still set the weights: week 1's target builds on the last session logged before the start. Before 1 Jan the app is a warm-up that shows the current Monday to Sunday week only.
 
 ---
@@ -413,8 +415,8 @@ Later milestones are proposed in `docs/ROADMAP.md`.
 | 10 | Body check-ins | **DECIDED:** body weight only, weekly prompt on **Sunday** (section 9) |
 | 11 | Sync and backup | **DECIDED:** cloud sync via Firebase, offline-first. **DECIDED:** sign in with a Google account |
 | 12 | Streak threshold | **DECIDED:** 100% of items, with the sick and injury pass and sprint substitution (section 4) |
-| 13 | Rest timer and haptics default | **DECIDED:** both on, each can be toggled |
+| 13 | Rest timer and haptics default | **DECIDED:** always on, with the rest chime, Sunday weigh-in card, lightning and bronze plaque buttons. No switches in Settings (19 Dec 2026) |
 | 14 | First week after the Friday 1 January 2027 start | Week 1 runs ten days, Fri 1 Jan to Sun 10 Jan, with the five sessions on their normal weekdays from Mon 4 Jan and free to be done earlier. Alternatives: a three-day mini week, or starting week 1 on Mon 4 Jan. Review date assumed to be 1 Jan 2028. Casey has not confirmed either. |
 
-10. Switching Upper B from Office to Home shows the home variants (for example incline DB press on an adjustable bench) and uses the home load list (10 to 50 lb per hand). Progression state for each variant stays separate.
+10. Switching Upper B from Office to Home shows the home variants (for example incline DB press on an adjustable bench) and its own 5 lb load steps. Progression state for each variant stays separate.
 11. Reaching level 35 (Zeus) plays the summit celebration with electric blue lightning; reaching level 10 (Ares) plays the ascension lightning in gold; reaching level 6 plays the level-up lightning.

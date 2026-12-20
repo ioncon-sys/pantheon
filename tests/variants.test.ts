@@ -27,7 +27,7 @@ describe('per-location prescriptions', () => {
   });
 
   it("side notes join the location's own with the item's", () => {
-    expect(prescriptionAt(item('la_2'), 'home').note).toBe('Home dumbbells go up to 50 lb per hand. First to cut if short on time.');
+    expect(prescriptionAt(item('la_2'), 'home').note).toBe('First to cut if short on time.');
     expect(prescriptionAt(item('ua_1a'), 'home').note).toBe('4th set can be done alone.');
     expect(prescriptionAt(item('ua_3'), 'home').note).toBeUndefined();
   });

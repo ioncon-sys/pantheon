@@ -1,16 +1,14 @@
 import type { LocalDate } from '../date/civil';
 import type { SetLog, Target, Technique } from '../engine/progression';
 import type { Location } from '../seed/schema';
-import { seed } from '../seed/load';
 import { db, record, recordAll } from '../store/db';
-import type { EquipmentSettings, ExcuseReason, SkipReason } from '../week/events';
+import type { ExcuseReason, SkipReason } from '../week/events';
 import type { ItemPlan } from '../week/plan';
-import { readPref } from './hooks';
 
 export const haptic = (ms: number | number[] = 8) => {
   // Browsers refuse vibration before the first tap; skip it rather than log an error.
   const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
-  if (active && readPref('haptics', seed.program.haptics_default)) navigator.vibrate?.(ms);
+  if (active) navigator.vibrate?.(ms);
 };
 
 /** Target as logged sets: what one-tap check records ("assumes prescribed"). */
@@ -73,7 +71,6 @@ export const checkIn = (week: number, on: LocalDate, lb: number) => {
   return record(db, { kind: 'checkin', week, on, bodyweight_lb: lb });
 };
 
-export const saveEquipment = (week: number, settings: EquipmentSettings) => record(db, { kind: 'equipment', week, ...settings });
 
 export const saveProgram = (week: number, deloadEvery: number) => record(db, { kind: 'program', week, deloadEvery });
 

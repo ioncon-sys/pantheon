@@ -73,7 +73,8 @@ function chime() {
   });
 }
 
-export function RestTimerProvider({ enabled, sound, children }: { enabled: boolean; sound: boolean; children: ReactNode }) {
+/** The rest timer and its chime are always on (Casey, 19 Dec 2026). */
+export function RestTimerProvider({ children }: { children: ReactNode }) {
   const [rest, setRest] = useState<Rest | undefined>(load);
   const [now, setNow] = useState(Date.now());
 
@@ -84,13 +85,13 @@ export function RestTimerProvider({ enabled, sound, children }: { enabled: boole
       setNow(n);
       if (n >= rest.endsAt) {
         haptic([60, 80, 60]);
-        if (sound) chime();
+        chime();
         setRest(undefined);
         save(undefined);
       }
     }, 250);
     return () => clearInterval(t);
-  }, [rest, sound]);
+  }, [rest]);
 
   const set = (r?: Rest) => {
     setRest(r);
@@ -100,8 +101,8 @@ export function RestTimerProvider({ enabled, sound, children }: { enabled: boole
   const left = rest ? rest.endsAt - now : 0;
   const api: RestApi = {
     start: (seconds, label) => {
-      if (!enabled || seconds <= 0) return;
-      if (sound) primeAudio();
+      if (seconds <= 0) return;
+      primeAudio();
       set({ endsAt: Date.now() + seconds * 1000, total: seconds, label });
     },
     current: rest ? { label: rest.label, left, total: rest.total * 1000 } : undefined,

@@ -1,5 +1,6 @@
 import type { ItemTemplate, Location, Seed } from '../seed/schema';
 import type { Prescription } from '../seed/variants';
+import { PROGRESSION } from '../config/progression';
 
 export type Equipment = 'dumbbell' | 'smith' | 'machine' | 'barbell' | 'bodyweight' | 'none';
 
@@ -36,30 +37,22 @@ export function equipmentOf(item: ItemTemplate, rx: Pick<Prescription, 'exercise
   return best?.eq ?? (location === 'home' ? 'dumbbell' : 'none');
 }
 
-/** Loads Casey can actually pick for this equipment at this location (seed equipment_profiles). */
-export function loadScale(equipment: Equipment, location: Location, seed: Seed): LoadScale | undefined {
-  const { equipment_profiles: eq, increments_lb: inc } = seed.progression;
+/**
+ * Loads for this equipment. Every load goes up in plain 5 lb steps with no ceiling, home dumbbells included
+ * (Casey, 19 Dec 2026: his home pairs go up in 10s and he adjusts for that himself). Only the Smith machine
+ * starts at its empty bar (seed equipment_profiles).
+ */
+export function loadScale(equipment: Equipment, _location: Location, seed: Seed): LoadScale | undefined {
+  const step = PROGRESSION.loadStepLb;
   switch (equipment) {
-    case 'dumbbell': {
-      if (location === 'home') {
-        const plates = eq.home.micro_plates_lb;
-        const loads = new Set(eq.home.dumbbells_lb_per_hand);
-        // A magnetic micro-plate goes on each dumbbell, so it adds its own weight per hand.
-        for (const d of eq.home.dumbbells_lb_per_hand) for (const p of plates) loads.add(d + p);
-        return { kind: 'discrete', loads: [...loads].sort((a, b) => a - b) };
-      }
-      // OPEN: Q5 office dumbbell step is unconfirmed; the seed says assume 5 lb from 5 to 65.
-      const step = typeof eq.office.dumbbells_lb_per_hand.step_lb === 'number' ? eq.office.dumbbells_lb_per_hand.step_lb : 5;
-      return { kind: 'step', step, min: step, max: eq.office.dumbbells_lb_per_hand.max };
-    }
-    case 'smith':
-      return { kind: 'step', step: eq.office.smith_machine.plate_increment_lb_total, min: eq.office.smith_machine.empty_bar_lb };
+    case 'dumbbell':
     case 'machine':
-      return { kind: 'step', step: inc.machine_or_cable, min: inc.machine_or_cable };
     case 'barbell':
-      return { kind: 'step', step: inc.barbell_or_smith, min: inc.barbell_or_smith };
+      return { kind: 'step', step, min: step };
+    case 'smith':
+      return { kind: 'step', step, min: seed.progression.equipment_profiles.office.smith_machine.empty_bar_lb };
     case 'bodyweight':
-      return { kind: 'step', step: inc.bodyweight_added_load, min: 0 };
+      return { kind: 'step', step, min: 0 };
     case 'none':
       return undefined;
   }

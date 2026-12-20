@@ -51,7 +51,7 @@ export function SessionRunner({ session, isDeload, today, xp, loggerItem, onClos
   const [listOpen, setListOpen] = useState(false);
   const startXp = useRef(xp);
   const startDone = useRef(0);
-  const items = session ? [...session.items, ...session.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : [];
+  const items = session ? [...session.items].sort((a, b) => a.plan.template.order - b.plan.template.order) : [];
 
   useLayoutEffect(() => {
     const d = ref.current;

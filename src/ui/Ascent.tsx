@@ -49,7 +49,7 @@ export function Ascent({ s, events }: { s: Standing; events: readonly XpEvent[] 
         <h2 id="ascent-h" className="block-h">The gods</h2>
         <p className="block-note">{PANTHEON.indexOf(s.god) + 1} of {PANTHEON.length}</p>
       </div>
-      <p className="block-text">Tap a god to see its page.</p>
+      <p className="block-text">Tap a god for its page and its stories, one for every level.</p>
       <ol className="ascent">
         {gods.map((g) => {
           const state = g.id === s.god.id ? 'current' : g.fromLevel < s.god.fromLevel ? 'passed' : 'ahead';

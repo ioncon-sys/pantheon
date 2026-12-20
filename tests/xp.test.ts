@@ -16,8 +16,8 @@ const doneWeek = (week: number, on: string): NewEvent[] => allItems.map((i) => (
 describe('XP', () => {
   it('a logged exercise earns 10 per set plus 15', () => {
     const g = computeGame(seed, cal, fold([{ kind: 'sets', week: 1, key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 135, reps: 8 }, { load: 135, reps: 8 }, { load: 135, reps: 7 }] }]), d('2026-12-03'));
-    // 135 lb x 23 reps = 3,105 lb lifted: 31 XP at 1 XP per 100 lb.
-    expect(g.total).toBe(3 * XP.setLogged + XP.exerciseCompleted + 31);
+    // 135 lb x 23 reps = 3,105 lb lifted: 22 XP at 0.7 XP per 100 lb.
+    expect(g.total).toBe(3 * XP.setLogged + XP.exerciseCompleted + Math.round(31.05 * XP.per100LbLifted));
   });
 
   it('un-checking removes the XP (M3 acceptance)', () => {
@@ -33,7 +33,7 @@ describe('XP', () => {
     const by = (t: string) => g.events.filter((e) => e.type === t).length;
     expect(by('session')).toBe(5);
     expect(by('week')).toBe(1);
-    expect(g.total).toBe(38 * XP.exerciseCompleted + 5 * XP.sessionCompleted + XP.weekCompleted);
+    expect(g.total).toBe(39 * XP.exerciseCompleted + 5 * XP.sessionCompleted + XP.weekCompleted);
   });
 
   it('late completion earns the same XP', () => {
@@ -89,7 +89,7 @@ describe('lost gains', () => {
     const g = computeGame(seed, cal, fold([smith(1, '2026-12-03', 135)]), d('2026-12-14'));
     const lost = g.lost.find((l) => l.key === 'w2:la_1')!;
     expect(lost.lb).toBe(2520);
-    expect(g.events.find((e) => e.type === 'lost' && e.ref === 'w2:la_1')!.amount).toBe(Math.round(-25.2 * 1.5));
+    expect(g.events.find((e) => e.type === 'lost' && e.ref === 'w2:la_1')!.amount).toBe(Math.round(-25.2 * XP.per100LbLifted * 1.5));
   });
 
   it('nothing is lost while the week is open, or for excused items', () => {

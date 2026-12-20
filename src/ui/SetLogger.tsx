@@ -10,6 +10,8 @@ import { Stepper } from './Stepper';
 import { Hint, Minus, Plus } from './Icons';
 import { loggedLine, techniqueLabel } from './targetText';
 import { sprintBlockFor } from '../program/yearMap';
+import { halveReps } from '../week/rx';
+import { sprintSummary } from '../week/sprintLog';
 
 export interface LoggerItem {
   plan: ItemPlan;
@@ -21,6 +23,8 @@ export interface LoggerItem {
   previous?: SetLog[];
   /** This week's log when editing a session already saved. */
   existing?: SetLog[];
+  /** A deload week: sprints start with half the runs. */
+  isDeload?: boolean;
 }
 
 interface Row extends SetLog {
@@ -43,16 +47,23 @@ interface FormProps {
 /** Drafts survive closing the sheet until saved (in memory, this visit only). */
 const drafts = new Map<string, { rows: Row[]; rir?: number; effort?: number; notes: string }>();
 
+/** One row per sprint run, prefilled with this block's run count, distance and the short end of its rest. */
+function sprintRows(item: LoggerItem): Row[] {
+  const block = sprintBlockFor(item.plan.template.blocks ?? [], item.plan.week);
+  const first = (v: number | string | undefined) => (typeof v === 'number' ? v : Number.parseInt(String(v ?? ''), 10) || undefined);
+  const existing = item.existing?.length ? sprintSummary(item.existing) : undefined;
+  if (existing && item.existing!.length > 1) return item.existing!.map((s) => ({ ...s, done: true }));
+  const reps = block ? (item.isDeload ? halveReps(block.reps) : block.reps) : undefined;
+  const runs = existing?.runs || first(reps) || 6;
+  const run: Row = { reps: 1, distance_m: existing?.distance_m ?? first(block?.distance_m), seconds: existing?.rest ?? block?.rest_sec_range[0], done: !!existing };
+  return Array.from({ length: runs }, () => ({ ...run }));
+}
+
 function initialRows(item: LoggerItem): Row[] {
+  if (item.plan.template.type === 'sprint') return sprintRows(item);
   if (item.existing?.length) return item.existing.map((s) => ({ ...s, done: true }));
   const t = item.target;
   const n = t?.sets ?? item.plan.rx.sets ?? 1;
-  if (item.plan.template.type === 'sprint') {
-    // Prefill this block's distance and the short end of its rest; only the reps run are left to enter.
-    const block = sprintBlockFor(item.plan.template.blocks ?? [], item.plan.week);
-    const dist = typeof block?.distance_m === 'number' ? block.distance_m : Number.parseInt(String(block?.distance_m ?? ''), 10) || undefined;
-    return [{ reps: undefined, distance_m: dist, seconds: block?.rest_sec_range[0], done: false }];
-  }
   return Array.from({ length: n }, (_, i) => ({
     load: t?.status === 'set' ? t.load : item.info.mode === 'reps' || item.info.mode === 'timed' ? 0 : undefined,
     reps: t?.reps?.[i],
@@ -95,23 +106,27 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
         return r;
       }),
     );
+  /** Sprint distance and rest are the same for every run. */
+  const setAll = (patch: Partial<Row>) => setRows((rs) => rs.map((r) => ({ ...r, ...patch })));
   const finishSet = (i: number) => {
     const wasDone = rows[i]!.done;
     update(i, { done: !wasDone });
     if (wasDone) return;
     const last = i === rows.length - 1;
     const pair = item.pairsWithNext;
+    if (sprint) return rest.start(rows[i]!.seconds ?? 0, last ? 'Sprints done' : `before run ${i + 2}`);
     const secs = pair ? SUPERSET_PAIR_REST_SEC : (plan.rx.rest_sec ?? 0);
     rest.start(secs, pair ? 'then the next exercise' : last ? `${plan.rx.exercise} done` : `before set ${i + 2}`);
   };
 
-  const valid = rows.filter((r) => (sprint ? r.reps !== undefined : timed ? r.seconds !== undefined : r.reps !== undefined || carry));
+  const valid = rows.filter((r) => (sprint ? r.done || r.time_sec !== undefined : timed ? r.seconds !== undefined : r.reps !== undefined || carry));
   const missingLoad = showLoad && info.mode === 'load' && valid.some((r) => r.load === undefined);
   const canSave = valid.length > 0 && !missingLoad;
 
   const save = () => {
     const sets: SetLog[] = valid.map(({ done: _done, ...s }, i, all) => ({
       ...s,
+      reps: sprint ? 1 : s.reps,
       load: s.load === 0 && info.mode !== 'load' ? undefined : s.load,
       rir: i === all.length - 1 ? rir : undefined,
     }));
@@ -136,12 +151,32 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
         {t.ramp_sets && <p className="logger-note">{t.ramp_sets} lighter warm-up sets first.</p>}
 
         {sprint ? (
-          <div className="logger-sprint">
-            <label className="field"><span>Reps run</span><Stepper label="reps run" value={rows[0]?.reps} onChange={(v) => update(0, { reps: v })} min={0} max={20} /></label>
-            <label className="field"><span>Distance, m</span><Stepper label="distance" value={rows[0]?.distance_m} onChange={(v) => update(0, { distance_m: v })} step={10} min={10} max={200} /></label>
-            <label className="field"><span>Block time, s</span><Stepper label="total running time in seconds" value={rows[0]?.time_sec} onChange={(v) => update(0, { time_sec: v })} step={0.5} min={1} max={600} placeholder="–" /></label>
-            <label className="field"><span>Rest, s</span><Stepper label="rest seconds" value={rows[0]?.seconds} onChange={(v) => update(0, { seconds: v })} step={15} min={0} max={600} /></label>
-          </div>
+          <>
+            <div className="logger-sprint">
+              <label className="field"><span>Distance, m</span><Stepper label="distance" value={rows[0]?.distance_m} onChange={(v) => setAll({ distance_m: v })} step={10} min={10} max={200} /></label>
+              <label className="field"><span>Rest, s</span><Stepper label="rest seconds" value={rows[0]?.seconds} onChange={(v) => setAll({ seconds: v })} step={15} min={0} max={600} /></label>
+            </div>
+            <div className="logger-table">
+              <div className="logger-head" aria-hidden>
+                <span>Run</span>
+                <span>Time, seconds</span>
+                <span>Done</span>
+              </div>
+              {rows.map((r, i) => (
+                <div key={i} className="logger-row" data-done={r.done || undefined}>
+                  <span className="logger-n tnum">{i + 1}</span>
+                  <Stepper label={`run ${i + 1} time in seconds`} value={r.time_sec} onChange={(v) => update(i, { time_sec: v })} step={0.1} min={1} max={120} placeholder="sec" unit="seconds" />
+                  <button type="button" className="logger-done" aria-pressed={r.done} aria-label={`Run ${i + 1} done${r.done ? '' : ', start rest'}`} onClick={() => finishSet(i)}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  </button>
+                </div>
+              ))}
+              <div className="logger-sets">
+                <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, { ...rs.at(-1)!, time_sec: undefined, done: false }])}><Plus /> Add a run</button>
+                {rows.length > 1 && <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => rs.slice(0, -1))}><Minus /> Remove last run</button>}
+              </div>
+            </div>
+          </>
         ) : (
           <div className="logger-table">
             <div className="logger-head" aria-hidden>
@@ -221,7 +256,7 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
         <div className="logger-actions">
           <button type="button" className="sheet-close" onClick={onCancel}>{cancelLabel}</button>
           <button type="button" className="btn-primary" disabled={!canSave} onClick={save}>
-            {canSave ? `Save ${sprint ? 'sprints' : `${valid.length} ${valid.length === 1 ? 'set' : 'sets'}`}` : missingLoad ? 'Add a weight to save' : sprint ? 'Add reps run to save' : timed ? 'Add seconds to save' : 'Add reps to save'}
+            {canSave ? `Save ${valid.length} ${sprint ? (valid.length === 1 ? 'run' : 'runs') : valid.length === 1 ? 'set' : 'sets'}` : missingLoad ? 'Add a weight to save' : sprint ? 'Time or tick a run to save' : timed ? 'Add seconds to save' : 'Add reps to save'}
           </button>
         </div>
     </>

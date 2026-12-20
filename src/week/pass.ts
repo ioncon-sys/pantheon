@@ -61,7 +61,7 @@ export function weekSaved(seed: Seed, calendar: ProgramCalendar, events: readonl
   const asOf = (day: LocalDate) => {
     const st = foldEvents(thisWeek.filter((e) => !('on' in e) || e.on <= day));
     const p = planWeek(seed, calendar, week, (id) => st.locations.get(locationKey(week, id)));
-    return homeView(p, st, day, { kind: 'all' }, false).week.ratio;
+    return homeView(p, st, day, { kind: 'all' }).week.ratio;
   };
   const final = foldEvents(thisWeek);
   const done = [...final.items.values()].flatMap((r) => (r.completedOn ? [r.completedOn] : [])).sort();

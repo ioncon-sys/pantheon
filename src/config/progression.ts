@@ -1,5 +1,7 @@
 /** Progression tunables (SPEC 6, seed progression). Seed values are read from the seed; these are the rest. */
 export const PROGRESSION = {
+  /** Every load, at home and at the office, goes up in this step (Casey, 19 Dec 2026). */
+  loadStepLb: 5,
   /** Ladder step 2: reps allowed above reps_max at the same load, and the smaller allowance above 15 reps. */
   extendedReps: 5,
   extendedRepsHighRange: 3,

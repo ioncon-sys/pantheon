@@ -94,7 +94,7 @@
           40,
           50
         ],
-        "dumbbell_note": "Fixed pairs. Jumps are 10 lb per hand. The heaviest pair is 50 lb.",
+        "dumbbell_note": "Fixed pairs in 10 lb jumps up to 50 lb. Targets ignore this list and go up in 5 lb steps with no ceiling; Casey adjusts at home (his call, 19 Dec 2026).",
         "micro_plates_lb": [],
         "micro_plates_note": "Optional. If Casey adds magnetic micro-plates (for example 2.5 lb pairs), list them here and the engine will use them for smaller jumps.",
         "other": [
@@ -164,8 +164,8 @@
     "increments_lb": {
       "barbell_or_smith": 5,
       "machine_or_cable": 5,
-      "bodyweight_added_load": 2.5,
-      "note": "Dumbbell jumps are not listed here. Dumbbell loads come from equipment_profiles. These increments apply only where plates or stacks allow them."
+      "bodyweight_added_load": 5,
+      "note": "Every load goes up in 5 lb steps, dumbbells included, at home and at the office (Casey, 19 Dec 2026). equipment_profiles is kept for reference only."
     },
     "default_rir": {
       "week_1_2": 3,
@@ -262,7 +262,6 @@
           "note": "4th set can be done alone.",
           "progression": "double_progression",
           "ramp_sets": 3,
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "Flat DB bench press",
             "office": {
@@ -323,7 +322,6 @@
           "cue": "Bench at about 30 degrees.",
           "fallback": "Feet-elevated push-up, 3 sets near failure",
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
               "exercise": "Feet-elevated push-up",
@@ -356,7 +354,6 @@
             "upper back"
           ],
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "One-arm DB row",
             "office": {
@@ -384,7 +381,6 @@
           ],
           "cue": "Controlled deep stretch.",
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "DB fly",
             "office": {
@@ -412,11 +408,9 @@
           ],
           "progression": "double_progression",
           "harder_variation": "Cable lateral raise at the office (Upper B day)",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
-              "exercise": "DB lateral raise",
-              "note": "Use the progression ladder: home dumbbells jump 10 lb."
+              "exercise": "DB lateral raise"
             },
             "office": {
               "exercise": "Cable lateral raise",
@@ -443,7 +437,6 @@
           ],
           "cue": "Sit with your back against a wall or bench back.",
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "Overhead triceps extension",
             "office": "Overhead cable extension"
@@ -468,7 +461,6 @@
           ],
           "cue": "Keep your arm slightly behind your torso.",
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": "DB curl",
             "office": {
@@ -510,11 +502,9 @@
           "progression": "double_progression",
           "ramp_sets": 3,
           "harder_variation": "Single-leg DB RDL",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
-              "exercise": "DB Romanian deadlift",
-              "note": "Home dumbbells go up to 50 lb per hand."
+              "exercise": "DB Romanian deadlift"
             },
             "office": {
               "exercise": "Smith Romanian deadlift",
@@ -542,14 +532,13 @@
           "cue": "3-second lowering.",
           "fallback": "Eccentric slider curl, 3 x 6-8 per leg",
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
               "exercise": "Prone DB leg curl",
               "reps_min": 10,
               "reps_max": 12,
               "rest_sec": 60,
-              "note": "On the flat bench. Start light at 10 lb (home dumbbells go up in 10s)."
+              "note": "On the flat bench. Start light."
             },
             "office": {
               "exercise": "Leg curl machine",
@@ -577,7 +566,6 @@
           ],
           "cue": "Pause at the bottom for a deep stretch.",
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
               "exercise": "Single-leg DB calf raise",
@@ -609,7 +597,6 @@
           "cue": "Full range. Ribs down at the top.",
           "progression": "double_progression",
           "harder_variation": "Single-leg hip thrust",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
               "exercise": "DB hip thrust",
@@ -671,7 +658,6 @@
           ],
           "cue": "Stop when you can no longer keep your pelvis tucked.",
           "progression": "double_progression",
-          "home_ceiling_lb_per_hand": 50,
           "variants": {
             "home": {
               "exercise": "Weighted crunch",
@@ -1069,8 +1055,7 @@
           "progression": "double_progression",
           "variants": {
             "home": {
-              "exercise": "DB Bulgarian split squat",
-              "note": "Home dumbbells go up to 50 lb per hand."
+              "exercise": "DB Bulgarian split squat"
             },
             "office": {
               "exercise": "DB Bulgarian split squat",
@@ -1263,7 +1248,7 @@
       "subtitle": "Speed, grip, trunk",
       "scheduled_weekday": 6,
       "location": "home",
-      "est_minutes": 45,
+      "est_minutes": 50,
       "items": [
         {
           "id": "sc_0",
@@ -1418,8 +1403,7 @@
             "core (anti-lateral flexion)",
             "grip"
           ],
-          "progression": "time_progression",
-          "home_ceiling_lb_per_hand": 50
+          "progression": "time_progression"
         },
         {
           "id": "sc_5",
@@ -1461,6 +1445,29 @@
             "core"
           ],
           "cue": "Pivot your back foot and turn from the hips and upper back, not the lower back. Stop if your lower back pinches.",
+          "progression": "bodyweight"
+        },
+        {
+          "id": "sc_7",
+          "order": 8,
+          "group": "7",
+          "label": "7",
+          "exercise": "Ab wheel rollout",
+          "area": "core",
+          "equipment": "ab wheel",
+          "sets": 3,
+          "reps_min": 6,
+          "reps_max": 10,
+          "rest_sec": 60,
+          "rir": "2-3",
+          "priority": 2,
+          "muscles": [
+            "abs",
+            "lats"
+          ],
+          "cue": "From your knees, brace and squeeze your glutes, then roll out only as far as you can keep your lower back flat. Stop before it sags or arches.",
+          "note": "Added 19 Dec 2026 at Casey's request. Start with short rollouts and go further as you get stronger.",
+          "harder_variation": "Longer rollouts, then rollouts towards a wall from standing",
           "progression": "bodyweight"
         }
       ]

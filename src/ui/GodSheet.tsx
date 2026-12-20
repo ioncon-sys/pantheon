@@ -1,10 +1,12 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { PANTHEON, xpForLevel, type God, type Standing } from '../config/game';
+import { mythsForGod, type Myth } from '../config/myths';
 import { dayOfMonth, shortMonth } from '../date/format';
 import { reachedOn, weeklyPace, type XpEvent } from '../game/xp';
 import { Emblem } from './Emblem';
 import { GodSeal } from './GodSeal';
 import { ChevronLeft, ChevronRight } from './Icons';
+import { StorySheet } from './StorySheet';
 
 interface Props {
   god: God | undefined;
@@ -19,6 +21,7 @@ const fmt = new Intl.NumberFormat('en-CA');
 /** One god: emblem, lore, what it takes, and your progress. Gods ahead stay veiled until reached. */
 export function GodSheet({ god, standing, events, onPick, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [story, setStory] = useState<Myth>();
   // Layout effect: the dialog must be open in the same frame, so a view transition can capture it.
   useLayoutEffect(() => {
     const d = ref.current;
@@ -91,10 +94,32 @@ export function GodSheet({ god, standing, events, onPick, onClose }: Props) {
             {pace > 0 && <p className="god-pace tnum">About {Math.ceil((xpForLevel(above.fromLevel) - standing.xp) / pace)} weeks at your recent pace.</p>}
           </div>
         )}
+        <section className="god-stories" aria-labelledby="god-stories-h">
+          <h3 id="god-stories-h" className="god-stories-h">{summit ? 'Stories of Zeus and his children' : `Stories of ${god.name}`}</h3>
+          <ol>
+            {mythsForGod(god.id).map((m) => {
+              const open = standing.level >= m.level;
+              return (
+                <li key={m.level}>
+                  <button type="button" className="story-row" disabled={!open} onClick={() => setStory(m)} aria-label={open ? `Level ${m.level}: ${m.title}. Read the story.` : `Level ${m.level}: unlocks when you reach it.`}>
+                    <span className="story-row-lvl tnum">Lv {m.level}</span>
+                    <span className="story-row-text">
+                      <span className="story-row-title">{open ? m.title : 'Unlocks at this level'}</span>
+                      {open && m.about && <span className="story-row-about">{m.about}</span>}
+                    </span>
+                    {open && <span className="disclose disclose-side" aria-hidden><ChevronRight /></span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
         {summit && !reached && <p className="god-hint">The summit. Reaching Zeus brings the blue lightning, the only blue in Pantheon.</p>}
 
         <button type="button" className="sheet-close" onClick={onClose}>Close</button>
       </div>
+      <StorySheet myth={story} onClose={() => setStory(undefined)} />
     </dialog>
   );
 }

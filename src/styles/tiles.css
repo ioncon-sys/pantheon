@@ -21,7 +21,7 @@
 .sheet-close { display: flex; width: 100%; }
 /* Chips share a row equally, so they keep a small side padding and let the grid set the width */
 .chip { padding-inline: var(--s2); }
-.left-chip, .toggle-chip { padding-inline: var(--s4); }
+.left-chip { padding-inline: var(--s4); }
 /* Icon + label: icon is 18px, sits on the label's centre line, and its side is 4px tighter */
 :is(.btn, .btn-primary, .seg-btn, .sheet-btn, .chip, .deck-next) > svg { width: 18px; height: 18px; flex: none; margin: calc(-1 * var(--cap-fix)) 0 0; }
 /* A switch or a count inside a button is part of the same centred group */

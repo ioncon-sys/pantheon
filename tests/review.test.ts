@@ -20,9 +20,9 @@ const doneSession = (week: number, sessionId: string, on: string): NewEvent[] =>
 describe('weekly review', () => {
   it('lists missed items, names the session and offers a way forward', () => {
     const r = review([...doneSession(1, 'lower_b', '2026-12-01'), ...doneSession(1, 'upper_b', '2026-12-02')], 1, '2026-12-07');
-    expect(r.missed).toHaveLength(38 - 16);
+    expect(r.missed).toHaveLength(39 - 16);
     expect(r.outcome).toBe('broken');
-    expect(r.insight).toMatch(/22 items left undone, mostly in/);
+    expect(r.insight).toMatch(/23 items left undone, mostly in/);
     expect(r.next).toMatchObject({ week: 2, isDeload: false, sprints: '6 × 40 m' });
   });
 
@@ -41,7 +41,7 @@ describe('weekly review', () => {
   it('XP and tonnage are counted for the week only', () => {
     const r = review([{ kind: 'sets', week: 1, key: 'w1:la_1', on: d('2026-12-03'), variant: 'la_1@office', sets: [{ load: 100, reps: 10 }] }], 1, '2026-12-07');
     expect(r.tonnage).toBe(1000);
-    expect(r.xp).toBe(25 + 10); // set 10 + exercise 15 + 1,000 lb lifted 10
+    expect(r.xp).toBe(25 + 7); // set 10 + exercise 15 + 1,000 lb lifted 7
   });
 });
 

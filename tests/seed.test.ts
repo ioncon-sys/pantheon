@@ -18,7 +18,7 @@ const errorsFor = (mutate: (s: Record<string, any>) => void): string[] => {
 describe('program seed', () => {
   it('loads and validates with no unknown fields', () => {
     expect(seed.sessions.map((s) => s.id)).toEqual(['upper_a', 'lower_b', 'upper_b', 'lower_a', 'sprints_core']);
-    expect(seed.sessions.flatMap((s) => s.items)).toHaveLength(40);
+    expect(seed.sessions.flatMap((s) => s.items)).toHaveLength(41);
   });
 
   it('every item says whether it is upper, lower or core', () => {

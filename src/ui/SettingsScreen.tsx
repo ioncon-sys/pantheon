@@ -3,38 +3,11 @@ import { db } from '../store/db';
 import { backUp, lastBackup, protectStorage } from './platform';
 import { importEvents, parseExport } from '../store/import';
 import { useEffect, useState, type ReactNode } from 'react';
-import { saveEquipment, saveProgram, setArchived } from './actions';
+import { saveProgram, setArchived } from './actions';
 import { fullDate } from '../date/format';
 import type { LocalDate } from '../date/civil';
 
-interface Prefs {
-  restOn: boolean;
-  setRestOn: (v: boolean) => void;
-  restSound: boolean;
-  setRestSound: (v: boolean) => void;
-  hapticsOn: boolean;
-  setHapticsOn: (v: boolean) => void;
-  flashes: boolean;
-  setFlashes: (v: boolean) => void;
-  weighIn: boolean;
-  setWeighIn: (v: boolean) => void;
-  plaques: boolean;
-  setPlaques: (v: boolean) => void;
-}
-
-function Switch({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
-  return (
-    <button type="button" className="setting" role="switch" aria-checked={on} onClick={() => set(!on)}>
-      <span className="setting-text">
-        <span>{label}</span>
-        <span className="muted">{hint}</span>
-      </span>
-      <span className="switch" aria-hidden />
-    </button>
-  );
-}
-
-export function SettingsScreen({ seed, today, week, prefs, archivedAt, sync }: { seed: Seed; today: LocalDate; week: number; prefs: Prefs; archivedAt?: number; sync: ReactNode }) {
+export function SettingsScreen({ seed, today, week, archivedAt, sync }: { seed: Seed; today: LocalDate; week: number; archivedAt?: number; sync: ReactNode }) {
   const [backedUp, setBackedUp] = useState(lastBackup());
   const [persisted, setPersisted] = useState<boolean>();
   useEffect(() => void protectStorage().then(setPersisted), []);
@@ -58,26 +31,6 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt, sync }: {
       <header className="wk-head">
         <h1 className="head-title tight">Settings</h1>
       </header>
-
-      <section className="block" aria-labelledby="training-h">
-        <h2 id="training-h" className="block-h">Training</h2>
-        <div className="settings-list">
-          <Switch label="Rest timer" hint="Starts when you tick off a set" on={prefs.restOn} set={prefs.setRestOn} />
-          <Switch label="Rest chime" hint="Two soft tones when rest is over" on={prefs.restSound} set={prefs.setRestSound} />
-          <Switch label="Haptics" hint="A light tap when you check things off" on={prefs.hapticsOn} set={prefs.setHapticsOn} />
-          <Switch label="Sunday weigh-in" hint="A card on Sunday mornings to log body weight" on={prefs.weighIn} set={prefs.setWeighIn} />
-          <Switch label="Lightning flashes" hint="Off shows a soft glow instead of bolts and flashes" on={prefs.flashes} set={prefs.setFlashes} />
-        </div>
-      </section>
-
-      <section className="block" aria-labelledby="look-h">
-        <h2 id="look-h" className="block-h">Look</h2>
-        <div className="settings-list">
-          <Switch label="Bronze plaque buttons" hint="Heavier Greek-key frames and capital lettering on every button" on={prefs.plaques} set={prefs.setPlaques} />
-        </div>
-      </section>
-
-      <EquipmentSection seed={seed} week={week} />
 
       {sync}
 
@@ -119,64 +72,7 @@ export function SettingsScreen({ seed, today, week, prefs, archivedAt, sync }: {
 
       <StartOver week={week} archivedAt={archivedAt} />
 
-      <section className="block" aria-labelledby="health-h">
-        <h2 id="health-h" className="block-h">Your back</h2>
-        <p className="block-text">
-          Pantheon gives training guidance, not medical advice. If back pain spreads down a leg, causes numbness or tingling, or
-          isn't getting better, see a physiotherapist or doctor before training through it.
-        </p>
-      </section>
     </>
-  );
-}
-
-const list = (v: string) =>
-  v.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n) && n > 0);
-
-/** SPEC 6.6: the equipment inventory per location. Changes the loads the engine can pick. */
-function EquipmentSection({ seed, week }: { seed: Seed; week: number }) {
-  const p = seed.progression.equipment_profiles;
-  const step = p.office.dumbbells_lb_per_hand.step_lb;
-  const [home, setHome] = useState(p.home.dumbbells_lb_per_hand.join(', '));
-  const [plates, setPlates] = useState(p.home.micro_plates_lb.join(', '));
-  const [dbStep, setDbStep] = useState(typeof step === 'number' ? String(step) : '5');
-  const [dbMax, setDbMax] = useState(String(p.office.dumbbells_lb_per_hand.max));
-  const [bar, setBar] = useState(String(p.office.smith_machine.empty_bar_lb));
-  const [machine, setMachine] = useState(String(seed.progression.increments_lb.machine_or_cable));
-  const [saved, setSaved] = useState(false);
-  const field = (label: string, hint: string, value: string, set: (v: string) => void, wide = false) => (
-    <label className="eq-field" data-wide={wide || undefined}>
-      <span className="setting-text"><span>{label}</span><span className="muted">{hint}</span></span>
-      <input className="text-in tnum" inputMode="decimal" value={value} onChange={(e) => { set(e.target.value); setSaved(false); }} />
-    </label>
-  );
-  const save = () =>
-    void saveEquipment(week, {
-      homeDumbbells: list(home),
-      homeMicroPlates: list(plates),
-      officeDumbbellStep: list(dbStep)[0],
-      officeDumbbellMax: list(dbMax)[0],
-      smithEmptyBar: Number(bar) >= 0 ? Number(bar) : undefined,
-      machineStep: list(machine)[0],
-    }).then(() => setSaved(true));
-
-  return (
-    <section className="block" aria-labelledby="eq-h">
-      <h2 id="eq-h" className="block-h">Equipment</h2>
-      <p className="block-text">Targets only ever use weights you have. Change these and every target recalculates.</p>
-      <div className="eq-list">
-        {field('Home dumbbells, lb per hand', 'Every pair you own, separated by commas', home, setHome, true)}
-        {field('Home micro-plates, lb', 'Add-on plates per dumbbell, separated by commas. Leave empty if none', plates, setPlates, true)}
-        {field('Office dumbbell step, lb', 'Gap between office pairs', dbStep, setDbStep)}
-        {field('Office heaviest dumbbell, lb', 'Per hand', dbMax, setDbMax)}
-        {field('Smith machine empty bar, lb', 'Check the plate on the machine', bar, setBar)}
-        {field('Cable and machine step, lb', 'Smallest pin jump', machine, setMachine)}
-      </div>
-      <div className="btn-row">
-        <button type="button" className="btn btn-accent" onClick={save}>Save equipment</button>
-      </div>
-      {saved && <p className="block-text" role="status">Saved. Targets now use this equipment.</p>}
-    </section>
   );
 }
 
