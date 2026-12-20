@@ -302,13 +302,12 @@ Blackletter titles and god names (Grenze Gotisch), an angular technical face for
 | `--text` | `#F3EFE6` | Primary text (ivory) |
 | `--text-muted` | `#9AA0AB` | Secondary text |
 | `--gold` | `#D9A441` | Primary accent: level, XP, main actions, streak |
-| `--teal` | `#2FBFAE` | Progress, rest and logged numbers (Aegean teal) |
-| `--bronze` | `#CD8A45` | Check marks: a done exercise, habit or set, and the session-complete stamp (Casey, 2026-12-20; was teal) |
+| `--bronze` | `#CD8A45` | Done, progress and rest: check marks, the progress ring, logged numbers, the rest clock, switches, completed weeks (Casey, 2026-12-20; replaced Aegean teal `#2FBFAE`, which is no longer used) |
 | `--ember` | `#E8643C` | Overdue and missed |
 | `--bolt` | `#FFE9A8` core, `#D9A441` glow | Level-up and rank-up lightning |
 | `--bolt-god` | `#BFF0FF` core, `#3DA9FF` glow, `#1B6BFF` outer | God-rank lightning only. The only blue in the app |
 
-Gold and teal sit opposite each other, so progress feels rewarding next to achievement. Check marks are polished bronze with a dark tick. Ember is reserved for overdue only. Verify every text and control pairing meets WCAG AA contrast. Dark theme first; a light theme is out of scope for v1.
+The palette is all warm metal: gold for achievement and the main action, bronze for done and progress. Check marks are polished bronze with a dark tick. Ember is reserved for overdue only. Bronze is close in hue to ember and gold, so done and missed must also differ in shape (a completed week has a solid bar, a missed week a broken one), and a chart's second line is pale gold and dashed. Verify every text and control pairing meets WCAG AA contrast. Dark theme first; a light theme is out of scope for v1.
 
 ### Type (Casey's rules of 2026-12-20; enforced by `tests/designRules.test.ts`)
 - **Two families, no more.** Cinzel 700 (Roman inscription capitals) for titles, section headings, god names and small labels. IBM Plex Sans (400, 600, 700) for everything you read or tap, and for numbers; its figures are tabular.

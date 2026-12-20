@@ -55,7 +55,7 @@ function BigRing({ ratio, on }: { ratio: number; on: boolean }) {
   );
 }
 
-interface Slide { id: string; tone?: 'gold' | 'ember' | 'teal'; body: (on: boolean) => ReactNode }
+interface Slide { id: string; tone?: 'gold' | 'ember' | 'bronze'; body: (on: boolean) => ReactNode }
 
 /** Each direct child rises in, one after the other. */
 const Rise = ({ children, i }: { children: ReactNode; i: number }) => <div className="rise" style={{ '--i': i } as React.CSSProperties}>{children}</div>;
@@ -77,7 +77,7 @@ function slidesFor(review: WeekReview, counts?: Map<Region, number>): Slide[] {
   });
   out.push({
     id: 'done',
-    tone: 'teal',
+    tone: 'bronze',
     body: (on) => (
       <>
         <Rise i={0}><p className="deck-eyebrow">The work</p></Rise>

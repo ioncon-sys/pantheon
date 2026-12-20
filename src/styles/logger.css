@@ -17,11 +17,11 @@
 .set[data-open] .set-title { font-family: var(--font-label); font-size: var(--text-s); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-pale); }
 .set-of { font-weight: 400; color: var(--text-muted); }
 .set[data-open] .set-of { font-weight: 700; }
-.set-rest { font-size: var(--text-s); font-weight: 600; color: var(--teal); }
+.set-rest { font-size: var(--text-s); font-weight: 600; color: var(--bronze); }
 .set-head > .disclose { width: 28px; height: 28px; background: none; box-shadow: none; color: var(--gold-pale); }
-/* While the rest before this set runs, a teal line under its heading runs down with the clock */
+/* While the rest before this set runs, a bronze line under its heading runs down with the clock */
 .set-head { position: relative; }
-.set-rest-line { position: absolute; left: var(--s3); right: var(--s3); bottom: 0; height: 2px; border-radius: 1px; background: var(--teal); transform-origin: left; transition: transform 250ms linear; }
+.set-rest-line { position: absolute; left: var(--s3); right: var(--s3); bottom: 0; height: 2px; border-radius: 1px; background: var(--bronze); transform-origin: left; transition: transform 250ms linear; }
 .set-mark .tick-path, .set-done .tick-path { stroke-dashoffset: 0; }
 
 /* The open set: label on the left, stepper on the right, one Done button across the bottom */

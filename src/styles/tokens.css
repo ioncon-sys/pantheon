@@ -24,14 +24,18 @@
   --vol-3: #e09c20;
   --vol-4: #ffd24a;
   --gold: #e4b352;
-  --teal: #3cc9b7;
-  /* Check marks: a done exercise, habit or set, and the session-complete stamp (Casey, 2026-12-20). */
+  /* Done, progress and rest: check marks, the progress ring, logged numbers, the rest clock, switches
+     (Casey, 2026-12-20; replaced teal). Bronze is close in hue to ember and gold, so nothing may tell
+     done from missed by colour alone: give the two a different shape as well. */
   --bronze: #cd8a45;
   --bronze-ink: #1f1005;
   --ember: #f2744c;
-  /* Chart series (dataviz validator: dark band, CVD and contrast all pass on --surface). */
-  --chart-1: #24a797;
-  --chart-2: #c48f30;
+  /* Chart series: bronze, and a pale gold drawn as a dashed line. No second warm hue passes the dataviz
+     validator beside bronze, so the pair is told apart by lightness (CVD dE 17, normal 18, contrast
+     passes on --surface) plus the dash and the legend; the pale tone sits outside the lightness band
+     and chroma floor by design. */
+  --chart-1: #cd8a45;
+  --chart-2: #e8cf8f;
   --bolt-core: #ffe9a8;
   --bolt-glow: #d9a441;
   /* God rank only. The only blue in the app. */

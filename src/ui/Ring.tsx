@@ -4,7 +4,7 @@ interface Props {
   label: string;
 }
 
-/** Completion inside a laurel wreath: a teal arc on a quiet track, the percentage in text ink. */
+/** Completion inside a laurel wreath: a bronze arc on a quiet track, the percentage in text ink. */
 export function Ring({ ratio, size = 60, label }: Props) {
   const stroke = 3;
   const r = size * 0.31;
@@ -19,7 +19,7 @@ export function Ring({ ratio, size = 60, label }: Props) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--teal)"
+          stroke="var(--bronze)"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}

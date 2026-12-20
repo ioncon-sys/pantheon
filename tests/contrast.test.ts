@@ -26,7 +26,6 @@ const pairs: [string, string, number][] = [
     ['text', bg, 4.5],
     ['text-muted', bg, 4.5],
     ['gold', bg, 4.5],
-    ['teal', bg, 4.5],
     ['bronze', bg, 4.5],
     ['ember', bg, 4.5],
   ]),

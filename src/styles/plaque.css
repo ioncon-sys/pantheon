@@ -50,8 +50,8 @@ html[data-plaque] {
     border-image-source: url('../assets/plaque/frame-off.svg'); opacity: 1;
     background: var(--pq-panel-off) padding-box; box-shadow: var(--pq-drop); color: var(--pq-ink-off); text-shadow: none;
   }
-  .wd-week[data-outcome='complete'], .wd-week[data-outcome='paused'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--teal); }
-  .wd-week[data-outcome='broken'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--ember); }
+  .wd-week[data-outcome='complete'], .wd-week[data-outcome='paused'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--bronze); }
+  .wd-week[data-outcome='broken']::after { height: 3px; }
   .wd-week[data-current] { border-image-source: url('../assets/plaque/frame-on.svg'); color: var(--pq-ink-on); }
 
   /* ---------- The lettering: inscription capitals, centred on the panel ---------- */

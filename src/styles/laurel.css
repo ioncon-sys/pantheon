@@ -249,7 +249,7 @@ button.ym-cell[data-review] { border-image: none; border: 1.5px solid var(--text
 .ym-detail-line { font-size: var(--text-m); color: var(--text); }
 .ym-pie {
   --share: 0; display: inline-block; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; vertical-align: -2px;
-  background: conic-gradient(var(--teal) calc(var(--share) * 1turn), rgb(255 255 255 / 0.2) 0);
+  background: conic-gradient(var(--bronze) calc(var(--share) * 1turn), rgb(255 255 255 / 0.2) 0);
   -webkit-mask-image: radial-gradient(circle, transparent 4.5px, #000 5px); mask-image: radial-gradient(circle, transparent 4.5px, #000 5px);
 }
 

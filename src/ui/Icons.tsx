@@ -22,8 +22,8 @@ export function MetalDefs() {
         <linearGradient id="pm-gold-24" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">{stops(gold)}</linearGradient>
         <linearGradient id="pm-blue" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="30">{stops([['0', '#f1fbff'], ['0.4', '#a9e4ff'], ['1', '#2f86e6']])}</linearGradient>
         <linearGradient id="pm-dim" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="30">{stops([['0', '#e9dcc4'], ['1', '#8d7a5f']])}</linearGradient>
-        <linearGradient id="pm-teal" x1="0" y1="0" x2="1" y2="1">{stops([['0', '#9ff5e6'], ['0.5', '#3cc9b7'], ['1', '#1c8a7d']])}</linearGradient>
-        <linearGradient id="pm-teal-v" x1="0" y1="0" x2="0" y2="1">{stops([['0', '#7fe9d9'], ['0.25', '#3cc9b7'], ['1', '#1f8f82']])}</linearGradient>
+        <linearGradient id="pm-bronze" x1="0" y1="0" x2="1" y2="1">{stops([['0', '#f6d2a0'], ['0.5', '#cd8a45'], ['1', '#8a5524']])}</linearGradient>
+        <linearGradient id="pm-bronze-v" x1="0" y1="0" x2="0" y2="1">{stops([['0', '#f3c58c'], ['0.25', '#cd8a45'], ['1', '#8a5524']])}</linearGradient>
         {/* Faces: a coin lit from the upper left */}
         <radialGradient id="pm-face-gold" cx="0.34" cy="0.26" r="0.95">{stops([['0', '#7a5522'], ['0.55', '#3f2a12'], ['1', '#1d1308']])}</radialGradient>
         <radialGradient id="pm-face-dark" cx="0.34" cy="0.26" r="0.95">{stops([['0', '#4a3824'], ['0.6', '#261a0f'], ['1', '#150e07']])}</radialGradient>

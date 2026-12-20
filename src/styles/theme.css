@@ -1,7 +1,7 @@
 /*
  * Display titles and engraved small-caps labels (the display face is Cinzel since laurel.css). Shapes and the bronze-and-marble surfaces
  * are in myth.css, which loads after this file. Colour meanings stay:
- * gold = achievement, teal = done, ember = overdue and lost gains, blue = Zeus only.
+ * gold = achievement, bronze = done, ember = overdue and lost gains, blue = Zeus only.
  */
 
 /* Titles and god names in the display face, mixed case (Cinzel's lower case is small capitals). */
