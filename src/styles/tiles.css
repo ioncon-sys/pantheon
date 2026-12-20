@@ -42,13 +42,13 @@
     0 2px 0 #6b440d, 0 6px 14px -4px rgb(240 180 80 / 0.6);
   --brick-r: 10px;
 }
-.icon-btn, .disclose, .stepper-btn, .logger-done, .check-box {
+.icon-btn, .disclose, .stepper-btn, .check-box {
   clip-path: none; border-radius: var(--brick-r); display: grid; place-items: center; padding: 0;
   background: var(--brick-bg); box-shadow: var(--brick-rim); color: #f6d58a;
 }
-.icon-btn, .stepper-btn, .logger-done { width: var(--tap); height: var(--tap); }
+.icon-btn, .stepper-btn { width: var(--tap); height: var(--tap); }
 /* Rivets in the four corners of the full-size bricks */
-.icon-btn, .stepper-btn, .logger-done {
+.icon-btn, .stepper-btn {
   background:
     radial-gradient(circle at 7px 7px, rgb(255 226 160 / 0.6) 0 1px, transparent 1.6px),
     radial-gradient(circle at calc(100% - 7px) 7px, rgb(255 226 160 / 0.6) 0 1px, transparent 1.6px),
@@ -59,7 +59,7 @@
 .disclose { width: 36px; height: 36px; border-radius: 9px; }
 .disclose-side { width: 32px; height: 32px; border-radius: 8px; }
 .week-title-btn .disclose { width: 30px; height: 30px; border-radius: 8px; }
-:is(.icon-btn, .disclose, .stepper-btn, .logger-done) > svg { display: block; stroke: url(#pm-gold-24); filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7)); }
+:is(.icon-btn, .disclose, .stepper-btn) > svg { display: block; stroke: url(#pm-gold-24); filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7)); }
 :is(.icon-btn, .stepper-btn) > svg { width: 20px; height: 20px; }
 .disclose > svg { width: 18px; height: 18px; }
 .icon-btn:disabled { opacity: 1; background: linear-gradient(168deg, #3a2a18, #22170c); box-shadow: inset 0 0 0 1.5px #6b5636, inset 0 0 0 3px rgb(24 14 4 / 0.9); }
@@ -70,12 +70,10 @@
 .check-box { width: 32px; height: 32px; border-radius: 9px; color: rgb(246 213 138 / 0.45); }
 .check-box svg { width: 20px; height: 20px; display: block; }
 @media (hover: hover) { .check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 1.5px var(--teal), inset 0 0 0 3px rgb(24 14 4 / 0.9), 0 2px 0 #140c04; color: var(--teal); } }
-.check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box, .item[data-group] .check[aria-checked='true'] .check-box,
-.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true'] {
+.check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box, .item[data-group] .check[aria-checked='true'] .check-box {
   background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%); color: #06231f;
   box-shadow: inset 0 0 0 1.5px #c9fff6, inset 0 0 0 3px rgb(12 88 80 / 0.7), 0 2px 0 #0a3b36;
 }
-:is(.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true']) > svg { stroke: #06231f; filter: none; }
 .item[data-settled] .check:not([aria-checked='true']) .check-box { background: linear-gradient(168deg, #3a2a18, #22170c); box-shadow: inset 0 0 0 1.5px #6b5636, inset 0 0 0 3px rgb(24 14 4 / 0.9); }
 
 /* The dock: each tab is a brick slot; the current one is the gold brick */
@@ -84,10 +82,10 @@
 .tab[aria-current='page'] { border-radius: 13px; background: var(--brick-on-bg); box-shadow: var(--brick-on-rim); }
 
 /* Pressed: the brick sinks and lights up */
-:is(.icon-btn, .stepper-btn, .logger-done, .disclose)[data-press='down'], [data-press='down'] > .disclose {
+:is(.icon-btn, .stepper-btn, .disclose)[data-press='down'], [data-press='down'] > .disclose {
   background: var(--brick-on-bg); box-shadow: var(--brick-on-rim); translate: 0 2px;
 }
-:is(.icon-btn, .stepper-btn, .logger-done, .disclose)[data-press='down'] > svg, [data-press='down'] > .disclose > svg { stroke: #2a1a06; filter: none; }
+:is(.icon-btn, .stepper-btn, .disclose)[data-press='down'] > svg, [data-press='down'] > .disclose > svg { stroke: #2a1a06; filter: none; }
 
 /* Open/closed: the chevron turns, the brick stays lit from above */
 [aria-expanded='true'] > .disclose, .fold-btn[aria-expanded='true'] .disclose { transform: none; }

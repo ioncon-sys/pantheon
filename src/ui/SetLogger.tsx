@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { LocalDate } from '../date/civil';
 import type { SetLog, Target } from '../engine/progression';
 import { SUPERSET_PAIR_REST_SEC } from '../config/rest';
 import type { ItemPlan } from '../week/plan';
 import type { VariantInfo } from '../week/targets';
-import { logSets } from './actions';
+import { haptic, logSets } from './actions';
 import { RestBar, useRest } from './RestTimer';
+import { SetCard, SetField } from './SetCard';
+import { firstOpen, nextOpen, restClock, rowNeeds, rowSummary, seedFrom, type LoadRole, type Row, type RowKind } from './setRows';
 import { Stepper } from './Stepper';
 import { Hint, Minus, Plus } from './Icons';
 import { loggedLine, techniqueLabel } from './targetText';
@@ -25,10 +27,6 @@ export interface LoggerItem {
   existing?: SetLog[];
   /** A deload week: sprints start with half the runs. */
   isDeload?: boolean;
-}
-
-interface Row extends SetLog {
-  done: boolean;
 }
 
 interface FormProps {
@@ -73,29 +71,53 @@ function initialRows(item: LoggerItem): Row[] {
   }));
 }
 
-/** The logging form: one row per set, last-set RIR or sprint effort, and Save. */
+/** How long a set takes to fold and the next to open; the list is scrolled once that has settled. */
+const SETTLE_MS = 300;
+
+/**
+ * The logging form. One set is open at a time with full-size steppers and one Done button; the
+ * others fold to a line. Ticking a set starts the rest and opens the next; after the last one,
+ * Save is the lit button.
+ */
 export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close', titleId, subtitle }: FormProps) {
   const rest = useRest();
+  const uid = useId();
   const key = item.plan.key;
   const draft = drafts.get(key);
   const [rows, setRows] = useState<Row[]>(() => draft?.rows ?? initialRows(item));
+  const [active, setActive] = useState<number | undefined>(() => firstOpen(rows));
   const [rir, setRir] = useState<number | undefined>(draft?.rir);
   const [effort, setEffort] = useState<number | undefined>(draft?.effort);
   const [notes, setNotes] = useState(draft?.notes ?? '');
+  const [said, setSaid] = useState('');
+  const actions = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (rows.length) drafts.set(key, { rows, rir, effort, notes });
   }, [key, rows, rir, effort, notes]);
 
+  // Keep the next step in view: the set that just opened, or Save once every set is done.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!opened.current) return void (opened.current = true);
+    const el = active === undefined ? actions.current : document.getElementById(`${uid}-${active}`)?.parentElement;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => el?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' }), SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [active, uid]);
+
   const { plan, info, target } = item;
   const t = plan.template;
   const sprint = t.type === 'sprint';
-  const scale = info.scale;
-  const options = scale?.kind === 'discrete' ? scale.loads : undefined;
-  const loadLabel = info.mode === 'reps' || info.mode === 'timed' ? 'Added lb' : info.equipment === 'dumbbell' ? 'lb per dumbbell' : 'lb';
-  const showLoad = !sprint && info.mode !== 'none' && (info.mode !== 'reps' || scale !== undefined);
   const timed = info.mode === 'timed';
   const carry = info.mode === 'carry';
+  const kind: RowKind = sprint ? 'sprint' : timed ? 'timed' : carry ? 'carry' : 'reps';
+  const noun = sprint ? 'Run' : 'Set';
+  const scale = info.scale;
+  const added = info.mode === 'reps' || info.mode === 'timed';
+  const loadLabel = added ? 'Added lb' : info.equipment === 'dumbbell' ? 'lb per dumbbell' : 'lb';
+  const showLoad = !sprint && info.mode !== 'none' && (info.mode !== 'reps' || scale !== undefined);
+  const role: LoadRole = !showLoad ? 'none' : added ? 'added' : 'main';
 
   const update = (i: number, patch: Partial<Row>) =>
     setRows((rs) =>
@@ -108,20 +130,40 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
     );
   /** Sprint distance and rest are the same for every run. */
   const setAll = (patch: Partial<Row>) => setRows((rs) => rs.map((r) => ({ ...r, ...patch })));
+  /** Seconds of rest that follow set i. */
+  const restAfter = (i: number) => (sprint ? (rows[i]!.seconds ?? 0) : item.pairsWithNext ? SUPERSET_PAIR_REST_SEC : (plan.rx.rest_sec ?? 0));
+  /** Sets that have been ticked at least once: rest follows the first tick, not a correction made later. */
+  const ticked = useRef(new Set(rows.flatMap((r, i) => (r.done ? [i] : []))));
   const finishSet = (i: number) => {
     const wasDone = rows[i]!.done;
-    update(i, { done: !wasDone });
+    const next = rows.map((r, j) => (j === i ? { ...r, done: !wasDone } : r));
+    setRows(next);
     if (wasDone) return;
+    haptic([8, 40, 8]);
+    setActive(nextOpen(next, i));
+    const secs = ticked.current.has(i) ? 0 : restAfter(i);
+    ticked.current.add(i);
+    setSaid(`${noun} ${i + 1} done.${secs > 0 ? ` Rest ${restClock(secs)}.` : ''}`);
+    if (secs <= 0) return;
     const last = i === rows.length - 1;
-    const pair = item.pairsWithNext;
-    if (sprint) return rest.start(rows[i]!.seconds ?? 0, last ? 'Sprints done' : `before run ${i + 2}`);
-    const secs = pair ? SUPERSET_PAIR_REST_SEC : (plan.rx.rest_sec ?? 0);
-    rest.start(secs, pair ? 'then the next exercise' : last ? `${plan.rx.exercise} done` : `before set ${i + 2}`);
+    const after = sprint ? (last ? 'Sprints done' : `before run ${i + 2}`) : item.pairsWithNext ? 'then the next exercise' : last ? `${plan.rx.exercise} done` : `before set ${i + 2}`;
+    rest.start(secs, after);
+  };
+  const addRow = () => {
+    setRows((rs) => [...rs, { ...rs.at(-1)!, time_sec: undefined, done: false }]);
+    setActive(rows.length);
+  };
+  const removeRow = () => {
+    ticked.current.delete(rows.length - 1);
+    setRows((rs) => rs.slice(0, -1));
+    setActive((a) => (a !== undefined && a >= rows.length - 1 ? undefined : a));
   };
 
   const valid = rows.filter((r) => (sprint ? r.done || r.time_sec !== undefined : timed ? r.seconds !== undefined : r.reps !== undefined || carry));
   const missingLoad = showLoad && info.mode === 'load' && valid.some((r) => r.load === undefined);
   const canSave = valid.length > 0 && !missingLoad;
+  /** While a set is open and not yet ticked, its Done button is the main action; otherwise Save is. */
+  const doneIsNext = active !== undefined && rows[active]?.done === false;
 
   const save = () => {
     const sets: SetLog[] = valid.map(({ done: _done, ...s }, i, all) => ({
@@ -135,6 +177,58 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
       onSaved();
     });
   };
+
+  const loadField = (r: Row, i: number) => (
+    <SetField label={added ? 'Added weight' : 'Weight'} hint={added ? 'lb, optional' : loadLabel}>
+      <Stepper
+        label={`set ${i + 1} ${loadLabel}`}
+        locked={r.done}
+        value={r.load}
+        onChange={(v) => update(i, { load: v })}
+        options={scale?.kind === 'discrete' ? scale.loads : undefined}
+        step={scale?.kind === 'step' ? scale.step : 2.5}
+        min={scale?.kind === 'step' ? (info.mode === 'load' ? scale.min : 0) : 0}
+        max={scale?.kind === 'step' ? scale.max : undefined}
+        placeholder="lb"
+        seed={seedFrom(rows, i, 'load') ?? item.previous?.[i]?.load ?? item.previous?.at(-1)?.load}
+      />
+    </SetField>
+  );
+  const fields = (r: Row, i: number) => (
+    <>
+      {role === 'main' && loadField(r, i)}
+      {sprint ? (
+        <SetField label="Time" hint="seconds">
+          <Stepper label={`run ${i + 1} time in seconds`} locked={r.done} value={r.time_sec} onChange={(v) => update(i, { time_sec: v })} step={0.1} min={1} max={120} placeholder="sec" seed={seedFrom(rows, i, 'time_sec') ?? item.previous?.[i]?.time_sec ?? item.previous?.at(-1)?.time_sec} />
+        </SetField>
+      ) : timed ? (
+        <SetField label="Time" hint="seconds">
+          <Stepper label={`set ${i + 1} seconds`} locked={r.done} value={r.seconds} onChange={(v) => update(i, { seconds: v })} step={5} min={5} max={180} placeholder="sec" seed={seedFrom(rows, i, 'seconds') ?? item.previous?.[i]?.seconds ?? t.seconds_min} />
+        </SetField>
+      ) : carry ? (
+        <SetField label="Distance" hint="metres">
+          <Stepper label={`set ${i + 1} metres`} locked={r.done} value={r.distance_m} onChange={(v) => update(i, { distance_m: v })} step={5} min={5} max={200} placeholder="m" seed={seedFrom(rows, i, 'distance_m')} />
+        </SetField>
+      ) : (
+        <SetField label="Reps" hint={plan.rx.per_side ? 'per side' : undefined}>
+          <Stepper label={`set ${i + 1} reps`} locked={r.done} value={r.reps} onChange={(v) => update(i, { reps: v })} min={0} max={60} placeholder="reps" seed={seedFrom(rows, i, 'reps') ?? plan.rx.reps_min} />
+        </SetField>
+      )}
+      {role === 'added' && loadField(r, i)}
+      {kind === 'reps' && i === rows.length - 1 && (
+        <div className="set-tank">
+          <span className="set-label">Left in the tank<span className="set-hint">reps you had left, optional</span></span>
+          <div className="chips-row" role="radiogroup" aria-label="Reps in reserve on the last set">
+            {[0, 1, 2, 3, 4].map((n) => (
+              <button key={n} type="button" role="radio" aria-checked={rir === n} className="pick" onClick={() => setRir(rir === n ? undefined : n)}>
+                {n === 4 ? '4+' : n}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <>
@@ -150,90 +244,41 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
         {plan.rx.cue && <p className="logger-cue"><Hint />{plan.rx.cue}</p>}
         {t.ramp_sets && <p className="logger-note">{t.ramp_sets} lighter warm-up sets first.</p>}
 
-        {sprint ? (
-          <>
-            <div className="logger-sprint">
-              <label className="field"><span>Distance, m</span><Stepper label="distance" value={rows[0]?.distance_m} onChange={(v) => setAll({ distance_m: v })} step={10} min={10} max={200} /></label>
-              <label className="field"><span>Rest, s</span><Stepper label="rest seconds" value={rows[0]?.seconds} onChange={(v) => setAll({ seconds: v })} step={15} min={0} max={600} /></label>
-            </div>
-            <div className="logger-table">
-              <div className="logger-head" aria-hidden>
-                <span>Run</span>
-                <span>Time, seconds</span>
-                <span>Done</span>
-              </div>
-              {rows.map((r, i) => (
-                <div key={i} className="logger-row" data-done={r.done || undefined}>
-                  <span className="logger-n tnum">{i + 1}</span>
-                  <Stepper label={`run ${i + 1} time in seconds`} value={r.time_sec} onChange={(v) => update(i, { time_sec: v })} step={0.1} min={1} max={120} placeholder="sec" unit="seconds" />
-                  <button type="button" className="logger-done" aria-pressed={r.done} aria-label={`Run ${i + 1} done${r.done ? '' : ', start rest'}`} onClick={() => finishSet(i)}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  </button>
-                </div>
-              ))}
-              <div className="logger-sets">
-                <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, { ...rs.at(-1)!, time_sec: undefined, done: false }])}><Plus /> Add a run</button>
-                {rows.length > 1 && <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => rs.slice(0, -1))}><Minus /> Remove last run</button>}
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="logger-table">
-            <div className="logger-head" aria-hidden>
-              <span>Set</span>
-              {showLoad && <span>{loadLabel}</span>}
-              <span>{timed ? 'Seconds' : carry ? 'Metres' : plan.rx.per_side ? 'Reps per side' : 'Reps'}</span>
-              <span>Done</span>
-            </div>
-            {rows.map((r, i) => (
-              <div key={i} className="logger-row" data-done={r.done || undefined}>
-                <span className="logger-n tnum">{i + 1}</span>
-                {showLoad && (
-                  <Stepper
-                    label={`set ${i + 1} ${loadLabel}`}
-                    value={r.load}
-                    onChange={(v) => update(i, { load: v })}
-                    options={options}
-                    step={scale?.kind === 'step' ? scale.step : 2.5}
-                    min={scale?.kind === 'step' ? (info.mode === 'load' ? scale.min : 0) : 0}
-                    max={scale?.kind === 'step' ? scale.max : undefined}
-                    placeholder="lb"
-                    unit={loadLabel}
-                  />
-                )}
-                {timed ? (
-                  <Stepper label={`set ${i + 1} seconds`} value={r.seconds} onChange={(v) => update(i, { seconds: v })} step={5} min={5} max={180} placeholder="sec" unit="seconds" />
-                ) : carry ? (
-                  <Stepper label={`set ${i + 1} metres`} value={r.distance_m} onChange={(v) => update(i, { distance_m: v })} step={5} min={5} max={200} placeholder="m" unit="metres" />
-                ) : (
-                  <Stepper label={`set ${i + 1} reps`} value={r.reps} onChange={(v) => update(i, { reps: v })} min={0} max={60} placeholder="reps" unit={plan.rx.per_side ? 'reps per side' : 'reps'} />
-                )}
-                <button type="button" className="logger-done" aria-pressed={r.done} aria-label={`Set ${i + 1} done${r.done ? '' : ', start rest'}`} onClick={() => finishSet(i)}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                </button>
-              </div>
-            ))}
-            <div className="logger-sets">
-              <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, { ...rs.at(-1)!, done: false }])}><Plus /> Add a set</button>
-              {rows.length > 1 && <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => rs.slice(0, -1))}><Minus /> Remove last set</button>}
-            </div>
+        {sprint && (
+          <div className="logger-sprint">
+            <label className="field"><span>Distance, m</span><Stepper label="distance" value={rows[0]?.distance_m} onChange={(v) => setAll({ distance_m: v })} step={10} min={10} max={200} /></label>
+            <label className="field"><span>Rest, s</span><Stepper label="rest seconds" value={rows[0]?.seconds} onChange={(v) => setAll({ seconds: v })} step={15} min={0} max={600} /></label>
           </div>
         )}
 
-        {missingLoad && <p className="logger-warn">Pick a weight for each set. This first session becomes your baseline.</p>}
+        <ol className="sets">
+          {rows.map((r, i) => (
+            <SetCard
+              key={i}
+              id={`${uid}-${i}`}
+              index={i}
+              count={rows.length}
+              noun={noun}
+              row={r}
+              open={active === i}
+              summary={rowSummary(r, kind, role) + (kind === 'reps' && i === rows.length - 1 && rir !== undefined && r.reps !== undefined ? ` · ${rir === 4 ? '4+' : rir} left` : '')}
+              rest={rest.current && !r.done ? { clock: restClock(Math.ceil(rest.current.left / 1000)), share: Math.max(0, rest.current.left / rest.current.total) } : undefined}
+              needs={rowNeeds(r, kind, showLoad && info.mode === 'load')}
+              restAfter={ticked.current.has(i) ? 0 : restAfter(i)}
+              onToggle={() => setActive(active === i ? undefined : i)}
+              onDone={() => finishSet(i)}
+            >
+              {fields(r, i)}
+            </SetCard>
+          ))}
+        </ol>
+        <div className="logger-sets">
+          <button type="button" className="btn btn-sm" onClick={addRow}><Plus /> Add a {noun.toLowerCase()}</button>
+          {rows.length > 1 && <button type="button" className="btn btn-sm" aria-label={`Remove last ${noun.toLowerCase()}`} onClick={removeRow}><Minus /> Remove last</button>}
+        </div>
+        <p className="sr-only" role="status">{said}</p>
 
-        {!sprint && !timed && !carry && (
-          <>
-            <p className="sheet-label">Last set: reps left in the tank <span className="muted">(optional)</span></p>
-            <div className="chips-row" role="radiogroup" aria-label="Reps in reserve on the last set">
-              {[0, 1, 2, 3, 4].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={rir === n} className="pick" onClick={() => setRir(rir === n ? undefined : n)}>
-                  {n === 4 ? '4+' : n}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        {missingLoad && <p className="logger-warn">Pick a weight for each set. This first session becomes your baseline.</p>}
 
         {sprint && (
           <>
@@ -253,9 +298,9 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
 
         <RestBar inline />
 
-        <div className="logger-actions">
+        <div className="logger-actions" ref={actions}>
           <button type="button" className="sheet-close" onClick={onCancel}>{cancelLabel}</button>
-          <button type="button" className="btn-primary" disabled={!canSave} onClick={save}>
+          <button type="button" className={doneIsNext ? 'btn btn-accent' : 'btn-primary'} disabled={!canSave} onClick={save}>
             {canSave ? `Save ${valid.length} ${sprint ? (valid.length === 1 ? 'run' : 'runs') : valid.length === 1 ? 'set' : 'sets'}` : missingLoad ? 'Add a weight to save' : sprint ? 'Time or tick a run to save' : timed ? 'Add seconds to save' : 'Add reps to save'}
           </button>
         </div>

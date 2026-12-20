@@ -45,6 +45,7 @@ import '../styles/dusk.css';
 import '../styles/tiles.css';
 import '../styles/laurel.css';
 import '../styles/plaque.css';
+import '../styles/logger.css';
 
 /** An empty log: what the year has counted before its first day. */
 const NOTHING = foldEvents([]);

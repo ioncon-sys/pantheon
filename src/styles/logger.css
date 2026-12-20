@@ -1,0 +1,62 @@
+/*
+ * The set logger (SetLogger.tsx, SetCard.tsx): one set is open at a time with full-size steppers
+ * and a single Done button; the others fold to a one-line summary. Minus and plus are 44 px.
+ */
+.sets { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s2); }
+.set { border-radius: 14px; background: rgb(0 0 0 / 0.2); box-shadow: inset 0 0 0 1px var(--fine-soft); transition: background var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+.set[data-open] { background: var(--panel); box-shadow: inset 0 0 0 1px var(--fine-strong); }
+
+/* The line that is always there: number or tick, the set in a few words, a chevron */
+.set-head { width: 100%; min-height: 48px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 28px; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border-radius: 14px; text-align: left; }
+.set-mark { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: var(--text-s); font-weight: 700; line-height: 1; color: var(--gold-pale); box-shadow: inset 0 0 0 1.5px var(--fine); }
+.set[data-open] .set-mark { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.set[data-done] .set-mark { background: var(--teal); color: #06231f; box-shadow: none; }
+.set-mark > svg { width: 16px; height: 16px; }
+.set-title { font-size: var(--text-m); font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set[data-done] .set-title { color: var(--text); }
+.set[data-open] .set-title { font-family: var(--font-label); font-size: var(--text-s); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-pale); }
+.set-of { font-weight: 400; color: var(--text-muted); }
+.set[data-open] .set-of { font-weight: 700; }
+.set-rest { font-size: var(--text-s); font-weight: 600; color: var(--teal); }
+.set-head > .disclose { width: 28px; height: 28px; background: none; box-shadow: none; color: var(--gold-pale); }
+/* While the rest before this set runs, a teal line under its heading runs down with the clock */
+.set-head { position: relative; }
+.set-rest-line { position: absolute; left: var(--s3); right: var(--s3); bottom: 0; height: 2px; border-radius: 1px; background: var(--teal); transform-origin: left; transition: transform 250ms linear; }
+.set-mark .tick-path, .set-done .tick-path { stroke-dashoffset: 0; }
+
+/* The open set: label on the left, stepper on the right, one Done button across the bottom */
+.set-edit { display: grid; gap: var(--s2); padding: var(--s1) var(--s3) var(--s3); }
+.set-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(176px, 208px); align-items: center; gap: var(--s2); }
+.set-label { font-size: var(--text-s); font-weight: 600; line-height: 1.3; }
+.set-hint { display: block; font-size: var(--text-xs); font-weight: 400; color: var(--text-muted); }
+.set-field .stepper { display: grid; width: 100%; height: var(--tap); grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: var(--s1); }
+.set-field .stepper-input { height: var(--tap); padding: 0; }
+/* Holding minus or plus repeats the step, so a long press must not select text or open a menu */
+.stepper-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+/* A ticked set: the numbers stay readable, the underline goes quiet, and minus and plus are off until it is unticked */
+.set-field .stepper-input:read-only { box-shadow: inset 0 -2px 0 var(--fine); cursor: default; }
+.set-tank { display: grid; gap: var(--s2); padding-top: var(--s1); }
+.set-tank .chips-row { margin: 0; }
+.set-done { width: 100%; min-height: 56px; margin-top: var(--s1); gap: var(--s2); }
+.set-done > svg { width: 20px; height: 20px; }
+.set-done-rest { font-weight: 400; opacity: 0.85; }
+.set-done-rest::before { content: '·'; margin-right: var(--s2); }
+.set-undo { justify-self: start; margin-top: var(--s1); }
+.logger-sets { margin-top: var(--s2); }
+
+/* A set folds and the next opens a little faster than the page's other drawers */
+.set > .collapse { transition-duration: 280ms; }
+.set > .collapse > .collapse-inner > * { transition-duration: 200ms, 280ms; }
+.set > .collapse:not([data-open]) > .collapse-inner { transition-delay: 280ms; }
+
+/* Ticking a set: the mark pops and the tick draws itself */
+@media (prefers-reduced-motion: no-preference) {
+  .set[data-fresh] .set-mark { animation: set-pop 360ms var(--ease-out); }
+  .set[data-fresh] .set-mark .tick-path { stroke-dasharray: 22; animation: set-tick 300ms 80ms var(--ease-out) backwards; }
+}
+@keyframes set-pop { from { transform: scale(0.5); } 55% { transform: scale(1.15); } }
+@keyframes set-tick { from { stroke-dashoffset: 22; } }
+
+@media (max-width: 350px) {
+  .set-field { grid-template-columns: minmax(0, 1fr) 176px; }
+}
