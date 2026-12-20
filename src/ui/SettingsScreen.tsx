@@ -173,7 +173,7 @@ function EquipmentSection({ seed, week }: { seed: Seed; week: number }) {
         {field('Cable and machine step, lb', 'Smallest pin jump', machine, setMachine)}
       </div>
       <div className="btn-row">
-        <button type="button" className="btn-primary" onClick={save}>Save equipment</button>
+        <button type="button" className="btn btn-accent" onClick={save}>Save equipment</button>
       </div>
       {saved && <p className="block-text" role="status">Saved. Targets now use this equipment.</p>}
     </section>

@@ -24,6 +24,8 @@ interface Props {
   extras: (v: ItemView) => ItemExtras;
   onLog: (v: ItemView, pairsWithNext: boolean) => void;
   onStart: () => void;
+  /** This session's Start is the screen's main action (see leadSessionId). */
+  lead: boolean;
   onChecked: (plan: ItemView['plan']) => void;
 }
 
@@ -42,7 +44,7 @@ const LOCATIONS: { id: Location; label: string; Icon: () => JSX.Element }[] = [
   { id: 'office', label: 'Office', Icon: Office },
 ];
 
-export function SessionGroup({ s, open, onToggle, today, isDeload, readOnly, warnings, onMenu, extras, onLog, onStart, onChecked }: Props) {
+export function SessionGroup({ s, open, onToggle, today, isDeload, readOnly, warnings, onMenu, extras, onLog, onStart, lead, onChecked }: Props) {
   const [showCollapsed, setShowCollapsed] = useState(false);
   const { plan } = s;
   const items = showCollapsed ? [...s.items, ...s.collapsed].sort((a, b) => a.plan.template.order - b.plan.template.order) : s.items;
@@ -88,7 +90,7 @@ export function SessionGroup({ s, open, onToggle, today, isDeload, readOnly, war
 
       {!readOnly && !complete && (
         <div className="group-start">
-          <button type="button" className="btn-primary" onClick={onStart}><Play /> {s.doneCount > 0 ? 'Continue session' : 'Start session'}</button>
+          <button type="button" className={lead ? 'btn-primary' : 'btn btn-accent'} onClick={onStart}><Play /> {s.doneCount > 0 ? 'Continue session' : 'Start session'}</button>
         </div>
       )}
 

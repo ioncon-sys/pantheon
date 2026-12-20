@@ -124,32 +124,37 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
           <span className="disclose" aria-hidden><ChevronDown /></span>
         </button>
 
-        {!readOnly && !done && !settled && (
+        {!readOnly && !done && !settled && loggable && (
           <div className="item-actions item-quick">
-            {loggable && <button type="button" className="btn btn-log" aria-label={`Log sets: ${plan.rx.exercise}`} onClick={onLog}><Plus /> Log sets</button>}
-            <button type="button" className="btn" aria-label={`Skip or excuse: ${plan.rx.exercise}`} onClick={() => onMenu(view)}>Skip</button>
-            {target && info.mode !== 'none' && (
-              <button type="button" className="btn" aria-expanded={editing} aria-label={`Change target: ${plan.rx.exercise}`} onClick={() => setEditing(!editing)}>Target</button>
-            )}
+            <button type="button" className="btn btn-log" aria-label={`Log sets: ${plan.rx.exercise}`} onClick={onLog}><Plus /> Log sets</button>
           </div>
-        )}
-        {editing && target && !done && !settled && (
-          <TargetEditor
-            target={target}
-            info={info}
-            onCancel={() => setEditing(false)}
-            onSave={(load, reps) => void setTarget(plan, today, info.variant, load, reps).then(() => setEditing(false))}
-          />
         )}
 
         <Collapse open={open} id={detailsId}>
           <div className="item-open">
             {target && !done && <p className="item-why">{target.why}</p>}
 
+            {!readOnly && !done && !settled && (
+              <div className="item-actions">
+                <button type="button" className="btn btn-sm" aria-label={`Skip or excuse: ${plan.rx.exercise}`} onClick={() => onMenu(view)}>Skip</button>
+                {target && info.mode !== 'none' && (
+                  <button type="button" className="btn btn-sm" aria-expanded={editing} aria-label={`Change target: ${plan.rx.exercise}`} onClick={() => setEditing(!editing)}>Change target</button>
+                )}
+              </div>
+            )}
+            {editing && target && !done && !settled && (
+              <TargetEditor
+                target={target}
+                info={info}
+                onCancel={() => setEditing(false)}
+                onSave={(load, reps) => void setTarget(plan, today, info.variant, load, reps).then(() => setEditing(false))}
+              />
+            )}
+
             {!readOnly && (done || settled) && (
               <div className="item-actions">
-                {loggable && <button type="button" className="btn-primary" onClick={onLog}>{done ? 'Edit log' : 'Log sets'}</button>}
-                <button type="button" className="btn" onClick={() => onMenu(view)}><Options /> Undo or change</button>
+                {loggable && <button type="button" className="btn btn-sm" onClick={onLog}>{done ? 'Edit log' : 'Log sets'}</button>}
+                <button type="button" className="btn btn-sm" onClick={() => onMenu(view)}><Options /> Undo or change</button>
               </div>
             )}
 
@@ -213,7 +218,7 @@ function TargetEditor({ target, info, onSave, onCancel }: { target: Target; info
       )}
       <p className="sheet-hint">Your target sticks until you log this exercise. The next targets build from what you log.</p>
       <div className="item-actions">
-        <button type="button" className="btn-primary" onClick={() => onSave(load, reps)}>Save target</button>
+        <button type="button" className="btn btn-accent" onClick={() => onSave(load, reps)}>Save target</button>
         <button type="button" className="btn" onClick={onCancel}>Cancel</button>
       </div>
     </div>

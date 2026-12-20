@@ -7,7 +7,7 @@ import type { Standing } from '../config/game';
 import { foldEvents, locationKey } from '../week/events';
 import { countingFrom, isWarmUp } from '../week/season';
 import { planWeek } from '../week/plan';
-import { homeView, isPending, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
+import { homeView, isPending, leadSessionId, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
 import { backToBackWarnings, recoveryWarnings } from '../week/warnings';
 import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/targets';
 import type { LoggedSession, Target } from '../engine/progression';
@@ -152,6 +152,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       }))
       .filter((x) => x.sessions.length),
   };
+  const leadId = leadSessionId(view);
   const warnings = view.weekEnded ? [] : [...recoveryWarnings(plan, state, today), ...backToBackWarnings(plan, state, today)];
   const readOnly = view.weekEnded;
 
@@ -303,7 +304,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         <div className="review-card backup-card">
           <p><strong>{backedUp ? 'Two weeks since your last backup.' : 'No backup yet.'}</strong> Save your log, or turn on Sync in Settings.</p>
           <div className="btn-row">
-            <button type="button" className="btn-primary btn-sm" onClick={() => void backUp('json', today).then((r) => r !== 'cancelled' && setBackedUp(lastBackup()))}>Back up</button>
+            <button type="button" className="btn btn-accent btn-sm" onClick={() => void backUp('json', today).then((r) => r !== 'cancelled' && setBackedUp(lastBackup()))}>Back up</button>
             <button type="button" className="btn btn-sm" onClick={() => setBackupSnoozed(today)}>Later</button>
           </div>
         </div>
@@ -327,7 +328,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           <p><strong>Friday check.</strong> {openCount} {openCount === 1 ? 'item' : 'items'} left this week, about {full.minutesLeft} minutes.</p>
           {!shortOnTime && (
             <div className="item-actions">
-              <button type="button" className="btn-primary" onClick={() => setShortOnTime(true)}>Essentials only</button>
+              <button type="button" className="btn btn-accent" onClick={() => setShortOnTime(true)}>Essentials only</button>
             </div>
           )}
         </div>
@@ -337,7 +338,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         <div className="review-card">
           <p><strong>New week.</strong> See how week {currentWeek - 1} went.</p>
           <div className="item-actions">
-            <button type="button" className="btn-primary" onClick={openReview}>Week {currentWeek - 1} review</button>
+            <button type="button" className="btn btn-accent" onClick={openReview}>Week {currentWeek - 1} review</button>
             <button type="button" className="btn" onClick={() => setDismissed(currentWeek - 1)}>Dismiss</button>
           </div>
         </div>
@@ -418,6 +419,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
                 extras={extras}
                 onLog={openLogger}
                 onStart={() => void transition('drop', () => setRunnerId(s.plan.template.id))}
+                lead={s.plan.template.id === leadId}
                 onChecked={(p) => setUndo({ plan: p, at: Date.now() })}
               />
               );

@@ -5,7 +5,7 @@ import { seed } from './decemberSeed';
 import { seed as live } from '../src/seed/load';
 import { foldEvents, locationKey, type NewEvent, type PantheonEvent } from '../src/week/events';
 import { planWeek } from '../src/week/plan';
-import { homeView, type Filter, type Narrow } from '../src/week/views';
+import { homeView, leadSessionId, type Filter, type Narrow } from '../src/week/views';
 
 const cal = createCalendar(seed);
 let clock = 0;
@@ -220,5 +220,33 @@ describe('the live calendar: week 1 from Fri 1 Jan to Sun 10 Jan 2027', () => {
     expect(late.timing).toEqual({ kind: 'done', daysLate: 2 });
     const early = item(liveView('2027-01-02', [{ kind: 'done', week: 1, key: 'w1:lb_1', on: d('2027-01-02') }]), 'w1:lb_1');
     expect(early.timing).toEqual({ kind: 'done', daysLate: 0 });
+  });
+});
+
+describe('the one main Start button', () => {
+  const done = (key: string, on: string): NewEvent => ({ kind: 'done', week: 1, key, on: d(on) });
+
+  it("belongs to today's session, ahead of overdue ones that sit folded shut", () => {
+    // Wednesday of week 1: Monday's and Tuesday's sessions are overdue, Wednesday's is today.
+    const v = view(1, '2026-12-03');
+    expect(v.sections[0]!.id).toBe('overdue');
+    expect(leadSessionId(v)).toBe(v.sections.find((x) => x.id === 'today')!.sessions[0]!.plan.template.id);
+  });
+
+  it('falls to the first open session in the order shown when today has none', () => {
+    const v = view(1, '2026-12-03');
+    const rest = { sections: v.sections.filter((x) => x.id !== 'today') };
+    expect(leadSessionId(rest)).toBe(rest.sections[0]!.sessions[0]!.plan.template.id);
+  });
+
+  it('moves to a session that has been started', () => {
+    const fresh = view(1, '2026-12-03');
+    const late = fresh.sections[0]!.sessions[0]!;
+    const started = view(1, '2026-12-03', [done(late.items[0]!.plan.key, '2026-12-03')]);
+    expect(leadSessionId(started)).toBe(late.plan.template.id);
+  });
+
+  it('is nobody once the week has no open session', () => {
+    expect(leadSessionId({ sections: [] })).toBeUndefined();
   });
 });

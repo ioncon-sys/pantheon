@@ -116,3 +116,15 @@ export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, fil
     weekEnded,
   };
 }
+
+/**
+ * The one session whose Start button is the screen's main (gold) action: a session already begun,
+ * else today's, else the first one still open in the order shown (overdue, then later).
+ * Today's comes before overdue ones because the Overdue section starts folded shut, and the main
+ * action should be in view. Every other Start is a quieter button, so a view never has two.
+ */
+export function leadSessionId(view: Pick<HomeView, 'sections'>): string | undefined {
+  const open = view.sections.flatMap((x) => x.sessions).filter((s) => s.countable > 0 && s.doneCount < s.countable && s.section !== 'missed');
+  const lead = open.find((s) => s.doneCount > 0) ?? open.find((s) => s.section === 'today') ?? open[0];
+  return lead?.plan.template.id;
+}

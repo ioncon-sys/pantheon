@@ -27,7 +27,7 @@ export function SyncSection({ state, signIn, signOut, syncNow }: Props) {
         <>
           <p className="block-text">Keep your log on every device. Sign in with Google and your history uploads, then stays in step everywhere you sign in. Everything still works offline and catches up later.</p>
           <div className="btn-row">
-            <button type="button" className="btn-primary" disabled={state.phase === 'starting'} onClick={signIn}>
+            <button type="button" className="btn btn-accent" disabled={state.phase === 'starting'} onClick={signIn}>
               {state.phase === 'starting' ? 'Opening Google…' : 'Sign in with Google'}
             </button>
           </div>
