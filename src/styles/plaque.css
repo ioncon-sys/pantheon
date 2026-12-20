@@ -36,15 +36,15 @@ html[data-plaque] {
   .left-chip[aria-checked='true'], .toggle-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
   .wd-week[aria-current='page'], .runner-jump[data-state='current'] {
     border-image-source: url('../assets/plaque/frame-on.svg');
-    background: var(--pq-panel-on) padding-box; box-shadow: var(--pq-drop), var(--pq-well), 0 0 14px -4px rgb(240 190 90 / 0.6);
+    background: var(--pq-panel-on) padding-box; box-shadow: var(--pq-drop), var(--pq-well);
     color: var(--pq-ink-on);
   }
   /* The main action: the same plaque, brighter rim and a gold halo */
-  .btn-primary { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well), 0 0 18px -5px rgb(240 190 90 / 0.7); color: var(--pq-ink-on); }
+  .btn-primary { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well); color: var(--pq-ink-on); }
   /* The exercise row: Log sets is the bright one; all three fit one line on a phone */
-  .item-quick { gap: 6px; }
+  .item-quick { gap: 8px; }
   .item-quick .btn { padding-inline: var(--s1); letter-spacing: 0.03em; }
-  .item-quick .btn-log { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well); color: var(--pq-ink-on); }
+  .item-quick .btn-log, .btn.btn-accent { border-image-source: url('../assets/plaque/frame-on.svg'); box-shadow: var(--pq-drop), var(--pq-well); color: var(--pq-ink-on); }
   /* Unavailable: dull metal, no halo */
   :is(.btn, .btn-primary, .sheet-btn, .chip, .pick, .icon-btn, .stepper-btn, .logger-done, .select):disabled {
     border-image-source: url('../assets/plaque/frame-off.svg'); opacity: 1;
@@ -52,7 +52,7 @@ html[data-plaque] {
   }
   /* Done: the tick plaque turns verdigris */
   .logger-row[data-done] .logger-done, .logger-done[aria-pressed='true'] {
-    background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%) padding-box; box-shadow: var(--pq-drop), 0 0 12px -4px rgb(60 201 183 / 0.6);
+    background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%) padding-box; box-shadow: var(--pq-drop);
   }
   .wd-week[data-outcome='complete'], .wd-week[data-outcome='paused'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--teal); }
   .wd-week[data-outcome='broken'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--ember); }
@@ -64,19 +64,21 @@ html[data-plaque] {
     font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
     min-height: 48px; padding: var(--cap-fix) var(--s3) 0;
   }
-  .btn-sm, .chip, .seg-btn, .pick, .rest-btn, .sheet-btn, .item-quick .btn { min-height: 46px; font-size: var(--text-xs); padding-inline: var(--s2); }
+  .btn-sm, .chip, .seg-btn, .pick, .rest-btn, .sheet-btn, .item-quick .btn { min-height: 48px; font-size: var(--text-xs); padding-inline: var(--s2); }
   .btn-primary { font-weight: 700; letter-spacing: 0.07em; }
-  .group-start .btn-primary, .sheet .btn-primary, .deck-next { min-height: 54px; font-size: 0.9375rem; }
+  .group-start .btn-primary, .sheet .btn-primary, .deck-next { min-height: 56px; font-size: var(--text-s); }
   .item-quick .btn, .item-actions .btn, .item-actions .btn-primary, .btn-row .btn { padding-top: var(--cap-fix); }
-  .fold-btn, .section .fold-btn { min-height: 52px; padding: var(--cap-fix) var(--s2) 0 var(--s3); color: var(--pq-ink); }
+  .fold-btn, .section .fold-btn { min-height: 56px; padding: var(--cap-fix) var(--s2) 0 var(--s3); color: var(--pq-ink); }
   .showing-btn { padding-top: 0; }
   .showing-btn > .showing-k { padding-top: 0.09em; color: var(--gold); }
   .showing-v { padding-top: 0.09em; font-family: var(--font-label); font-size: var(--text-xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--pq-ink-on); }
   :is(.btn, .btn-primary, .seg-btn, .sheet-btn, .chip, .deck-next) > svg { width: 16px; height: 16px; margin: calc(-1 * var(--cap-fix)) 0 0; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.7)); }
   :is(.btn, .chip) > .switch { margin: calc(-1 * var(--cap-fix)) 0 0; }
   /* Icon plaques */
-  .icon-btn, .stepper-btn, .logger-done { width: 46px; height: 46px; padding: 0; }
-  .wd-week { min-width: 46px; height: 46px; padding: 0.09em 2px 0; }
+  .icon-btn { width: 48px; height: 48px; padding: 0; }
+  /* These sit in the set table's 44px columns, so they keep that size and the 4px gaps between them */
+  .stepper-btn, .logger-done { width: var(--tap); height: var(--tap); padding: 0; }
+  .wd-week { min-width: 48px; height: 48px; padding: 0.09em 4px 0; }
   .god-chip { min-height: 56px; padding: 0 var(--s2); }
   .select { min-height: 48px; padding-block: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23e4b352' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 5px center / 18px padding-box, var(--pq-panel) padding-box; }
 
@@ -97,16 +99,16 @@ html[data-plaque] {
   .btn-primary:disabled { background: var(--pq-panel-off) padding-box; }
 
   /* ---------- Fit: wording stays inside its panel ---------- */
-  .select { padding-inline: 6px 26px; font-weight: 700; color: var(--pq-ink); }
+  .select { padding-inline: 8px 24px; font-weight: 700; color: var(--pq-ink); }
   a.btn, a.btn-primary { text-decoration: none; }
   .wd-week small { top: -1px; right: 1px; color: var(--pq-ink); text-shadow: none; }
   /* Narrow phones: tighter letters before anything is cut off */
   @media (max-width: 350px) {
     .btn, .btn-primary, .chip, .sheet-btn, .fold-btn, .section .fold-btn, .showing-v { letter-spacing: 0.02em; }
-    .head-title { font-size: 1.25rem; }
-    .wk-nav { gap: 3px; }
+    .head-title { font-size: var(--text-l); }
+    .wk-nav { gap: 4px; }
     .wk-nav .icon-btn { width: 40px; }
-    .showing-btn { --pq-b: 7px; gap: var(--s1); padding-inline: 2px 0; }
+    .showing-btn { --pq-b: 7px; gap: var(--s1); padding-inline: 4px 0; }
     .showing-btn .disclose { width: 32px; height: 32px; }
     .showing-btn > .showing-k, .showing-v { letter-spacing: 0; }
   }

@@ -36,22 +36,29 @@
   --bolt-god-glow: #3da9ff;
   --bolt-god-outer: #1b6bff;
 
-  /* Type: Roman inscription capitals for titles, god names and labels (Cinzel's lower case is small capitals),
-     a humanist sans for reading. */
-  --font: 'Lato', 'Segoe UI', system-ui, sans-serif;
-  --font-label: 'Cinzel', Georgia, serif;
-  --font-display: 'Cinzel', Georgia, serif;
+  /* Type: two families only. Cinzel (Roman inscription capitals; its lower case is small capitals) for
+     titles, god names and labels; IBM Plex Sans for everything that is read. No system or default
+     faces: both are self-hosted, so the only fallback is the generic family. tests/designRules.test.ts
+     holds every stylesheet to this. */
+  --font: 'IBM Plex Sans', sans-serif;
+  --font-label: 'Cinzel', serif;
+  --font-display: 'Cinzel', serif;
   --font-inscription: var(--font-display);
   --wdth-tight: 100%;
-  /* Sized for reading mid-set at arm's length: nothing below 13 px. */
-  --text-xs: 0.8125rem; /* 13 */
-  --text-s: 0.875rem;   /* 14 */
-  --text-m: 1rem;       /* 16 */
-  --text-l: 1.125rem;   /* 18 */
-  --text-xl: 1.4375rem; /* 23 */
-  --text-2xl: 2.5rem;   /* 40 */
+  /* Weights: three, far apart. 400 reads, 600 names things, 700 is for titles and numbers that matter. */
+  /* Scale: small steps only where text is dense (13, 14, 16); from there each step is a clear jump.
+     Nothing below 13 px: it is read mid-set at arm's length. */
+  --text-xs: 0.8125rem; /* 13: labels, captions */
+  --text-s: 0.875rem;   /* 14: second lines, small buttons */
+  --text-m: 1rem;       /* 16: body, exercise names */
+  --text-l: 1.25rem;    /* 20: card and section titles */
+  --text-xl: 1.75rem;   /* 28: screen titles, stat numbers */
+  --text-2xl: 2.5rem;   /* 40: the week, god names */
+  --text-3xl: 3.5rem;   /* 56: celebrations */
+  --text-4xl: 4.5rem;   /* 72: the countdown */
 
-  /* Space: 4 px grid */
+  /* Space: an 8 px grid. 4, 12 and 20 are micro-steps for tight pairs inside a component
+     (a label over its value, an icon beside its word). No other values: tests/designRules.test.ts. */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -60,7 +67,15 @@
   --s6: 24px;
   --s8: 32px;
   --s10: 40px;
-  --gutter: var(--s5);
+  --s12: 48px;
+  --s16: 64px;
+  /* Rhythm. Containers breathe: one gutter, one gap between sections, one card padding.
+     Components stay tight and predictable: rows and controls sit 8 apart, a label 4 from its value. */
+  --gutter: var(--s4);
+  --section-gap: var(--s8);
+  --card-pad: var(--s4);
+  --stack-gap: var(--s2);
+  --pair-gap: var(--s1);
   --radius: 20px;
   --radius-s: 12px;
   /* Shapes are rounded now (see myth.css); the old chamfer clip-paths resolve to nothing. */

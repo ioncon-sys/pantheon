@@ -11,7 +11,7 @@ body {
     radial-gradient(80% 50% at 100% 100%, rgb(60 201 183 / 0.05), transparent 70%),
     var(--bg);
   background-attachment: fixed;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* Cards: rounded tablets lit from the top edge, no outlines */
@@ -23,12 +23,12 @@ body {
 }
 .group, .chart, .habits-row, .life-head, .medal, .pr-medal, .standing, .countdown-card, .yr-hero, .olympus {
   background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 70%, var(--surface)), var(--surface) 140px);
-  box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.07), 0 10px 30px -18px rgb(0 0 0 / 0.8);
+  box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.07);
 }
 .group, .habits-row, .tiles { overflow: hidden; }
 
 /* A Greek key along the top of each session, the week header and sheets */
-.group { position: relative; padding-top: calc(var(--s4) + 6px); }
+.group { position: relative; padding-top: var(--s6); }
 .group::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px;
   background: var(--meander) repeat-x 0 0 / 14px 10px; opacity: 0.55;
@@ -42,7 +42,7 @@ body {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
-.sheet { clip-path: none; border-radius: 22px 22px 0 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 50%, transparent), 0 -20px 50px rgb(0 0 0 / 0.6); }
+.sheet { clip-path: none; border-radius: 22px 22px 0 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 50%, transparent); }
 
 /* Section headings flanked by fine gold rules, like an inscription */
 .section-h:not(.fold-btn) { gap: var(--s3); }
@@ -56,7 +56,7 @@ body {
 .btn-primary {
   background: linear-gradient(180deg, #f3cd73, #d49a35);
   color: #1d1406;
-  box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), inset 0 -2px 0 rgb(120 72 10 / 0.35), 0 6px 18px -8px rgb(228 179 82 / 0.6);
+  box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), inset 0 -2px 0 rgb(120 72 10 / 0.35);
   text-transform: none; letter-spacing: 0.01em; font-size: var(--text-m); font-weight: 700;
 }
 .btn-primary:disabled { background: var(--surface-2); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
@@ -77,10 +77,10 @@ body {
 .left-chip[aria-checked='true'] { background: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); box-shadow: inset 0 0 0 1.5px var(--gold); }
 .left-chip[aria-checked='true'] .switch { background: var(--teal); box-shadow: none; }
 .left-chip[aria-checked='true'] .switch::after { transform: translateX(14px); background: var(--bg); }
-.item-quick .btn-log { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.item-quick .btn-log, .btn.btn-accent { box-shadow: inset 0 0 0 1.5px var(--gold); }
 
 /* Overdue and Done dropdowns: full-width pills, Overdue in ember */
-.section .fold-btn { width: 100%; min-height: 52px; padding-bottom: 0; text-align: left; clip-path: none; border-radius: var(--pill); }
+.section .fold-btn { width: 100%; min-height: 56px; padding-bottom: 0; text-align: left; clip-path: none; border-radius: var(--pill); }
 .section[data-id='overdue'] .fold-btn { color: var(--ember); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ember) 60%, var(--line-strong)); }
 
 /* Round buttons: week arrows, disclosure chevrons, steppers, set Done */
@@ -103,7 +103,7 @@ body {
 @media (hover: hover) { .check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 2px var(--teal); color: var(--teal); } }
 .check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box {
   background: radial-gradient(circle at 35% 30%, #7ff0de, var(--teal) 55%, #1f8c80);
-  box-shadow: 0 0 0 1px rgb(60 201 183 / 0.35), 0 0 14px -2px rgb(60 201 183 / 0.6);
+  box-shadow: 0 0 0 1px rgb(60 201 183 / 0.35);
   color: #062420;
 }
 
@@ -135,8 +135,8 @@ html { font-variant-numeric: lining-nums; }
   font-weight: 700;
   letter-spacing: 0.08em;
 }
-.item-k { font-size: 0.75rem; }
-body { font-size: 1.0625rem; }
+.item-k { font-size: var(--text-xs); }
+body { font-size: var(--text-m); }
 
 /* Refinements */
 .group::before { opacity: 0.38; background-size: 12px 9px; height: 9px; }
@@ -151,4 +151,4 @@ body { font-size: 1.0625rem; }
 .item-body, .item-open, .item-history, .spark, .spark-plot { min-width: 0; }
 .spark-plot svg { max-width: 100%; }
 .item-main { min-width: 0; }
-@media (max-width: 374px) { .tab { font-size: 0.6875rem; letter-spacing: 0.03em; white-space: nowrap; } }
+@media (max-width: 374px) { .tab { font-size: var(--text-xs); letter-spacing: 0.03em; white-space: nowrap; } }

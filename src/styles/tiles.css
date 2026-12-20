@@ -5,18 +5,19 @@
 /* ---------- 1. How a label sits in a button ----------
    Reference: 16px label on a 48px control, 15px on a 44px one. Label and icon are one group, centred on
    the button's own box both ways: equal padding left and right, and the capital height on the box's
-   middle line (--cap-fix: tuned when the text face was Alegreya Sans, whose capitals sit 0.09em high in their line box, so the label is pushed down by that much).
+   middle line (--cap-fix pushes a label down when a face's capitals sit high in their line box. IBM Plex Sans
+   capitals sit within 0.03em of the middle, so it is zero; Cinzel's sit 0.045em high, so Cinzel labels use 0.09em).
    18px icon, 8px from the label; one line, never wrapped. */
-:root { --cap-fix: 0.18em; }
+:root { --cap-fix: 0em; }
 .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
   font-family: var(--font); font-size: var(--text-m); font-weight: 700; line-height: 1; letter-spacing: 0.01em; text-transform: none;
   white-space: nowrap; text-align: center;
   min-height: 48px; padding: var(--cap-fix) var(--s5) 0;
 }
-.btn-sm, .chip, .seg-btn, .pick, .rest-btn, .sheet-btn, .item-quick .btn { min-height: var(--tap); font-size: 0.9375rem; padding-inline: var(--s4); }
-.btn-primary { font-weight: 800; letter-spacing: 0.015em; }
-.group-start .btn-primary, .sheet .btn-primary, .deck-next { min-height: 52px; font-size: var(--text-m); }
+.btn-sm, .chip, .seg-btn, .pick, .rest-btn, .sheet-btn, .item-quick .btn { min-height: var(--tap); font-size: var(--text-s); padding-inline: var(--s4); }
+.btn-primary { font-weight: 700; letter-spacing: 0.015em; }
+.group-start .btn-primary, .sheet .btn-primary, .deck-next { min-height: 56px; font-size: var(--text-m); }
 .sheet-close { display: flex; width: 100%; }
 /* Chips share a row equally, so they keep a small side padding and let the grid set the width */
 .chip { padding-inline: var(--s2); }
@@ -25,7 +26,7 @@
 :is(.btn, .btn-primary, .seg-btn, .sheet-btn, .chip, .deck-next) > svg { width: 18px; height: 18px; flex: none; margin: calc(-1 * var(--cap-fix)) 0 0; }
 /* A switch or a count inside a button is part of the same centred group */
 :is(.btn, .chip) > .switch { flex: none; margin: calc(-1 * var(--cap-fix)) 0 0; }
-.left-n { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: var(--cap-fix) 6px 0; margin-top: calc(-1 * var(--cap-fix)); line-height: 1; border-radius: 6px; }
+.left-n { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: var(--cap-fix) 8px 0; margin-top: calc(-1 * var(--cap-fix)); line-height: 1; border-radius: 6px; }
 /* Section fold bars: label left, state right, both on one centre line */
 .fold-btn { align-items: center; line-height: 1; }
 .week-title-btn { align-items: center; }
@@ -72,13 +73,13 @@
 .check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box, .item[data-group] .check[aria-checked='true'] .check-box,
 .logger-row[data-done] .logger-done, .logger-done[aria-pressed='true'] {
   background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%); color: #06231f;
-  box-shadow: inset 0 0 0 1.5px #c9fff6, inset 0 0 0 3px rgb(12 88 80 / 0.7), 0 2px 0 #0a3b36, 0 6px 12px -4px rgb(60 201 183 / 0.5);
+  box-shadow: inset 0 0 0 1.5px #c9fff6, inset 0 0 0 3px rgb(12 88 80 / 0.7), 0 2px 0 #0a3b36;
 }
 :is(.logger-row[data-done] .logger-done, .logger-done[aria-pressed='true']) > svg { stroke: #06231f; filter: none; }
 .item[data-settled] .check:not([aria-checked='true']) .check-box { background: linear-gradient(168deg, #3a2a18, #22170c); box-shadow: inset 0 0 0 1.5px #6b5636, inset 0 0 0 3px rgb(24 14 4 / 0.9); }
 
 /* The dock: each tab is a brick slot; the current one is the gold brick */
-.tabs { border-radius: 20px; padding: 7px; }
+.tabs { border-radius: 20px; padding: 8px; }
 .tab, .tab:not([aria-current='page']) { min-height: 50px; border-radius: 13px; }
 .tab[aria-current='page'] { border-radius: 13px; background: var(--brick-on-bg); box-shadow: var(--brick-on-rim); }
 
@@ -96,7 +97,6 @@
 /* Narrow phones: the week title stays on one line beside its bricks */
 .week-title-btn { white-space: nowrap; }
 @media (max-width: 350px) {
-  .week-title-btn { font-size: 2.125rem; }
   .god-chip { white-space: nowrap; }
 }
 
@@ -105,16 +105,16 @@
 .showing {
   position: sticky; top: 0; z-index: 5; margin: var(--s5) calc(-1 * var(--gutter)) 0; padding: var(--s2) var(--gutter);
   background: rgb(34 23 13 / 0.78); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
-  box-shadow: 0 1px 0 rgb(228 179 82 / 0.16), 0 10px 18px -14px rgb(0 0 0 / 0.9);
+  box-shadow: 0 1px 0 rgb(228 179 82 / 0.16);
 }
-.showing-btn { width: 100%; min-height: 52px; gap: var(--s3); padding: 0 var(--s2) 0 var(--s4); text-align: left; font-family: var(--font); text-transform: none; letter-spacing: 0; }
+.showing-btn { width: 100%; min-height: 56px; gap: var(--s3); padding: 0 var(--s2) 0 var(--s4); text-align: left; font-family: var(--font); text-transform: none; letter-spacing: 0; }
 .showing-btn > .showing-k { flex: none; font-family: var(--font-label); font-weight: 700; font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
 .showing-v { flex: 1; min-width: 0; font-size: var(--text-m); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .showing[data-open] .showing-btn { box-shadow: var(--plate-on-rim); }
 .showing-panel { margin-top: var(--s2); padding: var(--s3) var(--s3) var(--s4); border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--card-rim); max-height: 60dvh; overflow-y: auto; }
 .showing-panel .mini-h { margin: var(--s2) 0; }
 .showing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s2); }
-.showing-grid .chip { min-width: 0; min-height: 46px; }
+.showing-grid .chip { min-width: 0; min-height: 48px; }
 @media (prefers-reduced-motion: no-preference) {
   .showing-panel { animation: showing-in 220ms var(--ease-out) both; transform-origin: 50% 0; }
   @keyframes showing-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
@@ -136,4 +136,4 @@
 .showing-v { padding-top: var(--cap-fix); line-height: 1; }
 .week-title-btn { padding-bottom: 0.06em; }
 .wd-week { padding-top: 0.09em; line-height: 1; }
-button.ym-cell { display: grid; place-content: center; justify-items: center; align-content: center; text-align: center; padding: 0.09em 2px 0; gap: 2px; }
+button.ym-cell { display: grid; place-content: center; justify-items: center; align-content: center; text-align: center; padding: 0.09em 4px 0; gap: 4px; }

@@ -7,29 +7,29 @@ html, body { background: #120c07; }
   --ink-60: rgb(251 247 238 / 0.68);
   --gold: #e4b352;
   --zeus: #3da9ff;
-  --display: 'Cinzel', Georgia, serif;
-  --body: 'Lato', system-ui, sans-serif;
+  --display: 'Cinzel', serif;
+  --body: 'IBM Plex Sans', sans-serif;
   /* Design unit: a 1280 x 800 frame, scaled to the viewport. */
   --u: min(calc(100vh / 800), calc(100vw / 716));
   --gutter: clamp(20px, 4vw, 56px);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 ::selection { background: var(--gold); color: #1d1406; }
-body { color: var(--ink); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; overflow-x: hidden; }
+body { color: var(--ink); font: 400 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
-.skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--gold); color: #1d1406; padding: 8px 14px; border-radius: 999px; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--gold); color: #1d1406; padding: 8px 16px; border-radius: 999px; }
 .skip:focus { left: 12px; }
 
 /* Nav: quiet, over the scene */
-.nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--gutter); background: linear-gradient(rgb(18 12 7 / 0.7), transparent); }
-.mark { display: inline-flex; align-items: center; gap: 10px; font: 700 15px/1 var(--display); letter-spacing: 0.22em; text-transform: uppercase; min-height: 44px; }
+.nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 16px var(--gutter); background: linear-gradient(rgb(18 12 7 / 0.7), transparent); }
+.mark { display: inline-flex; align-items: center; gap: 8px; font: 700 16px/1 var(--display); letter-spacing: 0.22em; text-transform: uppercase; min-height: 44px; }
 .mark svg { width: 22px; height: 22px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Pills: gold for the one action, glass for the rest */
-.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font: 700 15px/1 var(--body); letter-spacing: 0.01em; transition: transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms; }
-.pill-gold { background: linear-gradient(180deg, #f3cd73, #d49a35); color: #1d1406; box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), 0 8px 24px -10px rgb(228 179 82 / 0.8); }
-@media (hover: hover) { .pill-gold:hover { box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7), 0 10px 30px -8px rgb(228 179 82 / 0.95); } }
+.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font: 700 16px/1 var(--body); letter-spacing: 0.01em; transition: transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms; }
+.pill-gold { background: linear-gradient(180deg, #f3cd73, #d49a35); color: #1d1406; box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.7); }
+@media (hover: hover) { .pill-gold:hover { background: linear-gradient(180deg, #f8d98c, #dba640); } }
 .pill-glass { background: rgb(255 255 255 / 0.08); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 @media (hover: hover) { .pill-glass:hover { background: rgb(255 255 255 / 0.14); } }
 
@@ -53,11 +53,11 @@ a { color: inherit; text-decoration: none; }
 /* The ascent: a rail up the centre with the eight gods as waypoints, Hermes at the foot, Zeus at the top */
 .ascent { opacity: 0; position: absolute; left: 50%; top: 12vh; bottom: 16vh; width: 44px; transform: translateX(-50%); }
 .ascent-rail { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: repeating-linear-gradient(rgb(251 247 238 / 0.28) 0 4px, transparent 4px 9px); }
-.ascent-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(0deg, var(--gold), #ffe9a8); box-shadow: 0 0 12px rgb(228 179 82 / 0.8); }
+.ascent-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(0deg, var(--gold), #ffe9a8); }
 .ascent-gods { list-style: none; position: absolute; inset: 0; display: flex; flex-direction: column-reverse; justify-content: space-between; align-items: center; }
 .ascent-gods li { width: 40px; height: 40px; display: grid; place-items: center; color: rgb(251 247 238 / 0.45); background: rgb(18 12 7 / 0.78); border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(251 247 238 / 0.25); transition: color 400ms, box-shadow 400ms, transform 400ms cubic-bezier(.2,1.3,.3,1); }
 .ascent-gods svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ascent-gods li[data-lit] { color: #ffe9a8; box-shadow: inset 0 0 0 1.5px var(--gold), 0 0 18px -2px rgb(228 179 82 / 0.85); transform: scale(1.08); }
+.ascent-gods li[data-lit] { color: #ffe9a8; box-shadow: inset 0 0 0 1.5px var(--gold); transform: scale(1.08); }
 .ascent-gods li[data-lit][data-god='zeus'] { color: #bff0ff; box-shadow: inset 0 0 0 1.5px var(--zeus), 0 0 26px 0 rgb(61 169 255 / 0.9); }
 
 /* The summit caption, beside Zeus once he lights */
@@ -69,15 +69,15 @@ a { color: inherit; text-decoration: none; }
 .content { position: absolute; inset: 0; pointer-events: none; }
 .content a { pointer-events: auto; }
 .intro { position: absolute; left: 0; right: 0; top: 0; min-height: 100vh; min-height: 100svh; align-content: center; padding-top: 72px; display: grid; justify-items: center; text-align: center; padding: 0 var(--gutter); }
-.eyebrow { font: 700 calc(9 * var(--u))/1 var(--display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); text-shadow: 0 2px 12px rgb(0 0 0 / 0.6); }
-.headline { margin-top: calc(22 * var(--u)); font: 700 calc(70 * var(--u))/0.98 var(--display); letter-spacing: -0.01em; text-transform: uppercase; text-shadow: 0 12px 34px rgb(0 0 0 / 0.55); }
+.eyebrow { font: 700 calc(9 * var(--u))/1 var(--display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); text-shadow: 0 2px 12px rgb(0 0 0 / 0.6); } /* glow-ok: keeps the words readable over the painting */
+.headline { margin-top: calc(22 * var(--u)); font: 700 calc(70 * var(--u))/0.98 var(--display); letter-spacing: -0.01em; text-transform: uppercase; text-shadow: 0 12px 34px rgb(0 0 0 / 0.55); } /* glow-ok: keeps the words readable over the painting */
 .headline span { display: block; white-space: nowrap; }
 .headline span:nth-child(2) { color: var(--ink-80); }
-.sub { margin-top: calc(26 * var(--u)); max-width: 34rem; font-size: clamp(17px, calc(17 * var(--u)), 21px); color: var(--ink-80); text-shadow: 0 2px 14px rgb(0 0 0 / 0.7); }
+.sub { margin-top: calc(26 * var(--u)); max-width: 34rem; font-size: clamp(17px, calc(17 * var(--u)), 21px); color: var(--ink-80); text-shadow: 0 2px 14px rgb(0 0 0 / 0.7); } /* glow-ok: keeps the words readable over the painting */
 .ctas { margin-top: calc(30 * var(--u)); display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
 .features { position: absolute; left: 0; right: 0; top: 0; }
-.feature { position: absolute; width: calc(300 * var(--u)); text-shadow: 0 2px 16px rgb(0 0 0 / 0.75); }
+.feature { position: absolute; width: calc(300 * var(--u)); text-shadow: 0 2px 16px rgb(0 0 0 / 0.75); } /* glow-ok: keeps the words readable over the painting */
 .feature[data-side='left'] { right: calc(50% + 84 * var(--u)); text-align: right; }
 .feature[data-side='right'] { left: calc(50% + 84 * var(--u)); }
 .feature-icon { width: calc(34 * var(--u)); height: calc(34 * var(--u)); color: var(--gold); margin-bottom: calc(18 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -93,7 +93,7 @@ a { color: inherit; text-decoration: none; }
 .gods-head h2 span { color: var(--gold); }
 .gods-head p { color: var(--ink-80); font-size: 16px; }
 .gods-list { list-style: none; }
-.gods-list li { display: grid; grid-template-columns: 56px 1fr auto; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid rgb(251 247 238 / 0.12); }
+.gods-list li { display: grid; grid-template-columns: 56px 1fr auto; gap: 20px; align-items: center; padding: 24px 0; border-bottom: 1px solid rgb(251 247 238 / 0.12); }
 .gods-list .seal { width: 52px; height: 52px; display: grid; place-items: center; color: #ffe9a8; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(228 179 82 / 0.6); background: radial-gradient(circle at 50% 35%, rgb(228 179 82 / 0.18), transparent 70%); }
 .gods-list li[data-god='zeus'] .seal { color: #bff0ff; box-shadow: inset 0 0 0 1px rgb(61 169 255 / 0.8), 0 0 24px -6px rgb(61 169 255 / 0.9); background: radial-gradient(circle at 50% 35%, rgb(61 169 255 / 0.22), transparent 70%); }
 .gods-list .seal svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -117,10 +117,18 @@ a { color: inherit; text-decoration: none; }
   .feature, .feature[data-side] { left: 78px; right: 20px; width: auto; text-align: left; }
   .feature[data-side='left'] .feature-icon { margin-left: 0; }
   .feature h3 { font-size: 20px; }
-  .eyebrow { font-size: 12px; }
+    .eyebrow { font-size: 13px; }
   .gods-head { grid-template-columns: 1fr; gap: 16px; }
   .gods-list li { grid-template-columns: 52px 1fr; }
   .gods-list .lvl { grid-column: 2; }
+}
+
+/* Very narrow phones: the name and the button share the top bar without touching */
+.pill { white-space: nowrap; }
+@media (max-width: 350px) {
+  .mark { letter-spacing: 0.12em; }
+  .nav .pill { padding: 0 16px; }
+  .eyebrow { letter-spacing: 0.18em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
