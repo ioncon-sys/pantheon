@@ -66,13 +66,13 @@
 .icon-btn:disabled > svg { stroke: #7d6a50; }
 .stepper-btn { font-size: 0; }
 
-/* The tick box: an empty brick with a faint tick, teal once done */
+/* The tick box: an empty brick with a faint tick, polished bronze once done */
 .check-box { width: 32px; height: 32px; border-radius: 9px; color: rgb(246 213 138 / 0.45); }
 .check-box svg { width: 20px; height: 20px; display: block; }
-@media (hover: hover) { .check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 1.5px var(--teal), inset 0 0 0 3px rgb(24 14 4 / 0.9), 0 2px 0 #140c04; color: var(--teal); } }
+@media (hover: hover) { .check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 1.5px var(--bronze), inset 0 0 0 3px rgb(24 14 4 / 0.9), 0 2px 0 #140c04; color: var(--bronze); } }
 .check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box, .item[data-group] .check[aria-checked='true'] .check-box {
-  background: linear-gradient(168deg, #8ff0e0 0%, #3cc9b7 45%, #1f8f83 100%); color: #06231f;
-  box-shadow: inset 0 0 0 1.5px #c9fff6, inset 0 0 0 3px rgb(12 88 80 / 0.7), 0 2px 0 #0a3b36;
+  background: linear-gradient(168deg, #f3c58c 0%, var(--bronze) 45%, #8a5524 100%); color: var(--bronze-ink);
+  box-shadow: inset 0 0 0 1.5px #ffe0b3, inset 0 0 0 3px rgb(96 54 16 / 0.7), 0 2px 0 #3d2209;
 }
 .item[data-settled] .check:not([aria-checked='true']) .check-box { background: linear-gradient(168deg, #3a2a18, #22170c); box-shadow: inset 0 0 0 1.5px #6b5636, inset 0 0 0 3px rgb(24 14 4 / 0.9); }
 

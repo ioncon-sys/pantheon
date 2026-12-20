@@ -302,12 +302,13 @@ Blackletter titles and god names (Grenze Gotisch), an angular technical face for
 | `--text` | `#F3EFE6` | Primary text (ivory) |
 | `--text-muted` | `#9AA0AB` | Secondary text |
 | `--gold` | `#D9A441` | Primary accent: level, XP, main actions, streak |
-| `--teal` | `#2FBFAE` | Done and progress (Aegean teal) |
+| `--teal` | `#2FBFAE` | Progress, rest and logged numbers (Aegean teal) |
+| `--bronze` | `#CD8A45` | Check marks: a done exercise, habit or set, and the session-complete stamp (Casey, 2026-12-20; was teal) |
 | `--ember` | `#E8643C` | Overdue and missed |
 | `--bolt` | `#FFE9A8` core, `#D9A441` glow | Level-up and rank-up lightning |
 | `--bolt-god` | `#BFF0FF` core, `#3DA9FF` glow, `#1B6BFF` outer | God-rank lightning only. The only blue in the app |
 
-Gold and teal sit opposite each other, so progress feels rewarding next to achievement. Ember is reserved for overdue only. Verify every text and control pairing meets WCAG AA contrast. Dark theme first; a light theme is out of scope for v1.
+Gold and teal sit opposite each other, so progress feels rewarding next to achievement. Check marks are polished bronze with a dark tick. Ember is reserved for overdue only. Verify every text and control pairing meets WCAG AA contrast. Dark theme first; a light theme is out of scope for v1.
 
 ### Type (Casey's rules of 2026-12-20; enforced by `tests/designRules.test.ts`)
 - **Two families, no more.** Cinzel 700 (Roman inscription capitals) for titles, section headings, god names and small labels. IBM Plex Sans (400, 600, 700) for everything you read or tap, and for numbers; its figures are tabular.

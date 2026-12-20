@@ -27,6 +27,7 @@ const pairs: [string, string, number][] = [
     ['text-muted', bg, 4.5],
     ['gold', bg, 4.5],
     ['teal', bg, 4.5],
+    ['bronze', bg, 4.5],
     ['ember', bg, 4.5],
   ]),
   ['text-faint', 'bg', 3], // inactive text only
@@ -36,7 +37,7 @@ const pairs: [string, string, number][] = [
   ['text-faint', 'bg-top', 3],
   ['line-strong', 'surface-2', 2.6], // inner edge on raised controls; the fill already differs from the page
   ['bg', 'gold', 4.5], // label on a gold button
-  ['bg', 'teal', 4.5], // tick on a teal checkbox
+  ['bronze-ink', 'bronze', 4.5], // tick on a bronze check box
 ];
 
 describe('palette contrast (WCAG AA)', () => {

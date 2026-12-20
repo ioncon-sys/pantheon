@@ -25,6 +25,9 @@
   --vol-4: #ffd24a;
   --gold: #e4b352;
   --teal: #3cc9b7;
+  /* Check marks: a done exercise, habit or set, and the session-complete stamp (Casey, 2026-12-20). */
+  --bronze: #cd8a45;
+  --bronze-ink: #1f1005;
   --ember: #f2744c;
   /* Chart series (dataviz validator: dark band, CVD and contrast all pass on --surface). */
   --chart-1: #24a797;

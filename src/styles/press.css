@@ -25,7 +25,7 @@ button, a[href], summary { -webkit-tap-highlight-color: transparent; touch-actio
 
 /* Check-off coins: the coin reacts, not the empty square around it */
 :is(.check, .habit-check)[data-press] { --press-ring: transparent; --press-tint: transparent; --press-scale: 0.86; }
-:is(.check, .habit-check)[data-press='down'] .check-box { box-shadow: inset 0 0 0 2px var(--teal), inset 0 0 0 999px rgb(60 201 183 / 0.45); color: var(--text); }
+:is(.check, .habit-check)[data-press='down'] .check-box { box-shadow: inset 0 0 0 2px var(--bronze), inset 0 0 0 999px rgb(205 138 69 / 0.45); color: var(--text); }
 /* A row's round arrow lights up with the row */
 [data-press='down'] > .disclose { background: var(--gold); color: #1d1406; }
 

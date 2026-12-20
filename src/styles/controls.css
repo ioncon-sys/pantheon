@@ -72,18 +72,18 @@
 }
 .check-box svg { width: 20px; height: 20px; }
 .check-box .tick-path { stroke-dasharray: 22; stroke-dashoffset: 0; opacity: 0.5; }
-@media (hover: hover) { .check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 1.5px var(--teal); color: var(--teal); } }
-.check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box { background: var(--teal); color: var(--bg); box-shadow: none; }
+@media (hover: hover) { .check:hover .check-box, .habit-check:hover .check-box { box-shadow: inset 0 0 0 1.5px var(--bronze); color: var(--bronze); } }
+.check[aria-checked='true'] .check-box, .habit-check[aria-checked='true'] .check-box { background: var(--bronze); color: var(--bronze-ink); box-shadow: none; }
 .check[aria-checked='true'] .tick-path, .habit-check[aria-checked='true'] .tick-path { opacity: 1; }
 .item[data-settled] .check-box { background: transparent; }
-.item[data-group] .check[aria-checked='true'] .check-box { background: var(--teal); }
+.item[data-group] .check[aria-checked='true'] .check-box { background: var(--bronze); }
 
-/* Check-off animation: press and pop, the tick draws, a ring bursts, the row glows teal and fades */
+/* Check-off animation: press and pop, the tick draws, a ring bursts, the row glows bronze and fades */
 @media (prefers-reduced-motion: no-preference) {
   .check-box[data-pop] { animation: check-pop 460ms cubic-bezier(0.3, 1.6, 0.5, 1); }
   .check-box[data-pop] .tick-path { animation: tick-draw 380ms 120ms var(--ease-out) both; }
-  .check-burst { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; box-shadow: 0 0 0 2px var(--teal); clip-path: none; pointer-events: none; animation: burst 650ms var(--ease-out) forwards; }
-  .row-flash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--teal) 28%, transparent), transparent 75%); animation: row-flash 900ms var(--ease-out) forwards; }
+  .check-burst { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; box-shadow: 0 0 0 2px var(--bronze); clip-path: none; pointer-events: none; animation: burst 650ms var(--ease-out) forwards; }
+  .row-flash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--bronze) 28%, transparent), transparent 75%); animation: row-flash 900ms var(--ease-out) forwards; }
   .item .item-name { transition: color 400ms var(--ease-out); }
 }
 @keyframes check-pop { 0% { transform: scale(0.78); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
@@ -94,9 +94,9 @@
 @media (prefers-reduced-motion: no-preference) { .check-burst, .row-flash { display: block; } }
 
 /* Session complete: a stamp at the top of the card */
-.group[data-complete] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 55%, transparent); }
-.stamp { display: flex; align-items: center; gap: var(--s2); margin: 0 var(--s4) var(--s3); padding: var(--s2) var(--s3); width: fit-content; color: var(--teal); font-size: var(--text-s); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: inset 0 0 0 1.5px var(--teal); clip-path: var(--plate-s); }
-.stamp-mark { width: 20px; height: 20px; display: grid; place-items: center; background: var(--teal); color: var(--bg); }
+.group[data-complete] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bronze) 55%, transparent); }
+.stamp { display: flex; align-items: center; gap: var(--s2); margin: 0 var(--s4) var(--s3); padding: var(--s2) var(--s3); width: fit-content; color: var(--bronze); font-size: var(--text-s); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: inset 0 0 0 1.5px var(--bronze); clip-path: var(--plate-s); }
+.stamp-mark { width: 20px; height: 20px; display: grid; place-items: center; background: var(--bronze); color: var(--bronze-ink); }
 .stamp-mark svg { width: 14px; height: 14px; }
 @media (prefers-reduced-motion: no-preference) {
   .stamp[data-fresh] { animation: stamp-in 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both; }
