@@ -21,6 +21,12 @@ A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, 
 - Follow the palette, type and motion rules in SPEC section 11. Check text contrast against WCAG AA.
 - Mobile-first, one-handed use, 44 px minimum tap targets, dark theme first, respect reduced-motion.
 - Self-host fonts. Avoid emoji as UI, default component-library looks and generic card grids.
+- **Type and spacing rules (Casey, 2026-12-20; SPEC section 11; enforced by `tests/designRules.test.ts`):**
+  - Two font families only: Cinzel for titles and labels, IBM Plex Sans for reading, controls and numbers. Never fall back to Inter, Roboto, Open Sans, Lato or system fonts.
+  - Font sizes come from the `--text-*` tokens (13, 14, 16, 20, 28, 40, 56, 72 px) and weights are 400, 600 or 700. No sizes or weights in between.
+  - Padding, margins and gaps come from the 8 px grid tokens (`--s*`, with 4, 12 and 20 as the only small steps). No one-off values such as 13 px.
+  - One gold filled button in view per screen. No soft drop shadows or glows outside the lightning celebration; use a fine line or a surface change.
+  - Check 390 px and 320 px wide, in both looks, before calling a screen done.
 - Take screenshots of key screens at phone width while building and compare them to the spec before calling a milestone done.
 - **Lightning celebrations are a signature feature** (SPEC section 10): gold-white lightning on every level-up, larger on each ascension to a new god, and the biggest, brightest **electric blue** lightning when Casey ascends to Zeus (level 35). Blue is reserved for that moment. Build it as polished SVG or canvas with a bright core and glow, not a cartoon sticker. Respect reduced-motion, cap flashing at 3 per second, and add a setting to turn flashing off.
 - **Home and Office toggle:** every session can be done at either location, using `variants.home` and `variants.office` from the seed file. Track progression separately per variant.

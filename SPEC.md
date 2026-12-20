@@ -259,7 +259,7 @@ Un-checking an item removes its XP. Late completion earns the same XP as on-time
 - XP needed to reach level n: `round(500 * (n - 1) ^ 1.86)`. Level 1 is 0 XP. (Started at 1.6; the calibration in `tests/calibration.test.ts` showed a perfect year reaching level 52, so the exponent was raised; with lifted-weight XP and PRs at a third of XP it is 1.86, landing a perfect year on level 34.)
 - Calibrate with a simulation: a year of near-perfect adherence should end around level 33 to 35, so the top rank is a real stretch goal. Adjust the exponent or XP values to hit that.
 - **Ranks are gods (decided).** Casey ascends through the pantheon: Hermes, The Swift (1-4) · Apollo, The Radiant (5-9) · Ares, The Warlike (10-14) · Hephaestus, The Forger (15-19) · Dionysus, The Unbound (20-24) · Poseidon, The Earth-Shaker (25-29) · Hades, The Unseen (30-34) · Zeus, King of the Gods (35+). Each god has a line emblem (winged sandal, sun, helmet, anvil, grapes, trident, bident, thunderbolt). Reaching a new god is an "ascension" (the rank-up celebration); reaching Zeus is the summit. Ranks live in `src/config/game.ts`.
-- God names are set in Cinzel, an inscriptional capital face, and nowhere else. The current god's emblem is gold; Zeus's is electric blue, the only blue in the app.
+- God names are set in Cinzel, an inscriptional capital face, shared only with titles and small labels (section 11, Type). The current god's emblem is gold; Zeus's is electric blue, the only blue in the app.
 - **Lightning celebrations (decided).**
   - **Every level-up:** lightning bolts strike across the screen in gold-white, about 1.2 seconds, skippable.
   - **Every rank-up** (new rank name): larger bolts, a bigger flash and a rank-title reveal, about 2 seconds.
@@ -288,7 +288,7 @@ Bar: premium, calm, confident. It must look designed, not generated. Avoid defau
 **Use all installed Claude Code skills, especially `frontend-design` for the visual language and `dataviz` for charts and stat tiles.**
 
 ### Theme: "Future medieval" (Casey, replacing Obsidian and Gold's look)
-Blackletter titles and god names (Grenze Gotisch), an angular technical face for everything else (Chakra Petch), cooler steel neutrals, parchment text, brass gold, chamfered plate corners instead of rounding, octagonal medallions, engraved small-caps labels. Colour meanings are unchanged. Implemented in `src/styles/theme.css` and the tokens.
+Blackletter titles and god names (Grenze Gotisch), an angular technical face for everything else (Chakra Petch), cooler steel neutrals, parchment text, brass gold, chamfered plate corners instead of rounding, octagonal medallions, engraved small-caps labels. Colour meanings are unchanged. Implemented in `src/styles/theme.css` and the tokens. The fonts named here were later replaced: the Type rules below are the current ones.
 
 ### Palette (tokens; meanings from Obsidian and Gold)
 | Token | Hex | Use |
@@ -307,10 +307,19 @@ Blackletter titles and god names (Grenze Gotisch), an angular technical face for
 
 Gold and teal sit opposite each other, so progress feels rewarding next to achievement. Ember is reserved for overdue only. Verify every text and control pairing meets WCAG AA contrast. Dark theme first; a light theme is out of scope for v1.
 
-### Type
-- Display and numerals: a refined serif (for example Fraunces or Cormorant Garamond) for level, rank, big numbers and headings.
-- UI text: a clean sans (for example Inter or similar). Use tabular numerals for weights and reps.
+### Type (Casey's rules of 2026-12-20; enforced by `tests/designRules.test.ts`)
+- **Two families, no more.** Cinzel 700 (Roman inscription capitals) for titles, section headings, god names and small labels. IBM Plex Sans (400, 600, 700) for everything you read or tap, and for numbers; its figures are tabular.
+- **No default faces.** Never Inter, Roboto, Open Sans, Lato, Arial, Helvetica or a system-font stack. The only fallbacks are the generic `serif` and `sans-serif`. Font families are named once, in `src/styles/tokens.css`.
+- **One size scale:** 13, 14, 16, 20, 28, 40, 56, 72 px (`--text-xs` to `--text-4xl`). Every font size is one of these tokens. Body is 16 regular; a heading is at least one clear step up and bold.
+- **Three weights:** 400 for reading, 600 for names and controls, 700 for headings and numbers. Nothing in between.
 - Self-host the fonts so the app works offline.
+
+### Spacing (Casey's rules of 2026-12-20; same test)
+- **8 px grid.** Padding, margins and gaps are multiples of 8, with 4, 12 and 20 as the only smaller steps (`--s1` to `--s16`). No one-off values. A value that has to differ carries a `space-ok:` comment saying why.
+- **Containers:** 16 px page gutter, 32 px between sections, 16 px inside a card, 16 px from a heading to its content (`--gutter`, `--section-gap`, `--card-pad`).
+- **Inside components:** 8 px between rows and controls, 4 px between a label and its value (`--stack-gap`, `--pair-gap`).
+- **One main button per screen.** Only one gold filled button is in view at a time (on the week it is the session to do next, see `leadSessionId`). Other actions are outlined. Rarely used actions (Skip, Change target) sit inside the opened exercise.
+- **No soft drop shadows or glows** on cards and buttons: depth comes from a fine line or a change of surface. The lightning celebration is the one exception.
 
 ### Layout and motion
 - Mobile-first, one-handed use, large tap targets (at least 44 px), bottom-anchored primary actions.
