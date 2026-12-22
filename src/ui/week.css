@@ -13,6 +13,7 @@
 .link { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-height: 24px; }
 .back { margin-top: var(--s2); font-size: var(--text-s); }
 .deload-word { color: var(--text); }
+.overdue-word { display: block; color: var(--ember); font-weight: 600; }
 
 .ring { position: relative; flex: none; }
 .ring svg { display: block; }

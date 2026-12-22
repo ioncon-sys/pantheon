@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { diffDays, isoWeekday, type LocalDate } from '../date/civil';
 import { dateRange, dayOfMonth, fullDate, shortMonth, shortWeekday } from '../date/format';
 import type { ProgramCalendar } from '../date/program';
@@ -7,7 +7,7 @@ import type { Standing } from '../config/game';
 import { foldEvents, locationKey } from '../week/events';
 import { countingFrom, isWarmUp } from '../week/season';
 import { planWeek } from '../week/plan';
-import { homeView, isPending, leadSessionId, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
+import { homeView, isPending, leadSessionId, SECTION_ORDER, type Filter, type ItemView, type SectionId, type SessionView } from '../week/views';
 import { backToBackWarnings, recoveryWarnings } from '../week/warnings';
 import { historyFor, targetFor, variantInfo, type VariantInfo } from '../week/targets';
 import type { LoggedSession, Target } from '../engine/progression';
@@ -144,7 +144,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   }
   const view = {
     ...computed,
-    sections: (['overdue', 'today', 'upcoming', 'missed', 'done'] as SectionId[])
+    sections: SECTION_ORDER
       .map((id) => ({
         id,
         sessions: computed.sections.flatMap((x) => x.sessions).filter((x) => (sticky.current.get(stickyId(x)) ?? x.section) === id),
@@ -152,6 +152,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
       .filter((x) => x.sessions.length),
   };
   const leadId = leadSessionId(view);
+  // With nothing filtered, today's workout and anything overdue lead the screen. Once a session or
+  // body area is picked, every result sits under the Showing bar that picked it.
+  const leads = (id: SectionId) => !view.weekEnded && filter.kind === 'all' && !area && (id === 'today' || id === 'overdue');
+  const overdueCount = fullSessions.filter((x) => x.section === 'overdue').length;
   const warnings = view.weekEnded ? [] : [...recoveryWarnings(plan, state, today), ...backToBackWarnings(plan, state, today)];
   const readOnly = view.weekEnded;
 
@@ -212,17 +216,70 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
   }, [review, seed, sets, calendar]);
   const openReview = () => reviewNo >= 1 && setReview(reviewWeek(seed, calendar, state, game, sets, reviewNo, today));
   const mondayCard = weekNo === currentWeek && isoWeekday(today) === 1 && currentWeek > 1 && dismissed !== currentWeek - 1;
-  const pick = (f: Filter) => {
-    setFilter(f);
-    const top = document.querySelector('.filters')?.getBoundingClientRect().top ?? 0;
-    if (top <= 0) document.querySelector('.wk-head')?.nextElementSibling?.scrollIntoView({ block: 'start' });
-  };
+  // Picking moves today's workout above or below the Showing bar, so the bar is brought back under the thumb.
+  const showingAt = useRef<HTMLDivElement>(null);
+  const shown = useRef({ filter, area });
+  useLayoutEffect(() => {
+    if (shown.current.filter === filter && shown.current.area === area) return;
+    shown.current = { filter, area };
+    showingAt.current?.scrollIntoView({ block: 'start' });
+  }, [filter, area]);
   const same = (a: Filter, b: Filter) => a.kind === b.kind && (a.kind !== 'session' || (b.kind === 'session' && a.sessionId === b.sessionId));
   const scope =
     filter.kind === 'all' ? 'this week' : filter.kind === 'today' ? 'today' : `in ${seed.sessions.find((x) => x.id === filter.sessionId)?.name}`;
   const areaName = area ? `${area === 'core' ? 'core' : `${area} body`} ` : '';
   const restNote = seed.weekly_schedule.find((d) => d.weekday === isoWeekday(today))?.rest_note;
   const upcoming = plan.sessions.filter((s) => s.scheduledDate > today);
+
+  const section = (sec: { id: SectionId; sessions: SessionView[] }) => {
+    const body = sec.sessions.map((s) => {
+      const picked = filter.kind === 'session';
+      const cardId = `${picked ? 'picked' : 'list'}:${weekNo}:${s.plan.template.id}`;
+      const cardOpen = openCards[cardId] ?? (picked || s.plan.scheduledDate === today);
+      return (
+      <SessionGroup
+        key={cardId}
+        s={s}
+        open={cardOpen}
+        onToggle={() => setOpenCards({ ...openCards, [cardId]: !cardOpen })}
+        today={today}
+        isDeload={plan.week.isDeload}
+        readOnly={readOnly}
+        warnings={warnings.filter((w) => w.then === s.plan.template.name)}
+        onMenu={(item, session) => setMenu({ item, session })}
+        extras={extras}
+        onLog={openLogger}
+        onStart={() => void transition('drop', () => setRunnerId(s.plan.template.id))}
+        lead={s.plan.template.id === leadId}
+        onChecked={(p) => setUndo({ plan: p, at: Date.now() })}
+      />
+      );
+    });
+    // Overdue and Done are dropdowns, unless one session was picked: then it is simply shown.
+    const foldable = filter.kind !== 'session' && !view.weekEnded && (sec.id === 'overdue' || (sec.id === 'done' && filter.kind === 'all'));
+    const isOpen = openSections[sec.id] ?? false;
+    return (
+      <section key={sec.id} className="section" data-id={sec.id}>
+        {foldable ? (
+          <>
+            <h2>
+              <button type="button" className="section-h fold-btn" aria-expanded={isOpen} aria-controls={`${sec.id}-list`} onClick={() => setOpenSections({ ...openSections, [sec.id]: !isOpen })}>
+                <span>{SECTION_TITLE[sec.id]} <span className="tnum">({sec.sessions.length})</span></span>
+                <span className="fold-label">{isOpen ? 'Hide' : 'Show'}</span>
+                <span className="disclose" aria-hidden><ChevronDown /></span>
+              </button>
+            </h2>
+            <Collapse open={isOpen} id={`${sec.id}-list`}>{body}</Collapse>
+          </>
+        ) : (
+          <>
+            <h2 className="section-h">{SECTION_TITLE[sec.id]}</h2>
+            {body}
+          </>
+        )}
+      </section>
+    );
+  };
 
   return (
     <>
@@ -245,6 +302,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
           <span> · {warmUp ? `Week 1 is ${dateRange(plan.week.start, plan.week.end)}` : dateRange(plan.week.start, plan.week.end)}</span>
           {plan.week.isDeload && <> · <span className="deload-word">Deload week</span></>}
           {!view.weekEnded && <span> · {view.minutesLeft > 0 ? `${view.minutesLeft} min ${areaName}left ${scope}` : `no ${areaName || 'work '}left ${scope}`}</span>}
+          {overdueCount > 0 && <span className="overdue-word">{overdueCount} overdue</span>}
         </p>
         <div className="head-status">
           <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}, ${Math.round((standing.intoLevel / standing.levelSpan) * 100)}% to level ${standing.level + 1}. Open Ascent`}>
@@ -288,191 +346,151 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
 
       {!welcomed && currentWeek <= 2 && weekNo === currentWeek && <Welcome onDismiss={() => setWelcomed(true)} />}
 
-      {showInstall && (
-        <div className="review-card">
-          <p><strong>Install Pantheon.</strong> In Safari, tap the Share button, then <strong>Add to Home Screen</strong>. It opens full screen, works offline, and keeps your log safer.</p>
-          <div className="btn-row"><button type="button" className="btn" onClick={() => setInstallDismissed(true)}>Got it</button></div>
-        </div>
-      )}
-
-      {showBackup && (
-        <div className="review-card backup-card">
-          <p><strong>{backedUp ? 'Two weeks since your last backup.' : 'No backup yet.'}</strong> Save your log, or turn on Sync in Settings.</p>
-          <div className="btn-row">
-            <button type="button" className="btn btn-accent btn-sm" onClick={() => void backUp('json', today).then((r) => r !== 'cancelled' && setBackedUp(lastBackup()))}>Back up</button>
-            <button type="button" className="btn btn-sm" onClick={() => setBackupSnoozed(today)}>Later</button>
-          </div>
-        </div>
-      )}
-
-      {saved && (
-        <div className="review-card saved-card" role="status">
-          <p className="saved-title tight">Week saved</p>
-          <p>A slow start, and every item done by the weekend. That is what the week as the unit is for.</p>
-        </div>
-      )}
-
       {injury && (
         <div className="review-card">
           <p><strong>{injury.days} days of pain.</strong> If it spreads down a leg, causes numbness, or isn't getting better, it's worth seeing a physiotherapist or doctor. Your loads will be waiting.</p>
         </div>
       )}
 
-      {fridayCheck && (
-        <div className="review-card">
-          <p><strong>Friday check.</strong> {openCount} {openCount === 1 ? 'item' : 'items'} left this week, about {full.minutesLeft} minutes.</p>
-        </div>
-      )}
-
-      {mondayCard && (
-        <div className="review-card">
-          <p><strong>New week.</strong> See how week {currentWeek - 1} went.</p>
-          <div className="item-actions">
-            <button type="button" className="btn btn-accent" onClick={openReview}>Week {currentWeek - 1} review</button>
-            <button type="button" className="btn" onClick={() => setDismissed(currentWeek - 1)}>Dismiss</button>
-          </div>
-        </div>
-      )}
-
-      {weekNo === currentWeek && WEIGH_DAY[seed.program.notifications.weigh_in_prompt.day] === isoWeekday(today) && !state.checkins.has(today) && weighSkipped !== today && (
-        <CheckIn points={checkInSeries(state)} today={today} week={currentWeek} variant="card" onDismiss={() => setWeighSkipped(today)} />
-      )}
-
-      {weekNo === currentWeek && <HabitStrip seed={seed} state={state} today={today} week={currentWeek} />}
-
-      <div className="showing" data-open={showOpen || undefined}>
-        <button type="button" className="fold-btn showing-btn" aria-expanded={showOpen} aria-controls="showing-panel" onClick={() => setShowOpen(!showOpen)}>
-          <span className="showing-k">Showing</span>
-          <span className="showing-pill">
-            <span className="showing-v">{filters.find((x) => same(x.f, filter))?.label ?? 'All'} · {AREAS.find((a) => a.area === area)?.label ?? 'Full body'}</span>
-            <span className="disclose" aria-hidden><ChevronDown /></span>
-          </span>
-        </button>
-        {showOpen && (
-          <div id="showing-panel" className="showing-panel">
-            <p className="mini-h" id="showing-s">Session</p>
-            <div className="showing-grid" role="group" aria-labelledby="showing-s">
-              {filters.map(({ f, label }) => (
-                <button key={label} type="button" className="chip" aria-pressed={same(f, filter)} onClick={() => pick(f)}>{label}</button>
-              ))}
-            </div>
-            <p className="mini-h" id="showing-a">Body area</p>
-            <div className="showing-grid" role="group" aria-labelledby="showing-a">
-              {AREAS.map((a) => (
-                <button key={a.label} type="button" className="chip" aria-pressed={area === a.area} onClick={() => setArea(a.area)}>{a.label}</button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-      {!view.weekEnded && (
-        <button type="button" className="left-switch" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
-          <span className="switch" aria-hidden /><span>Only what's left this week</span> <span className="left-n tnum">{openCount}</span>
-        </button>
-      )}
-
       {plan.week.isDeload && !view.weekEnded && (
         <p className="banner">Deload week. Half the sets, lighter loads, sprint reps halved. Recover so next week moves forward.</p>
       )}
 
+      {/* Shown once the log is read, so the workout never arrives late and pushes the rest down. */}
       {events !== undefined && (
-        <div className="sections">
-          {view.week.ratio === 1 && view.week.total > 0 && (
-            <div className="week-done" role="status">
-              <span className="week-done-seal" aria-hidden><Face id="first-week" earned /></span>
-              <div>
-                <p className="week-done-k">Week {weekNo} complete</p>
-                <p className="week-done-h">Every session is done.</p>
-                <p className="week-done-sub tnum">
-                  {game.streak > 0 ? `${game.streak}-week streak` : 'Streak starts when the week ends'}
-                  {multiplierFor(game.streak) > 1 ? ` · ×${multiplierFor(game.streak)} XP` : ''}
-                </p>
+        <>
+          <div className="sections">
+            {view.week.ratio === 1 && view.week.total > 0 && (
+              <div className="week-done" role="status">
+                <span className="week-done-seal" aria-hidden><Face id="first-week" earned /></span>
+                <div>
+                  <p className="week-done-k">Week {weekNo} complete</p>
+                  <p className="week-done-h">Every session is done.</p>
+                  <p className="week-done-sub tnum">
+                    {game.streak > 0 ? `${game.streak}-week streak` : 'Streak starts when the week ends'}
+                    {multiplierFor(game.streak) > 1 ? ` · ×${multiplierFor(game.streak)} XP` : ''}
+                  </p>
+                </div>
+              </div>
+            )}
+            {view.sections.filter((x) => leads(x.id)).map(section)}
+          </div>
+
+          {showInstall && (
+            <div className="review-card">
+              <p><strong>Install Pantheon.</strong> In Safari, tap the Share button, then <strong>Add to Home Screen</strong>. It opens full screen, works offline, and keeps your log safer.</p>
+              <div className="btn-row"><button type="button" className="btn" onClick={() => setInstallDismissed(true)}>Got it</button></div>
+            </div>
+          )}
+
+          {showBackup && (
+            <div className="review-card backup-card">
+              <p><strong>{backedUp ? 'Two weeks since your last backup.' : 'No backup yet.'}</strong> Save your log, or turn on Sync in Settings.</p>
+              <div className="btn-row">
+                <button type="button" className="btn btn-accent btn-sm" onClick={() => void backUp('json', today).then((r) => r !== 'cancelled' && setBackedUp(lastBackup()))}>Back up</button>
+                <button type="button" className="btn btn-sm" onClick={() => setBackupSnoozed(today)}>Later</button>
               </div>
             </div>
           )}
-          {view.sections.map((sec) => {
-            const body = sec.sessions.map((s) => {
-              const picked = filter.kind === 'session';
-              const cardId = `${picked ? 'picked' : 'list'}:${weekNo}:${s.plan.template.id}`;
-              const cardOpen = openCards[cardId] ?? (picked || s.plan.scheduledDate === today);
-              return (
-              <SessionGroup
-                key={s.plan.template.id}
-                s={s}
-                open={cardOpen}
-                onToggle={() => setOpenCards({ ...openCards, [cardId]: !cardOpen })}
-                today={today}
-                isDeload={plan.week.isDeload}
-                readOnly={readOnly}
-                warnings={warnings.filter((w) => w.then === s.plan.template.name)}
-                onMenu={(item, session) => setMenu({ item, session })}
-                extras={extras}
-                onLog={openLogger}
-                onStart={() => void transition('drop', () => setRunnerId(s.plan.template.id))}
-                lead={s.plan.template.id === leadId}
-                onChecked={(p) => setUndo({ plan: p, at: Date.now() })}
-              />
-              );
-            });
-            // Overdue and Done are dropdowns, unless one session was picked: then it is simply shown.
-            const foldable = filter.kind !== 'session' && !view.weekEnded && (sec.id === 'overdue' || (sec.id === 'done' && filter.kind === 'all'));
-            const isOpen = openSections[sec.id] ?? false;
-            return (
-              <section key={sec.id} className="section" data-id={sec.id}>
-                {foldable ? (
-                  <>
-                    <h2>
-                      <button type="button" className="section-h fold-btn" aria-expanded={isOpen} aria-controls={`${sec.id}-list`} onClick={() => setOpenSections({ ...openSections, [sec.id]: !isOpen })}>
-                        <span>{SECTION_TITLE[sec.id]} <span className="tnum">({sec.sessions.length})</span></span>
-                        <span className="fold-label">{isOpen ? 'Hide' : 'Show'}</span>
-                        <span className="disclose" aria-hidden><ChevronDown /></span>
-                      </button>
-                    </h2>
-                    <Collapse open={isOpen} id={`${sec.id}-list`}>{body}</Collapse>
-                  </>
-                ) : (
-                  <>
-                    <h2 className="section-h">{SECTION_TITLE[sec.id]}</h2>
-                    {body}
-                  </>
-                )}
-              </section>
-            );
-          })}
 
-          {view.sections.length === 0 && view.week.ratio !== 1 && (filter.kind !== 'today' || area || openCount === 0) && (
-            <div className="empty">
-              <p className="empty-h">{narrowed ? 'Nothing left here.' : 'Nothing here.'}</p>
-              <p className="muted">No {areaName}exercises {narrowed ? 'left ' : ''}{scope}.</p>
-              {openCount > 0 && (
-                <div className="btn-row">
-                  <button type="button" className="btn" onClick={() => { setFilter({ kind: 'all' }); setArea(undefined); }}>Show the whole week</button>
+          {saved && (
+            <div className="review-card saved-card" role="status">
+              <p className="saved-title tight">Week saved</p>
+              <p>A slow start, and every item done by the weekend. That is what the week as the unit is for.</p>
+            </div>
+          )}
+
+          {fridayCheck && (
+            <div className="review-card">
+              <p><strong>Friday check.</strong> {openCount} {openCount === 1 ? 'item' : 'items'} left this week, about {full.minutesLeft} minutes.</p>
+            </div>
+          )}
+
+          {mondayCard && (
+            <div className="review-card">
+              <p><strong>New week.</strong> See how week {currentWeek - 1} went.</p>
+              <div className="item-actions">
+                <button type="button" className="btn btn-accent" onClick={openReview}>Week {currentWeek - 1} review</button>
+                <button type="button" className="btn" onClick={() => setDismissed(currentWeek - 1)}>Dismiss</button>
+              </div>
+            </div>
+          )}
+
+          {weekNo === currentWeek && WEIGH_DAY[seed.program.notifications.weigh_in_prompt.day] === isoWeekday(today) && !state.checkins.has(today) && weighSkipped !== today && (
+            <CheckIn points={checkInSeries(state)} today={today} week={currentWeek} variant="card" onDismiss={() => setWeighSkipped(today)} />
+          )}
+
+          {weekNo === currentWeek && <HabitStrip seed={seed} state={state} today={today} week={currentWeek} />}
+
+          <div ref={showingAt} aria-hidden />
+          <div className="showing" data-open={showOpen || undefined}>
+            <button type="button" className="fold-btn showing-btn" aria-expanded={showOpen} aria-controls="showing-panel" onClick={() => setShowOpen(!showOpen)}>
+              <span className="showing-k">Showing</span>
+              <span className="showing-pill">
+                <span className="showing-v">{filters.find((x) => same(x.f, filter))?.label ?? 'All'} · {AREAS.find((a) => a.area === area)?.label ?? 'Full body'}</span>
+                <span className="disclose" aria-hidden><ChevronDown /></span>
+              </span>
+            </button>
+            {showOpen && (
+              <div id="showing-panel" className="showing-panel">
+                <p className="mini-h" id="showing-s">Session</p>
+                <div className="showing-grid" role="group" aria-labelledby="showing-s">
+                  {filters.map(({ f, label }) => (
+                    <button key={label} type="button" className="chip" aria-pressed={same(f, filter)} onClick={() => setFilter(f)}>{label}</button>
+                  ))}
                 </div>
-              )}
-            </div>
+                <p className="mini-h" id="showing-a">Body area</p>
+                <div className="showing-grid" role="group" aria-labelledby="showing-a">
+                  {AREAS.map((a) => (
+                    <button key={a.label} type="button" className="chip" aria-pressed={area === a.area} onClick={() => setArea(a.area)}>{a.label}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          {!view.weekEnded && (
+            <button type="button" className="left-switch" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
+              <span className="switch" aria-hidden /><span>Only what's left this week</span> <span className="left-n tnum">{openCount}</span>
+            </button>
           )}
 
-          {view.sections.length === 0 && filter.kind === 'today' && !area && openCount > 0 && view.week.ratio !== 1 && (
-            <div className="empty">
-                <>
-                  <p className="empty-h">Rest day.</p>
-                  {restNote && <p className="muted">{restNote}</p>}
-                  {upcoming.length > 0 && (
-                    <>
-                      <p className="empty-sub">Or get ahead</p>
-                      <ul className="empty-list">
-                        {upcoming.map((s) => (
-                          <li key={s.template.id}>
-                            <button type="button" className="chip" onClick={() => pick({ kind: 'session', sessionId: s.template.id })}>{s.template.name}</button>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </>
-            </div>
-          )}
-        </div>
+          <div className="sections">
+            {view.sections.filter((x) => !leads(x.id)).map(section)}
+
+            {view.sections.length === 0 && view.week.ratio !== 1 && (filter.kind !== 'today' || area || openCount === 0) && (
+              <div className="empty">
+                <p className="empty-h">{narrowed ? 'Nothing left here.' : 'Nothing here.'}</p>
+                <p className="muted">No {areaName}exercises {narrowed ? 'left ' : ''}{scope}.</p>
+                {openCount > 0 && (
+                  <div className="btn-row">
+                    <button type="button" className="btn" onClick={() => { setFilter({ kind: 'all' }); setArea(undefined); }}>Show the whole week</button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view.sections.length === 0 && filter.kind === 'today' && !area && openCount > 0 && view.week.ratio !== 1 && (
+              <div className="empty">
+                  <>
+                    <p className="empty-h">Rest day.</p>
+                    {restNote && <p className="muted">{restNote}</p>}
+                    {upcoming.length > 0 && (
+                      <>
+                        <p className="empty-sub">Or get ahead</p>
+                        <ul className="empty-list">
+                          {upcoming.map((s) => (
+                            <li key={s.template.id}>
+                              <button type="button" className="chip" onClick={() => setFilter({ kind: 'session', sessionId: s.template.id })}>{s.template.name}</button>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       {undo && (

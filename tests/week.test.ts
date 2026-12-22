@@ -97,10 +97,11 @@ describe('home view', () => {
     expect(sectionsOf(view(1, '2026-12-01'))).toEqual({ today: ['lower_b'], upcoming: ['upper_b', 'lower_a', 'upper_a', 'sprints_core'] });
   });
 
-  it('on Wed 2 Dec an untouched Lower B is overdue by one day and pinned first', () => {
+  it('on Wed 2 Dec an untouched Lower B is overdue by one day, straight after today\'s workout', () => {
     const v = view(1, '2026-12-02');
     expect(sectionsOf(v)).toEqual({ overdue: ['lower_b'], today: ['upper_b'], upcoming: ['lower_a', 'upper_a', 'sprints_core'] });
-    expect(v.sections[0]!.sessions[0]!.daysLate).toBe(1);
+    expect(v.sections.map((x) => x.id)).toEqual(['today', 'overdue', 'upcoming']);
+    expect(v.sections[1]!.sessions[0]!.daysLate).toBe(1);
   });
 
   it('on Mon 7 Dec, looking back at week 1, unchecked items are missed', () => {
@@ -203,7 +204,7 @@ describe('the live calendar: week 1 from Fri 1 Jan to Sun 10 Jan 2027', () => {
   it('case 2: on Wed 6 Jan an untouched Lower B is one day overdue; on Mon 11 Jan it is missed', () => {
     const wed = liveView('2027-01-06');
     expect(sectionsOf(wed).overdue).toEqual(['upper_a', 'lower_b']);
-    expect(wed.sections[0]!.sessions.find((s) => s.plan.template.id === 'lower_b')!.daysLate).toBe(1);
+    expect(wed.sections.find((x) => x.id === 'overdue')!.sessions.find((s) => s.plan.template.id === 'lower_b')!.daysLate).toBe(1);
     const monday = liveView('2027-01-11');
     expect(monday.weekEnded).toBe(true);
     expect(item(monday, 'w1:lb_2a').timing).toEqual({ kind: 'missed' });
@@ -225,7 +226,7 @@ describe('the one main Start button', () => {
   it("belongs to today's session, ahead of overdue ones that sit folded shut", () => {
     // Wednesday of week 1: Monday's and Tuesday's sessions are overdue, Wednesday's is today.
     const v = view(1, '2026-12-03');
-    expect(v.sections[0]!.id).toBe('overdue');
+    expect(v.sections.map((x) => x.id).slice(0, 2)).toEqual(['today', 'overdue']);
     expect(leadSessionId(v)).toBe(v.sections.find((x) => x.id === 'today')!.sessions[0]!.plan.template.id);
   });
 

@@ -100,7 +100,7 @@ At the end of Sunday (local), any `pending` item becomes `missed`. Default behav
 - The arrows either side of the week number move to the previous or next week: the old week is pushed off, the new one slides in, runs slightly past centre and locks into place, and the week title gives a small click. Off with reduced motion.
 - **Filter bar** (segmented, sticky, horizontally scrollable): `All` · `Today` · `Upper A` · `Lower B` · `Upper B` · `Lower A` · `Sprints`.
   - **Session chip**: shows only that session's items for the current week.
-  - **All**: shows every session for the week, grouped by session, ordered by scheduled date. Overdue items and sessions are pinned to the top in a clearly marked "Overdue" section, then "Today", then "Coming up", then "Done" (collapsed).
+  - **All**: shows every session for the week, grouped by session, ordered by scheduled date. "Today" comes first, at the very top of the screen above the cards, daily habits and filter bar (Casey, 2026-12-22), then a clearly marked "Overdue" section (folded), then, below the filter bar, "Coming up" and "Done" (collapsed). The header counts what is overdue in ember. Picking a session or body area puts every result under the filter bar.
   - **Today**: shows today's scheduled session plus anything overdue. On rest days it shows habits and a "do a session early" shortcut.
 - Each session card shows: name, scheduled day, location (Home or Office), progress (e.g. 5 of 8), estimated minutes remaining.
 

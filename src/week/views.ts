@@ -66,7 +66,8 @@ function sectionFor(items: readonly ItemView[], scheduled: LocalDate, today: Loc
   return scheduled === today ? 'today' : 'upcoming';
 }
 
-const ORDER: SectionId[] = ['overdue', 'today', 'upcoming', 'missed', 'done'];
+/** Today's workout leads; what is overdue comes straight after it. */
+export const SECTION_ORDER: SectionId[] = ['today', 'overdue', 'upcoming', 'missed', 'done'];
 
 export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, filter: Filter, { area, leftOnly = false }: Narrow = {}): HomeView {
   const weekEnded = today > plan.week.end;
@@ -105,7 +106,7 @@ export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, fil
   });
 
   return {
-    sections: ORDER.map((id) => ({ id, sessions: visible.filter((s) => s.section === id) })).filter((x) => x.sessions.length),
+    sections: SECTION_ORDER.map((id) => ({ id, sessions: visible.filter((s) => s.section === id) })).filter((x) => x.sessions.length),
     week: completion(everything),
     essentials: completion(everything.filter((v) => v.plan.template.priority === 1)),
     minutesLeft: visible.reduce((sum, s) => sum + s.minutesLeft, 0),
@@ -115,7 +116,7 @@ export function homeView(plan: WeekPlan, state: WeekState, today: LocalDate, fil
 
 /**
  * The one session whose Start button is the screen's main (gold) action: a session already begun,
- * else today's, else the first one still open in the order shown (overdue, then later).
+ * else today's, else the first one still open in the order shown (overdue, then coming up).
  * Today's comes before overdue ones because the Overdue section starts folded shut, and the main
  * action should be in view. Every other Start is a quieter button, so a view never has two.
  */
