@@ -5,6 +5,7 @@ import type { WeekOutcome } from '../game/xp';
 import type { YearWeek } from '../program/yearMap';
 import { ChevronLeft, ChevronRight } from './Icons';
 import { WeekLines, type WeekFacts } from './WeekDetail';
+import { WeekMark } from './WeekMark';
 
 /** The painting's size, and the switchback path painted on it, base to temple steps. */
 const W = 870;
@@ -167,7 +168,7 @@ export function Olympus({ weeks, facts, outcomes, selected, onSelect }: Props) {
 
       <ul className="oly-key" aria-label="Key">
         <li><i data-state="done" aria-hidden />Complete <b className="tnum">{done}</b></li>
-        <li><i data-state="missed" aria-hidden />Missed <b className="tnum">{missed}</b></li>
+        <li><WeekMark outcome="broken" />Missed <b className="tnum">{missed}</b></li>
         <li><i data-state="current" aria-hidden />Week <b className="tnum">{current}</b></li>
       </ul>
 

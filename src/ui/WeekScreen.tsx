@@ -249,8 +249,10 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         <div className="head-status">
           <button type="button" className="god-chip" style={{ viewTransitionName: 'god-standing' }} onClick={onOpenAscent} aria-label={`${standing.god.name}, level ${standing.level}, ${Math.round((standing.intoLevel / standing.levelSpan) * 100)}% to level ${standing.level + 1}. Open Ascent`}>
             <span className="god-chip-mark"><Emblem god={standing.god.id} size={32} /></span>
-            <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
-            <span className="god-chip-meter" aria-hidden><span style={{ width: `${Math.min(100, (standing.intoLevel / standing.levelSpan) * 100)}%` }} /></span>
+            <span className="god-chip-body">
+              <span className="god-chip-text"><span className="god-name">{standing.god.name}</span><span className="tnum">Level {standing.level}</span></span>
+              <span className="god-chip-meter" aria-hidden><span style={{ width: `${Math.min(100, (standing.intoLevel / standing.levelSpan) * 100)}%` }} /></span>
+            </span>
             <ChevronRight />
           </button>
           <p className="head-streak tnum" data-on={game.streak > 0 || undefined}>
@@ -268,7 +270,7 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
             <button type="button" className="btn btn-sm" onClick={() => setPassOpen(true)}><Shield /> Sick or hurt</button>
           )}
           {reviewNo >= 1 && !mondayCard && (
-            <button type="button" className="btn btn-sm review-btn" onClick={openReview}><Scroll /> Week {reviewNo} review <ChevronRight /></button>
+            <button type="button" className="btn btn-sm" onClick={openReview}><Scroll /> Week {reviewNo} review</button>
           )}
         </div>
       </header>
@@ -364,8 +366,8 @@ export function WeekScreen({ seed, calendar, today, standing, events, game, sets
         )}
       </div>
       {!view.weekEnded && (
-        <button type="button" className="chip left-chip" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
-          <span className="switch" aria-hidden /><span>Only what's left<span className="left-long"> this week</span></span> <span className="left-n tnum">{openCount}</span>
+        <button type="button" className="left-switch" role="switch" aria-checked={leftOnly} onClick={() => setLeftOnly(!leftOnly)}>
+          <span className="switch" aria-hidden /><span>Only what's left this week</span> <span className="left-n tnum">{openCount}</span>
         </button>
       )}
 

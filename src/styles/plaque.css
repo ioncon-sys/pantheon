@@ -22,19 +22,19 @@
 html[data-plaque] {
   /* ---------- The frame ---------- */
   .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close,
-  .fold-btn, .section .fold-btn, .god-chip, .toggle, .select, .runner-jump, .wd-week, .icon-btn, .stepper-btn {
+  .fold-btn, .section .fold-btn, .god-chip, .toggle, .select, .runner-jump, .icon-btn, .stepper-btn {
     border: var(--pq-b) solid transparent; border-image: url('../assets/plaque/frame.svg') 18 / var(--pq-b) round;
     border-radius: var(--pq-r); clip-path: none;
     background: var(--pq-panel) padding-box; box-shadow: var(--pq-drop), var(--pq-well);
     color: var(--pq-ink); text-shadow: var(--pq-emboss);
   }
   /* Small squares carry a finer band */
-  .icon-btn, .stepper-btn, .wd-week, .pick { --pq-b: 7px; --pq-r: 3px; }
+  .icon-btn, .stepper-btn, .pick { --pq-b: 7px; --pq-r: 3px; }
 
   /* Chosen: the frame brightens and the panel is lit */
   .chip[aria-pressed='true'], .seg-btn[aria-checked='true'], .pick[aria-checked='true'], .sheet-btn[aria-checked='true'], .sheet-btn[aria-pressed='true'],
-  .left-chip[aria-checked='true'], .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
-  .wd-week[aria-current='page'], .runner-jump[data-state='current'] {
+  .toggle[aria-checked='true'], .showing[data-open] .showing-btn,
+  .runner-jump[data-state='current'] {
     border-image-source: url('../assets/plaque/frame-on.svg');
     background: var(--pq-panel-on) padding-box; box-shadow: var(--pq-drop), var(--pq-well);
     color: var(--pq-ink-on);
@@ -50,9 +50,6 @@ html[data-plaque] {
     border-image-source: url('../assets/plaque/frame-off.svg'); opacity: 1;
     background: var(--pq-panel-off) padding-box; box-shadow: var(--pq-drop); color: var(--pq-ink-off); text-shadow: none;
   }
-  .wd-week[data-outcome='complete'], .wd-week[data-outcome='paused'] { box-shadow: var(--pq-drop), inset 0 -3px 0 var(--bronze); }
-  .wd-week[data-outcome='broken']::after { height: 3px; }
-  .wd-week[data-current] { border-image-source: url('../assets/plaque/frame-on.svg'); color: var(--pq-ink-on); }
 
   /* ---------- The lettering: inscription capitals, centred on the panel ---------- */
   .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .section .fold-btn {
@@ -73,12 +70,11 @@ html[data-plaque] {
   /* Icon plaques */
   .icon-btn { width: 48px; height: 48px; padding: 0; }
   .stepper-btn { width: var(--tap); height: var(--tap); padding: 0; }
-  .wd-week { min-width: 48px; height: 48px; padding: 0.09em 4px 0; }
   .god-chip { min-height: 56px; padding: 0 var(--s2); }
   .select { min-height: 48px; padding-block: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23e4b352' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 5px center / 18px padding-box, var(--pq-panel) padding-box; }
 
   /* ---------- Pressed: the plaque sinks a little; the band of light covers the frame too ---------- */
-  :is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .god-chip, .toggle, .runner-jump, .wd-week, .icon-btn, .stepper-btn) {
+  :is(.btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close, .fold-btn, .god-chip, .toggle, .runner-jump, .icon-btn, .stepper-btn) {
     &[data-press] { --press-scale: 0.97; }
     &[data-press='down'] { box-shadow: var(--pq-drop), inset 0 0 0 999px rgb(255 226 150 / 0.1) !important; translate: 0 1px; }
     &[data-press]::before { inset: calc(-1 * var(--pq-b)); border-radius: var(--pq-r); }
@@ -89,14 +85,12 @@ html[data-plaque] {
   .god-chip-meter { background: rgb(0 0 0 / 0.5); }
   .god-chip-meter > span { background: var(--gold); }
   .head-actions > * { flex: 1 1 auto; }
-  .head-actions > .review-btn { flex-basis: 100%; }
   .btn-log > svg { display: none; }
   .btn-primary:disabled { background: var(--pq-panel-off) padding-box; }
 
   /* ---------- Fit: wording stays inside its panel ---------- */
   .select { padding-inline: 8px 24px; font-weight: 700; color: var(--pq-ink); }
   a.btn, a.btn-primary { text-decoration: none; }
-  .wd-week small { top: -1px; right: 1px; color: var(--pq-ink); text-shadow: none; }
   /* Narrow phones: tighter letters before anything is cut off */
   @media (max-width: 350px) {
     .btn, .btn-primary, .chip, .sheet-btn, .fold-btn, .section .fold-btn, .showing-v { letter-spacing: 0.02em; }

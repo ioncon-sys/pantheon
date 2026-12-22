@@ -106,7 +106,7 @@
 /* Habits */
 .habit { grid-template-columns: 60px 1fr; }
 .habit-name { display: grid; grid-template-columns: 1fr auto; gap: var(--s3); align-items: center; padding-right: var(--s3); }
-.habit-label { display: flex; justify-content: space-between; gap: var(--s2); align-items: baseline; }
+.habit-label { display: flex; justify-content: space-between; gap: var(--s2); align-items: center; }
 
 /* Folds: "Done" sessions, "more if time allows", chart tables */
 .fold-btn { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s3) 0 var(--s4); background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); clip-path: var(--plate-s); cursor: pointer; list-style: none; }
@@ -181,9 +181,10 @@ details[open] > .fold-btn svg:last-child { transform: rotate(180deg); }
 .runner .rest-inline .rest-time { font-size: var(--text-xl); line-height: 1; }
 
 
-/* XP through the current level, along the bottom edge of the god chip */
+/* XP through the current level, on its own line under the god's name */
 .god-chip { position: relative; }
-.god-chip-meter { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 3px; background: var(--line); }
+.god-chip-body { display: grid; gap: var(--s1); }
+.god-chip-meter { height: 4px; }
 .god-chip-meter > span { display: block; height: 100%; background: var(--gold); }
 
 /* Compact header: status row */

@@ -100,13 +100,13 @@ export function ItemRow({ view, info, target, history, location, isDeload, today
             {done && t.label && <span className="item-label tnum">{t.label} </span>}{plan.rx.exercise}
           </span>
           <span className="item-rx tnum">
-            {formatRx(plan, isDeload)}
-            {t.priority !== 1 && <span> · {PRIORITY_LABEL[t.priority]}</span>}
+            <span>{formatRx(plan, isDeload)}</span>
+            {t.priority !== 1 && <span>{PRIORITY_LABEL[t.priority]}</span>}
           </span>
           {done && log ? (
             <span className="item-target tnum" data-kind="logged"><span className="item-k">Logged</span> {loggedLine(log.sets, info, sprint)}</span>
           ) : (
-            target && !settled && (
+            target && !settled && !(done && target.status === 'find_start') && (
               <span className="item-target tnum" data-kind={target.status}>
                 {target.status === 'find_start' ? (info.mode === 'load' ? 'Find your starting weight' : 'First time: set your baseline') : <><span className="item-k">Target</span> {targetLine(target, info)}</>}
                 {tag && <span className="item-tag" data-flag={target.flags[0]}>{tag}</span>}

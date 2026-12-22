@@ -241,7 +241,7 @@ export function App() {
               today={today}
               climb={<Olympus weeks={year} facts={weekFacts} outcomes={new Map(game.weeks.map((w) => [w.week, w.outcome]))} selected={pickedWeek ?? weekNo} onSelect={setPickedWeek} />}
             />
-            <YearMap weeks={year} facts={weekFacts} selected={pickedWeek ?? weekNo} onSelect={setPickedWeek} />
+            <YearMap weeks={year} facts={weekFacts} outcomes={new Map(game.weeks.map((w) => [w.week, w.outcome]))} selected={pickedWeek ?? weekNo} onSelect={setPickedWeek} />
           </>
         )}
         {tab === 'settings' && (

@@ -11,7 +11,7 @@ button, a[href], summary { -webkit-tap-highlight-color: transparent; touch-actio
 /* Already gold: go pale instead, so the change still shows */
 :is(.btn-primary, .pill-gold)[data-press] { --press-ring: #fff3cf; --press-tint: rgb(255 250 232 / 0.5); --press-scale: 0.96; }
 /* Wide rows: tint and a slight press, so the text doesn't jump */
-:is(.group-head, .item-head, .habit-name, .fold-btn, .left-chip, .setting, .ascent-btn, .pr-medal-head)[data-press] { --press-scale: 0.985; }
+:is(.group-head, .item-head, .habit-name, .fold-btn, .left-switch, .setting, .ascent-btn, .pr-medal-head)[data-press] { --press-scale: 0.985; }
 :is(.group-head, .item-head, .habit-name)[data-press] { --press-tint: rgb(228 179 82 / 0.2); --press-ring: transparent; }
 
 [data-press='down'] {

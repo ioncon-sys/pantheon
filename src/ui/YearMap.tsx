@@ -1,10 +1,13 @@
 import { dateRange, shortMonth } from '../date/format';
 import type { YearWeek } from '../program/yearMap';
+import type { WeekOutcome } from '../game/xp';
 import { describeWeek, shareDone, WeekLines, type WeekFacts } from './WeekDetail';
+import { WeekMark } from './WeekMark';
 
 interface Props {
   weeks: YearWeek[];
   facts: WeekFacts;
+  outcomes: ReadonlyMap<number, WeekOutcome>;
   /** The week whose plan shows below; shared with the climb picture. */
   selected: number;
   onSelect: (week: number) => void;
@@ -22,7 +25,7 @@ function byMonth(weeks: YearWeek[]) {
   return rows;
 }
 
-export function YearMap({ weeks, facts, selected, onSelect }: Props) {
+export function YearMap({ weeks, facts, outcomes, selected, onSelect }: Props) {
   const { currentWeek, completion } = facts;
   const sel = weeks.find((w) => w.number === selected) ?? weeks[0]!;
   const rows = byMonth(weeks);
@@ -61,6 +64,7 @@ export function YearMap({ weeks, facts, selected, onSelect }: Props) {
                 {w.isDeload && <span className="ym-tag">Deload</span>}
                 {w.isReviewWeek && <span className="ym-tag">Review</span>}
                 {done(w) !== undefined && <span className="ym-done" style={{ width: `${Math.round(done(w)! * 100)}%` }} aria-hidden />}
+                <WeekMark outcome={outcomes.get(w.number)} />
               </button>
             ))}
           </div>
@@ -69,6 +73,8 @@ export function YearMap({ weeks, facts, selected, onSelect }: Props) {
 
       <ul className="ym-key" aria-label="Key">
         <li><i className="sw sw-current" aria-hidden />This week</li>
+        <li><WeekMark outcome="complete" />Complete</li>
+        <li><WeekMark outcome="broken" />Missed</li>
         <li><i className="sw sw-deload" aria-hidden />Deload</li>
         <li><i className="sw sw-review" aria-hidden />Year review</li>
         {completion && <li><i className="sw sw-done" aria-hidden />Share done</li>}

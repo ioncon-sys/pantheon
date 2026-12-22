@@ -383,9 +383,9 @@
 .habit-moves { grid-column: 1 / -1; }
 .habit-moves .habit-open { margin: 0 var(--s3) var(--s3); clip-path: none; background: var(--bg); }
 
-/* Backup reminder: one compact row */
-.backup-card { grid-template-columns: 1fr auto; align-items: center; padding: var(--s3); gap: var(--s3); }
-.backup-card .btn-row { margin: 0; flex-wrap: nowrap; }
+/* Backup reminder: the words get the full width, the two buttons share the line below */
+.backup-card .btn-row { flex-wrap: nowrap; }
+.backup-card .btn { flex: 1; }
 /* Daily habits: thinner rows */
 .habits { margin-top: var(--s3); }
 .habits .habit { grid-template-columns: 52px 1fr; }

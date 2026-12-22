@@ -74,9 +74,6 @@ body {
 .seg { gap: var(--s2); }
 
 /* "Only what's left" and the log button on each row carry the gold */
-.left-chip[aria-checked='true'] { background: color-mix(in srgb, var(--gold) 22%, var(--surface-2)); box-shadow: inset 0 0 0 1.5px var(--gold); }
-.left-chip[aria-checked='true'] .switch { background: var(--bronze); box-shadow: none; }
-.left-chip[aria-checked='true'] .switch::after { transform: translateX(14px); background: var(--bg); }
 .item-quick .btn-log, .btn.btn-accent { box-shadow: inset 0 0 0 1.5px var(--gold); }
 
 /* Overdue and Done dropdowns: full-width pills, Overdue in ember */
@@ -120,7 +117,7 @@ body {
 /* Everything around the medallions is rounded */
 .welcome, .week-done { box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.08), inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent); }
 .review-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); }
-.wd-week, .runner-jump, .ym-cell { clip-path: none; border-radius: 10px; }
+.runner-jump, .ym-cell { clip-path: none; border-radius: 10px; }
 .rest { clip-path: none; border-radius: 18px; }
 .undo-bar, .pr-toast { clip-path: none; border-radius: 18px; }
 
@@ -139,7 +136,6 @@ body { font-size: var(--text-m); }
 /* Refinements */
 .group::before { opacity: 0.38; background-size: 12px 9px; height: 9px; }
 .wk-head::after { opacity: 0.35; background-size: 12px 9px; height: 9px; }
-.god-chip-meter { left: 18px; right: 18px; bottom: 5px; border-radius: 2px; overflow: hidden; }
 .tab { box-shadow: none; background: transparent; }
 .tab:not([aria-current='page']) { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
 .runner-seg { border-radius: 4px; }

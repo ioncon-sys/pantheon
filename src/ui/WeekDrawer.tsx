@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { shortMonth } from '../date/format';
 import type { ProgramWeek } from '../date/program';
 import type { WeekResult } from '../game/xp';
+import { WeekMark } from './WeekMark';
 
 interface Props {
   weeks: ProgramWeek[];
@@ -25,33 +26,39 @@ export function WeekDrawer({ weeks, current, selected, outcomes, onPick }: Props
   let i = 0;
   return (
     <nav className="wd" aria-label="Jump to a week">
-      <p className="wd-hint">Jump to any week. Gold is this week, a solid bronze bar means the week was completed, a broken ember bar means it was missed, and D marks a deload.</p>
-      {rows.map((r) => (
-        <div className="wd-row" key={r.key}>
-          <span className="wd-month">{r.label}</span>
-          <div className="wd-weeks">
+      <ul className="ym-key" aria-label="Key">
+        <li><i className="sw sw-current" aria-hidden />This week</li>
+        <li><WeekMark outcome="complete" />Complete</li>
+        <li><WeekMark outcome="broken" />Missed</li>
+        <li><i className="sw sw-deload" aria-hidden />Deload</li>
+      </ul>
+      <div className="ym">
+        {rows.map((r) => (
+          <div className="ym-row" key={r.key}>
+            <span className="ym-month">{r.label}</span>
             {r.weeks.map((w) => {
               const o = w.number <= current ? outcome(w.number) : undefined;
               return (
                 <button
                   key={w.number}
                   type="button"
-                  className="wd-week tnum"
+                  className="ym-cell"
                   style={{ '--i': i++ } as CSSProperties}
                   data-current={w.number === current || undefined}
-                  data-outcome={o}
+                  data-deload={w.isDeload || undefined}
                   aria-current={w.number === selected ? 'page' : undefined}
                   aria-label={`Week ${w.number}${w.isDeload ? ', deload' : ''}${o ? `, ${OUTCOME[o]}` : ''}${w.number === current ? ', this week' : ''}`}
                   onClick={() => onPick(w.number)}
                 >
-                  {w.number}
-                  {w.isDeload && <small aria-hidden>D</small>}
+                  <span className="ym-num tnum">{w.number}</span>
+                  {w.isDeload && <span className="ym-tag">Deload</span>}
+                  <WeekMark outcome={o} />
                 </button>
               );
             })}
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </nav>
   );
 }

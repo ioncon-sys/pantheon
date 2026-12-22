@@ -21,7 +21,6 @@
 .sheet-close { display: flex; width: 100%; }
 /* Chips share a row equally, so they keep a small side padding and let the grid set the width */
 .chip { padding-inline: var(--s2); }
-.left-chip { padding-inline: var(--s4); }
 /* Icon + label: icon is 18px, sits on the label's centre line, and its side is 4px tighter */
 :is(.btn, .btn-primary, .seg-btn, .sheet-btn, .chip, .deck-next) > svg { width: 18px; height: 18px; flex: none; margin: calc(-1 * var(--cap-fix)) 0 0; }
 /* A switch or a count inside a button is part of the same centred group */
@@ -117,11 +116,14 @@
   .showing-panel { animation: showing-in 220ms var(--ease-out) both; transform-origin: 50% 0; }
   @keyframes showing-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
 }
-.left-chip { width: 100%; margin-top: var(--s3); }
+
+/* A switch is a setting, not a button: a plain row, so the framed plaques stay for things you press to go somewhere */
+.left-switch { width: 100%; min-height: var(--tap); margin-top: var(--s2); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s3); text-align: left; font-size: var(--text-s); font-weight: 600; color: var(--text); }
+.left-switch > .switch { order: 3; }
 
 /* ---------- Every button is square-cornered: one small radius, no pills ---------- */
 .btn, .btn-primary, .sheet-close, .sheet-btn, .chip, .seg-btn, .pick, .rest-btn, .celebrate-skip, .deck-next, .deck-close,
-.god-chip, .fold-btn, .section .fold-btn, .toggle, .select, .stepper, .wd-week, .runner-jump { border-radius: var(--brick-r); }
+.god-chip, .fold-btn, .section .fold-btn, .toggle, .select, .stepper, .runner-jump { border-radius: var(--brick-r); }
 .tabs { border-radius: 16px; }
 .tab, .tab:not([aria-current='page']), .tab[aria-current='page'] { border-radius: var(--brick-r); }
 .left-n, .deck-chip, .xp-gain { border-radius: 6px; }
@@ -133,5 +135,4 @@
 .showing-btn > .showing-k { padding-top: 0.16em; }
 .showing-v { padding-top: var(--cap-fix); line-height: 1; }
 .week-title-btn { padding-bottom: 0.06em; }
-.wd-week { padding-top: 0.09em; line-height: 1; }
 button.ym-cell { display: grid; place-content: center; justify-items: center; align-content: center; text-align: center; padding: 0.09em 4px 0; gap: 4px; }
