@@ -172,7 +172,6 @@ details.section[open] > summary::after { transform: rotate(-135deg); }
 /* Targets on item rows */
 .item-target { display: block; margin-top: 4px; font-size: var(--text-s); font-weight: 600; color: var(--text); line-height: 1.45; }
 .item-target .item-tag { display: inline-block; margin-left: var(--s2); vertical-align: 1px; }
-.item-target[data-kind='find_start'] { color: var(--text); font-weight: 600; }
 .item-target[data-kind='logged'] { color: var(--bronze); font-weight: 600; }
 .item-tag { font-size: var(--text-xs); font-weight: 600; padding: 0 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-muted); }
 .item-tag[data-flag='jump'] { color: var(--gold); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent); }

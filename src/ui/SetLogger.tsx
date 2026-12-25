@@ -278,7 +278,7 @@ export function SetForm({ item, today, onSaved, onCancel, cancelLabel = 'Close',
         </div>
         <p className="sr-only" role="status">{said}</p>
 
-        {missingLoad && <p className="logger-warn">Pick a weight for each set. This first session becomes your baseline.</p>}
+        {missingLoad && <p className="logger-warn">Pick a weight for each set.</p>}
 
         {sprint && (
           <>

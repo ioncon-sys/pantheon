@@ -15,7 +15,7 @@ export function Welcome({ onDismiss }: { onDismiss: () => void }) {
       <ol className="welcome-steps">
         <li>
           <span className="welcome-icon" aria-hidden><Tick /></span>
-          <p><strong>Every exercise is a checkbox.</strong> Tap the box when it's done, or open it to log your sets. The first time through, pick a weight you can lift for the reps shown; that session becomes your baseline.</p>
+          <p><strong>Every exercise is a checkbox.</strong> Tap the box when it's done, or open it to log your sets. Pick a weight you can lift for the reps shown, and the next targets build from what you log.</p>
         </li>
         <li>
           <span className="welcome-icon" aria-hidden><Calendar /></span>

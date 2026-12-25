@@ -183,7 +183,7 @@ Items affected most: lateral raise, curls, triceps extension, fly and calf raise
 - Carries: progress load first, then distance.
 
 ### First sessions (no history)
-For each exercise show "Find your starting weight". Suggest a ramp: pick a weight that hits `reps_min` to `reps_max` with the target RIR. Record the first logged session as the baseline. Do not guess weights.
+Show no "first time" or baseline message anywhere (Casey, 2026-12-25). The exercise details only say how to choose a load: pick a weight that hits `reps_min` to `reps_max` with the target RIR. Record the first logged session as the baseline. Do not guess weights.
 
 ### Deload weeks
 - Every 6th program week (weeks 6, 12, 18 ...) is a deload.

@@ -126,12 +126,12 @@ function findStart(input: ProgressionInput, sets: number): Target {
   const rir = item.rir ? ` with ${item.rir.replace('-', '–')} reps left in the tank` : '';
   const why =
     mode === 'reps'
-      ? `First time on this one. Do as many good reps as you can${rir}. That session becomes your baseline.`
+      ? `Do as many good reps as you can${rir}.`
       : mode === 'timed'
-        ? `First time on this one. Hold as long as you can with good form, aiming for ${item.seconds_min}–${item.seconds_max} s.`
+        ? `Hold as long as you can with good form, aiming for ${item.seconds_min}–${item.seconds_max} s.`
         : mode === 'carry'
-          ? `First time on this one. Pick a weight you can carry ${item.distance_m} m each side, standing tall.`
-          : `First time on this variant. Find a weight you can lift for ${range} reps${rir}. That session becomes your baseline.`;
+          ? `Pick a weight you can carry ${item.distance_m} m each side, standing tall.`
+          : `Find a weight you can lift for ${range} reps${rir}.`;
   return { status: 'find_start', sets, why, flags: [] };
 }
 

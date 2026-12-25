@@ -13,7 +13,7 @@ A weekly checklist for a fixed five-session program (Upper A, Lower B, Upper B, 
 5. **Never lose data.** Soft-delete only. Provide JSON and CSV export from the start.
 6. **Manual edits stick.** If Casey changes a weight, rep or set, the app keeps it and builds the next progression from it.
 7. **Explain every target.** Wherever the app shows a target weight, it must be able to say why ("Hit 10 reps on all sets last time, so +5 lb").
-8. **Do not guess weights.** First time through, ask Casey to find a starting weight and record the first logged session as the baseline.
+8. **Do not guess weights.** With no history, show no target; the exercise details say how to pick a weight, and the first logged session is quietly the baseline. No "first time" messages in the UI (Casey, 2026-12-25).
 
 ## Design bar
 - Casey wants this app to stand out on UI and UX and has said that default AI-generated UI output looks poor. Treat the design as a core deliverable, not polish.

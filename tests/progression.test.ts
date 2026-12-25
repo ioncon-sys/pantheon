@@ -50,6 +50,7 @@ describe('first session', () => {
     expect(t).toMatchObject({ status: 'find_start', sets: 3, flags: [] });
     expect(t.load).toBeUndefined();
     expect(t.why).toMatch(/Find a weight you can lift for 6–8 reps with 1–3 reps left/);
+    expect(t.why).not.toMatch(/first time|baseline/i);
   });
 
   it('a new variant does not borrow numbers from another location', () => {
