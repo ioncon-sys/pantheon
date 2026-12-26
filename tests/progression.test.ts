@@ -89,6 +89,12 @@ describe('double progression on fine steps (M2 acceptance)', () => {
     expect(target('ua_1b', 'home', [s(1, sets(0, 10, 10, 10))])).toMatchObject({ load: 5, reps: [6, 6, 6] });
     expect(target('ua_1b', 'home', [s(1, sets(0, 10, 10, 10))]).why).toMatch(/belt or backpack/);
   });
+
+  it('band moves progress to a stronger band, not a belt', () => {
+    const t = target('lb_2a', 'home', [s(1, sets(0, 15, 15, 15))]);
+    expect(t).toMatchObject({ load: 5, reps: [10, 10, 10] });
+    expect(t.why).toMatch(/stronger band/);
+  });
 });
 
 describe('fixed dumbbell lists (engine, SPEC case 9)', () => {

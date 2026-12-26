@@ -517,9 +517,9 @@
           "order": 2,
           "group": "2",
           "label": "2A",
-          "exercise": "Slider leg curl",
+          "exercise": "Standing band leg curl",
           "area": "lower",
-          "equipment": "towel or sliders",
+          "equipment": "band",
           "sets": 3,
           "reps_min": 10,
           "reps_max": 12,
@@ -533,13 +533,13 @@
           "progression": "double_progression",
           "variants": {
             "home": {
-              "exercise": "Slider leg curl",
-              "reps_min": 6,
-              "reps_max": 10,
+              "exercise": "Standing band leg curl",
+              "reps_min": 10,
+              "reps_max": 15,
               "rest_sec": 60,
-              "cue": "Lie on your back, heels on a towel, hips up. Slide your heels out over 3 seconds. Stop before your lower back arches.",
-              "note": "Between reps, drop your hips to the floor and pull your heels back in. A towel or socks slide best on a hard floor. For added weight, hold a dumbbell on your hips.",
-              "kit": "bodyweight"
+              "per_side": true,
+              "cue": "Stand tall, one hand on a wall. Curl your heel toward your glutes, then lower it over 3 seconds. Keep your lower back still.",
+              "note": "Loop the band around one ankle and stand on the other end with your other foot. When 15 reps feel easy, use a stronger band."
             },
             "office": {
               "exercise": "Leg curl machine",
@@ -1120,13 +1120,13 @@
           "progression": "double_progression",
           "variants": {
             "home": {
-              "exercise": "Slider leg curl",
-              "reps_min": 6,
-              "reps_max": 10,
+              "exercise": "Standing band leg curl",
+              "reps_min": 10,
+              "reps_max": 15,
               "rest_sec": 90,
-              "cue": "Lie on your back, heels on a towel, hips up. Slide your heels out over 3 seconds. Stop before your lower back arches.",
-              "note": "Between reps, drop your hips to the floor and pull your heels back in. A towel or socks slide best on a hard floor. For added weight, hold a dumbbell on your hips.",
-              "kit": "bodyweight"
+              "per_side": true,
+              "cue": "Stand tall, one hand on a wall. Curl your heel toward your glutes, then lower it over 3 seconds. Keep your lower back still.",
+              "note": "Loop the band around one ankle and stand on the other end with your other foot. When 15 reps feel easy, use a stronger band."
             },
             "office": {
               "exercise": "Seated leg curl",
