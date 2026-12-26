@@ -111,7 +111,7 @@ Equipment for each variant is read from exercise names today (covered by a snaps
 
 ## Decided since M6
 1. Past weeks stay read-only. Missed work becomes **lost gains**: its full prescribed weight, costing 1.5x the XP lifting it earns.
-2. Home variants without an adjustable bench have their own doses (push-ups, seated DB overhead press, standing band leg curl).
+2. Home variants without an adjustable bench have their own doses (push-ups, seated DB overhead press, B-stance DB Romanian deadlift for leg curls).
 3. PRs stay about a third of all XP (PR XP 65; calibration asserts the share).
 4. Sprint logs record total block time; the sub-30-second badge uses it.
 5. Firebase on the free Spark plan only: Auth and Firestore are free at this scale.

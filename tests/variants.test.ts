@@ -15,10 +15,10 @@ describe('per-location prescriptions', () => {
     expect(prescriptionAt(item('la_3a'), 'office')).toMatchObject({ sets: 3, reps_min: 10, reps_max: 15, per_side: false });
   });
 
-  it('home leg curls are standing band curls, each side; the office machines keep 10-12', () => {
+  it('home stand-in for leg curls is a B-stance deadlift, each side; the office machines keep 10-12', () => {
     for (const id of ['lb_2a', 'la_3b']) {
-      expect(prescriptionAt(item(id), 'home')).toMatchObject({ exercise: 'Standing band leg curl', sets: 3, reps_min: 10, reps_max: 15, per_side: true });
-      expect(prescriptionAt(item(id), 'home').cue).toMatch(/Keep your lower back still/);
+      expect(prescriptionAt(item(id), 'home')).toMatchObject({ exercise: 'B-stance DB Romanian deadlift', sets: 3, reps_min: 8, reps_max: 12, per_side: true });
+      expect(prescriptionAt(item(id), 'home').cue).toMatch(/Stop before your lower back rounds/);
       expect(prescriptionAt(item(id), 'office')).toMatchObject({ exercise: expect.stringMatching(/leg curl/i), sets: 3, reps_min: 10, reps_max: 12, per_side: false });
     }
   });
