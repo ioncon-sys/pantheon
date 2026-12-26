@@ -517,9 +517,9 @@
           "order": 2,
           "group": "2",
           "label": "2A",
-          "exercise": "Prone DB leg curl",
+          "exercise": "Slider leg curl",
           "area": "lower",
-          "equipment": "dumbbell, flat bench",
+          "equipment": "towel or sliders",
           "sets": 3,
           "reps_min": 10,
           "reps_max": 12,
@@ -530,15 +530,16 @@
             "hamstrings"
           ],
           "cue": "3-second lowering.",
-          "fallback": "Eccentric slider curl, 3 x 6-8 per leg",
           "progression": "double_progression",
           "variants": {
             "home": {
-              "exercise": "Prone DB leg curl",
-              "reps_min": 10,
-              "reps_max": 12,
+              "exercise": "Slider leg curl",
+              "reps_min": 6,
+              "reps_max": 10,
               "rest_sec": 60,
-              "note": "On the flat bench. Start light."
+              "cue": "Lie on your back, heels on a towel, hips up. Slide your heels out over 3 seconds. Stop before your lower back arches.",
+              "note": "Between reps, drop your hips to the floor and pull your heels back in. A towel or socks slide best on a hard floor. For added weight, hold a dumbbell on your hips.",
+              "kit": "bodyweight"
             },
             "office": {
               "exercise": "Leg curl machine",
@@ -1119,11 +1120,13 @@
           "progression": "double_progression",
           "variants": {
             "home": {
-              "exercise": "Prone DB leg curl",
-              "reps_min": 10,
-              "reps_max": 12,
+              "exercise": "Slider leg curl",
+              "reps_min": 6,
+              "reps_max": 10,
               "rest_sec": 90,
-              "note": "On the flat bench."
+              "cue": "Lie on your back, heels on a towel, hips up. Slide your heels out over 3 seconds. Stop before your lower back arches.",
+              "note": "Between reps, drop your hips to the floor and pull your heels back in. A towel or socks slide best on a hard floor. For added weight, hold a dumbbell on your hips.",
+              "kit": "bodyweight"
             },
             "office": {
               "exercise": "Seated leg curl",

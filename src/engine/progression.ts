@@ -207,7 +207,7 @@ function reps(input: ProgressionInput, sets: number, working: LoggedSession[], l
   if (!scale || scale.kind === 'step') {
     if (!topHit) return { ...base, reps: addRep(max), why: fellShort, flags: [] };
     if (next === undefined) return ceiling(input, sets, load, max);
-    const how = mode === 'reps' ? `. Add ${lb(next - load)} with a belt or backpack.` : `, so +${lb(next - load)}.`;
+    const how = mode === 'reps' ? `. Add ${lb(next - load)} with a belt or backpack, or hold a dumbbell.` : `, so +${lb(next - load)}.`;
     return { ...base, load: next, reps: fill(sets, min), why: `Hit ${max} reps on all ${baseSets} sets at ${lb(load)} last time${how}`, flags: ['jump'] };
   }
 

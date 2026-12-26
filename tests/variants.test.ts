@@ -15,6 +15,14 @@ describe('per-location prescriptions', () => {
     expect(prescriptionAt(item('la_3a'), 'office')).toMatchObject({ sets: 3, reps_min: 10, reps_max: 15, per_side: false });
   });
 
+  it('home leg curls are bodyweight slider curls; the office machines keep 10-12', () => {
+    for (const id of ['lb_2a', 'la_3b']) {
+      expect(prescriptionAt(item(id), 'home')).toMatchObject({ exercise: 'Slider leg curl', kit: 'bodyweight', sets: 3, reps_min: 6, reps_max: 10 });
+      expect(prescriptionAt(item(id), 'home').cue).toMatch(/Stop before your lower back arches/);
+      expect(prescriptionAt(item(id), 'office')).toMatchObject({ exercise: expect.stringMatching(/leg curl/i), sets: 3, reps_min: 10, reps_max: 12 });
+    }
+  });
+
   it('a plain-text variant inherits the item prescription', () => {
     expect(prescriptionAt(item('ua_1a'), 'home')).toMatchObject({ exercise: 'Flat DB bench press', sets: 4, reps_min: 6, reps_max: 10, rest_sec: 90, per_side: false });
   });
@@ -23,7 +31,7 @@ describe('per-location prescriptions', () => {
     expect(prescriptionAt(item('la_1'), 'office').cue).toMatch(/^Feet slightly forward/);
     expect(prescriptionAt(item('la_1'), 'home').cue).toMatch(/^Heels on a plate/);
     expect(prescriptionAt(item('la_3b'), 'office').cue).toBe('Lean your torso forward.');
-    expect(prescriptionAt(item('la_3b'), 'home').cue).toBeUndefined();
+    expect(prescriptionAt(item('la_2'), 'home').cue).toBeUndefined();
   });
 
   it("side notes join the location's own with the item's", () => {
